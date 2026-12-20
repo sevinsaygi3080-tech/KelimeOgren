@@ -1,0 +1,71 @@
+# Örnek cümle analizi sonucu - Test verisi
+
+[[s_test123]]
+original_sentence = "The quick brown fox jumps over the lazy dog."
+timestamp = "2026-01-15 10:30:00"
+
+[[s_test123.words]]
+word = "The"
+meaning = "belirli tanımlık"
+element = "Det"
+
+[[s_test123.words]]
+word = "quick"
+meaning = "hızlı"
+element = "Adj"
+
+[[s_test123.words]]
+word = "brown"
+meaning = "kahverengi"
+element = "Adj"
+
+[[s_test123.words]]
+word = "fox"
+meaning = "tilki"
+element = "Noun"
+
+[[s_test123.words]]
+word = "jumps"
+meaning = "koşar"
+element = "Verb"
+
+[[s_test123.words]]
+word = "over"
+meaning = "üzerine"
+element = "Prep"
+
+[[s_test123.words]]
+word = "the"
+meaning = "belirli tanımlık"
+element = "Det"
+
+[[s_test123.words]]
+word = "lazy"
+meaning = "tembel"
+element = "Adj"
+
+[[s_test123.words]]
+word = "dog"
+meaning = "köpek"
+element = "Noun"
+
+[s_test123.grammar]
+structure = "Subject + Verb + Object"
+tense = "Present"
+voice = "Active"
+
+[s_test123.translation]
+turkish = "Hızlı kahverengi tilki, tembel köpece göre atlar."
+
+[s_test123.cumle_ogeleri]
+cumle_ogeleri = [
+  { text = "The quick brown fox", type = "NP", function = "Özne", translation = "Hızlı kahverengi tilki" },
+  { text = "jumps over the lazy dog", type = "VP", function = "Yüklem", translation = "tembel köpece göre atlar" }
+]
+
+[s_test123.chunks]
+sentence_meaning = "Bir hayvanın aktif hareketi"
+chunks = [
+  { number = 1, text = "The quick brown fox", meaning = "hızlı kahverengi tilki", type = "noun_phrase" },
+  { number = 2, text = "jumps over the lazy dog", meaning = "tembel köpece göre atlar", type = "verb_phrase" }
+]

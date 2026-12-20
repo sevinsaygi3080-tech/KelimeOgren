@@ -1,0 +1,155 @@
+# Cümle Analizi Template TOML
+# Sentence Analysis Template
+# Bu dosya yapay zeka tarafından doldurulacak
+
+# === META BİLGİLER ===
+[sentence_info]
+original_sentence = ""  # Orijinal İngilizce cümle
+turkish_translation = ""  # Türkçe çeviri
+difficulty_level = ""  # Kolay/Orta/Zor
+word_count = 0  # Kelime sayısı
+analysis_date = ""  # Analiz tarihi
+ai_model = ""  # Kullanılan AI model
+
+# === KELıME ANALıZı ===
+[[words]]
+word = ""  # Kelime
+meaning = ""  # Bağlamdaki anlamı
+word_type = ""  # Kelime türü (noun, verb, adjective, etc.)
+sentence_element = ""  # Cümle öğesi (özne, yüklem, nesne, etc.)
+turkish_meaning = ""  # Türkçe karşılığı
+phonetic = ""  # Fonetik telaffuz
+synonyms = []  # Eş anlamlılar
+antonyms = []  # Zıt anlamlılar
+examples = []  # Örnek cümleler
+
+[[words]]
+word = ""
+meaning = ""
+word_type = ""
+sentence_element = ""
+turkish_meaning = ""
+phonetic = ""
+synonyms = []
+antonyms = []
+examples = []
+
+# === DıLBıLGıSı ANALıZı ===
+[grammar]
+structure = ""  # Cümle yapısı (Simple, Compound, Complex)
+time_tense = ""  # Zaman (Present, Past, Future)
+voice = ""  # Çatı (Active, Passive)
+mood = "" # Kip (Indicative, Imperative, Subjunctive)
+sentence_type = ""  # Cümle türü (Declarative, Interrogative, Imperative, Exclamatory)
+clause_structure = ""  # Cümlecik yapısı
+subject = ""  # Özne
+predicate = ""  # Yüklem
+objects = []  # Nesneler
+modifiers = []  # Sıfatlar/Zarflar
+conjunctions = []  # Bağlaçlar
+
+[grammar.details]
+# Detaylı dilbilgisi açıklamalar
+subject_analysis = ""  # Özne analizi
+verb_analysis = ""  # Fiil analizi
+object_analysis = ""  # Nesne analizi
+modifier_analysis = ""  # Sıfat/Zarf analizi
+prepositional_phrases = []  # Edat öbekleri
+clauses = []  # Cümlecikler
+
+# === CHUNK (ANLAMLI KELıME GRUPLARI) ANALıZı ===
+[[chunks]]
+chunk = ""  # Chunk metni
+chunk_type = ""  # Chunk türü (NP, VP, PP, etc.)
+function = ""  # Fonksiyonu (Özne, Yüklem, Tamlayıcı, etc.)
+translation = ""  # Türkçe çevirisi
+constituents = []  # ıçerdiği kelimeler
+syntactic_role = ""  # Sözdizimsel rol
+
+[[chunks]]
+chunk = ""
+chunk_type = ""
+function = ""
+translation = ""
+constituents = []
+syntactic_role = ""
+
+# === ANLAM ANALıZı ===
+[meaning_analysis]
+literal_meaning = ""  # Harfi anlamı
+figurative_meaning = ""  # Mecazi anlamı
+context_meaning = ""  # Bağlamdaki anlamı
+semantic_roles = []  # Anlamsal rollerler
+pragmatic_meaning = ""  # Pragmatik anlam
+cultural_notes = ""  # Kültürel notlar
+
+# === SES BıLGıLERı ===
+[phonetics]
+stress_pattern = ""  # Vurgu deseni
+intonation = ""  # Tonlama
+rhythm = ""  # Ritim
+pronunciation_guide = ""  # Telaffuz rehberi
+ipa_transcription = ""  # IPA transkripsiyonu
+
+# === ÖğRENME ANALıZı ===
+[learning_analysis]
+cefr_level = ""  # CEFR seviyesi (A1, A2, B1, B2, C1, C2)
+vocabulary_level = ""  # Kelime seviyesi
+grammar_points = []  # Öğrenilecek dilbilgisi noktaları
+common_mistakes = []  # Sık yapılan hatalar
+learning_tips = []  # Öğrenme ipuçları
+practice_exercises = []  # Alıştırma egzersizleri
+
+# === ÇEVıRı ANALıZı ===
+[translation_analysis]
+direct_translation = ""  # Doğrudan çeviri
+idiomatic_translation = ""  # Deyimsel çeviri
+translation_difficulties = []  # Çeviri zorlukları
+cultural_equivalents = []  # Kültürel eşdeğerler
+translation_notes = ""  # Çeviri notları
+
+# === BAğLAM ANALıZı ===
+[context_analysis]
+usage_context = ""  # Kullanım bağlamı
+register = ""  # Register (formal, informal, etc.)
+domain = ""  # Alan (academic, business, etc.)
+frequency = ""  # Kullanım sıklığı
+collocations = []  # Birlikte kullanılan kelimeler
+connotations = []  # Çağrışımlar
+
+# === KARşILAşTIRMA ANALıZı ===
+[comparison_analysis]
+similar_structures = []  # Benzer yapılar
+contrastive_points = []  # Karşılaştırmalı noktalar
+l1_interference = []  # Ana dil etkileri
+learning_challenges = []  # Öğrenme zorlukları
+
+# === TEST VE DEğERLENDıRME ===
+[assessment]
+comprehension_questions = []  # Anlama soruları
+vocabulary_questions = []  # Kelime soruları
+grammar_exercises = []  # Dilbilgisi alıştırmaları
+production_tasks = []  # Üretim görevleri
+evaluation_criteria = []  # Değerlendirme kriterleri
+
+# === EK BıLGıLER ===
+[miscellaneous]
+tags = []  # Etiketler
+categories = []  # Kategoriler
+related_sentences = []  # ılgili cümleler
+notes = ""  # Ek notlar
+references = []  # Kaynaklar
+last_updated = ""  # Son güncelleme
+
+# === AI METADATASI ===
+[ai_metadata]
+model_used = ""  # Kullanılan model
+confidence_score = 0.0  # Güven skoru
+processing_time = 0.0  # ışlem süresi
+token_count = 0  # Token sayısı
+api_calls = 0  # API çağrı sayısı
+cost_estimate = 0.0  # Maliyet tahmini
+quality_rating = ""  # Kalite derecelendirmesi
+human_review_needed = false  # ınsan incelemesi gerekli
+review_status = ""  # ınceleme durumu
+reviewer_notes = ""  # ınceleyici notları

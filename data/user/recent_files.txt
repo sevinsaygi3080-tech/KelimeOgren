@@ -1,0 +1,2 @@
+/home/elma/KelimeOgren/data/user/kelimeler.toml
+/home/elma/KelimeOgren/data/user/kelimeler - Copy.toml

@@ -1,0 +1,5108 @@
+
+[s_e509748e2997]
+original_sentence = "All education systems may ultimately be judged in terms of equality of opportunity."
+timestamp = "2026-04-14 00:53:21"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Tüm eğitim sistemleri nihai olarak fırsat eşitliği bağlamında değerlendirilecektir."
+[[s_e509748e2997.words]]
+word = "All"
+lemma = "all"
+pos = "DET"
+meaning = "tüm"
+element = "determiner"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "education"
+lemma = "education"
+pos = "NOUN"
+meaning = "eğitim"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "systems"
+lemma = "system"
+pos = "NOUN"
+meaning = "sistemler"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "may"
+lemma = "may"
+pos = "AUX"
+meaning = "olabilir"
+element = "modal verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "ultimately"
+lemma = "ultimately"
+pos = "ADV"
+meaning = "nihai olarak"
+element = "adverb"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "be"
+lemma = "be"
+pos = "AUX"
+meaning = "olmak"
+element = "auxiliary verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "judged"
+lemma = "judge"
+pos = "VERB"
+meaning = "değerlendirilen"
+element = "verb (past participle)"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "içinde"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "terms"
+lemma = "term"
+pos = "NOUN"
+meaning = "terimler"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "nin"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "equality"
+lemma = "equality"
+pos = "NOUN"
+meaning = "eşitlik"
+element = "noun"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "nin"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "opportunity"
+lemma = "opportunity"
+pos = "NOUN"
+meaning = "fırsat"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "All education systems"
+type = "NP"
+function = "Özne"
+translation = "Tüm eğitim sistemleri"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "may ultimately be judged in terms of equality of opportunity"
+type = "VP"
+function = "Yüklem"
+translation = "nihai olarak fırsat eşitliği bağlamında değerlendirilebilir"
+
+[[s_e509748e2997.chunk]]
+text = "All education systems"
+meaning = "Tüm eğitim sistemleri"
+
+[[s_e509748e2997.chunk]]
+text = "may ultimately"
+meaning = "nihai olarak olabilir"
+
+[[s_e509748e2997.chunk]]
+text = "be judged"
+meaning = "değerlendirilecektir"
+
+[[s_e509748e2997.chunk]]
+text = "in terms of"
+meaning = "şu bağlamda"
+
+[[s_e509748e2997.chunk]]
+text = "equality of opportunity"
+meaning = "fırsat eşitliği"
+
+
+[s_dea858584f2f]
+original_sentence = "This relentless proliferation of bureaucratic oversight has inadvertently engendered a paradoxical predicament: the very institutions ostensibly convened to safeguard democratic accountability have, through their inexorable entrenchment, begun to undermine the very principles they purportedly uphold."
+timestamp = "2026-04-14 03:50:38"
+type = "sentence_analysis"
+grammar_structure = ""
+grammar_tense = ""
+grammar_voice = ""
+translation = ""
+
+[s_a278526c399f]
+original_sentence = "Mastery of advanced lexis enables a communicator to articulate nuanced arguments with precision and rhetorical finesse; consequently, persuasive discourse in academic or professional milieus attains greater cogency."
+timestamp = "2026-04-14 04:13:26"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "İleri düzey sözcük hazinesine hâkimiyet, bir iletişimciyi nüanslı argümanları doğruluk ve retorik ustalıkla ifade etmeye imkân verir; sonuç olarak, akademik veya profesyonel ortamlardaki ikna edici konuşma daha büyük geçerliliğe ulaşır."
+[[s_a278526c399f.words]]
+word = "Mastery"
+lemma = "mastery"
+pos = "PROPN"
+meaning = "Ustalık"
+element = "Özne"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "of"
+element = "İlişki Zarfı"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "advanced"
+lemma = "advance"
+pos = "ADJ"
+meaning = "İleri düzey"
+element = "İsim Tamlayıcısı"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "lexis"
+lemma = "lexi"
+pos = "NOUN"
+meaning = "Sözcük hazinesi"
+element = "İsim"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "enables"
+lemma = "enable"
+pos = "VERB"
+meaning = "İmkân verir"
+element = "Yüklem"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "a"
+lemma = "a"
+pos = "DET"
+meaning = "bir"
+element = "Belirtili Tanımlık"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "communicator"
+lemma = "communicator"
+pos = "NOUN"
+meaning = "İletişici"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "to"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "articulate"
+lemma = "articulate"
+pos = "VERB"
+meaning = "Açıklamak"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "nuanced"
+lemma = "nuanced"
+pos = "ADJ"
+meaning = "Nüanslı"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "arguments"
+lemma = "argument"
+pos = "NOUN"
+meaning = "Argümanlar"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "with"
+lemma = "with"
+pos = "ADP"
+meaning = "ile"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "precision"
+lemma = "precision"
+pos = "NOUN"
+meaning = "Doğruluk"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "rhetorical"
+lemma = "rhetorical"
+pos = "ADJ"
+meaning = "Retorik"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "finesse"
+lemma = "finesse"
+pos = "NOUN"
+meaning = "Ustalık"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "consequently"
+lemma = "consequently"
+pos = "ADV"
+meaning = "Sonuç olarak"
+element = "Bağlaç"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "persuasive"
+lemma = "persuasive"
+pos = "ADJ"
+meaning = "İkna edici"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "discourse"
+lemma = "discourse"
+pos = "NOUN"
+meaning = "Konuşma"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "in"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "academic"
+lemma = "academic"
+pos = "ADJ"
+meaning = "Akademik"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "or"
+lemma = "or"
+pos = "CCONJ"
+meaning = "veya"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "professional"
+lemma = "professional"
+pos = "ADJ"
+meaning = "Profesyonel"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "milieus"
+lemma = "milieus"
+pos = "NOUN"
+meaning = "Ortamlar"
+element = "İsim"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "attains"
+lemma = "attain"
+pos = "NOUN"
+meaning = "Ulaşır"
+element = "Yüklem"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "greater"
+lemma = "great"
+pos = "ADJ"
+meaning = "Daha büyük"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a278526c399f.words]]
+word = "cogency"
+lemma = "cogency"
+pos = "NOUN"
+meaning = "Geçerlilik"
+element = "İsim"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_a278526c399f.cumle_ogeleri]]
+text = "Mastery"
+type = "NP"
+function = "Özne"
+translation = "Ustalık"
+
+[[s_a278526c399f.cumle_ogeleri]]
+text = "of advanced lexis"
+type = "VP"
+function = "İsim Tamlayıcısı"
+translation = "İleri düzey sözcük hazinesi"
+
+[[s_a278526c399f.cumle_ogeleri]]
+text = "enables"
+type = "VP"
+function = "Yüklem"
+translation = "İmkân verir"
+
+[[s_a278526c399f.cumle_ogeleri]]
+text = "a communicator"
+type = "NP"
+function = "Nesne"
+translation = "bir iletişimci"
+
+[[s_a278526c399f.cumle_ogeleri]]
+text = "to articulate nuanced arguments with precision and rhetorical finesse"
+type = "VP"
+function = "Duyru"
+translation = "nüanslı argümanları doğruluk ve retorik ustalıkla ifade etmeye"
+
+[[s_a278526c399f.cumle_ogeleri]]
+text = "; consequently"
+type = "ADVP"
+function = "Bağlaç"
+translation = "Sonuç olarak"
+
+[[s_a278526c399f.cumle_ogeleri]]
+text = "persuasive discourse"
+type = "NP"
+function = "Özne"
+translation = "ikna edici konuşma"
+
+[[s_a278526c399f.cumle_ogeleri]]
+text = "in academic or professional milieus"
+type = "PP"
+function = "İsim Tamlayıcısı"
+translation = "akademik veya profesyonel ortamlarda"
+
+[[s_a278526c399f.cumle_ogeleri]]
+text = "attains greater cogency"
+type = "VP"
+function = "Yüklem"
+translation = "daha büyük geçerliliğe ulaşır"
+
+[[s_a278526c399f.chunk]]
+text = "Mastery of advanced lexis"
+meaning = "İleri düzey sözcük hazinesine hâkimiyet"
+
+[[s_a278526c399f.chunk]]
+text = "enables a communicator"
+meaning = "bir iletişimciye imkân verir"
+
+[[s_a278526c399f.chunk]]
+text = "to articulate nuanced arguments with precision and rhetorical finesse"
+meaning = "nüanslı argümanları doğruluk ve retorik ustalıkla ifade etmeye"
+
+[[s_a278526c399f.chunk]]
+text = "consequently, persuasive discourse"
+meaning = "Sonuç olarak, ikna edici konuşma"
+
+[[s_a278526c399f.chunk]]
+text = "in academic or professional milieus"
+meaning = "akademik veya profesyonel ortamlarda"
+
+[[s_a278526c399f.chunk]]
+text = "attains greater cogency"
+meaning = "daha büyük geçerliliğe ulaşır"
+
+
+[s_e10a3d906d23]
+original_sentence = "Moreover, sustained engagement with anspruchsvoll texts fosters metalinguistic awareness and analytical acuity, thereby facilitating sophisticated synthesis and judicious inference in both written and oral registers."
+timestamp = "2026-04-14 04:33:55"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Ayrıca, zorlayıcı metinlerle sürekli etkileşim, dilin yapısını anlama farkındalığını ve analitik keskinliği geliştirir, bu da hem yazılı hem de sözlü ortamlarda karmaşık sentez ve akıllıca çıkarımlar yapmayı kolaylaştırır."
+[[s_e10a3d906d23.words]]
+word = "Moreover"
+lemma = "moreover"
+pos = "ADV"
+meaning = "Ayrıca"
+element = "Bağlaç"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "sustained"
+lemma = "sustain"
+pos = "VERB"
+meaning = "Sürekli, devamlı"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "engagement"
+lemma = "engagement"
+pos = "NOUN"
+meaning = "Katılım, etkileşim"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "with"
+lemma = "with"
+pos = "ADP"
+meaning = "ile"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "anspruchsvoll"
+lemma = "anspruchsvoll"
+pos = "NOUN"
+meaning = "Zorlayıcı, talepkar"
+element = "Sıfat"
+seviye = "?"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "texts"
+lemma = "text"
+pos = "NOUN"
+meaning = "Metinler"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "fosters"
+lemma = "foster"
+pos = "VERB"
+meaning = "Geliştirir, teşvik eder"
+element = "Fiil"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "metalinguistic"
+lemma = "metalinguistic"
+pos = "ADJ"
+meaning = "Metalinguistik (dilin yapısını inceleyen)"
+element = "Sıfat"
+seviye = "C2"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "awareness"
+lemma = "awareness"
+pos = "NOUN"
+meaning = "Farkındalık"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "analytical"
+lemma = "analytical"
+pos = "ADJ"
+meaning = "Analitik"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "acuity"
+lemma = "acuity"
+pos = "NOUN"
+meaning = "Keskinlik, hassasiyet"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "thereby"
+lemma = "thereby"
+pos = "ADV"
+meaning = "Bu nedenle"
+element = "Bağlaç"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "facilitating"
+lemma = "facilitate"
+pos = "VERB"
+meaning = "Kolaylaştırmak"
+element = "Fiil"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "sophisticated"
+lemma = "sophisticated"
+pos = "ADJ"
+meaning = "Gelişmiş, karmaşık"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "synthesis"
+lemma = "synthesis"
+pos = "NOUN"
+meaning = "Sentez, birleştirme"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "judicious"
+lemma = "judicious"
+pos = "ADJ"
+meaning = "Akıllıca, doğru"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "inference"
+lemma = "inference"
+pos = "NOUN"
+meaning = "Çıkarım"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "içinde"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "both"
+lemma = "both"
+pos = "PRON"
+meaning = "her iki"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "written"
+lemma = "write"
+pos = "VERB"
+meaning = "Yazılı"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "oral"
+lemma = "oral"
+pos = "ADJ"
+meaning = "Sözlü"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.words]]
+word = "registers"
+lemma = "register"
+pos = "NOUN"
+meaning = "Kayıtlar, düzeyler"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e10a3d906d23.cumle_ogeleri]]
+text = "Moreover"
+type = "ADVERB"
+function = "Bağlaç"
+translation = "Ayrıca"
+
+[[s_e10a3d906d23.cumle_ogeleri]]
+text = "sustained engagement"
+type = "NP"
+function = "Özne"
+translation = "Sürekli etkileşim"
+
+[[s_e10a3d906d23.cumle_ogeleri]]
+text = "with anspruchsvoll texts"
+type = "PP"
+function = "Tamlaç"
+translation = "zorlayıcı metinlerle"
+
+[[s_e10a3d906d23.cumle_ogeleri]]
+text = "fosters"
+type = "VP"
+function = "Yüklem"
+translation = "geliştirir"
+
+[[s_e10a3d906d23.cumle_ogeleri]]
+text = "metalinguistic awareness"
+type = "NP"
+function = "Nesne"
+translation = "dilin yapısını anlama farkındalığı"
+
+[[s_e10a3d906d23.cumle_ogeleri]]
+text = "and analytical acuity"
+type = "NP"
+function = "Nesne"
+translation = "analitik keskinlik"
+
+[[s_e10a3d906d23.cumle_ogeleri]]
+text = "thereby facilitating"
+type = "VP"
+function = "Yüklem"
+translation = "bu nedenle kolaylaştırarak"
+
+[[s_e10a3d906d23.cumle_ogeleri]]
+text = "sophisticated synthesis"
+type = "NP"
+function = "Nesne"
+translation = "karmaşık sentez"
+
+[[s_e10a3d906d23.cumle_ogeleri]]
+text = "and judicious inference"
+type = "NP"
+function = "Nesne"
+translation = "akıllıca çıkarımlar"
+
+[[s_e10a3d906d23.cumle_ogeleri]]
+text = "in both written and oral registers"
+type = "PP"
+function = "Tamlaç"
+translation = "hem yazılı hem de sözlü ortamlarda"
+
+[[s_e10a3d906d23.chunk]]
+text = "Moreover, sustained engagement"
+meaning = "Ayrıca, sürekli etkileşim"
+
+[[s_e10a3d906d23.chunk]]
+text = "with anspruchsvoll texts"
+meaning = "zorlayıcı metinlerle"
+
+[[s_e10a3d906d23.chunk]]
+text = "fosters metalinguistic awareness"
+meaning = "dilin yapısını anlama farkındalığını geliştirir"
+
+[[s_e10a3d906d23.chunk]]
+text = "and analytical acuity"
+meaning = "ve analitik keskinliği"
+
+[[s_e10a3d906d23.chunk]]
+text = "thereby facilitating sophisticated synthesis"
+meaning = "bu nedenle karmaşık sentezi kolaylaştırır"
+
+[[s_e10a3d906d23.chunk]]
+text = "and judicious inference"
+meaning = "ve akıllıca çıkarımları"
+
+[[s_e10a3d906d23.chunk]]
+text = "in both written and oral registers"
+meaning = "hem yazılı hem de sözlü ortamlarda"
+
+
+[s_d4529107bede]
+original_sentence = "Proficiency at this echelon entails not only extensive vocabulary but also the capacity to deploy idiomatic expressions, subtle qualifiers, and collocationally accurate terminology to illuminate intricate concepts."
+timestamp = "2026-04-14 04:54:02"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Bu seviyedeki uzmanlık, sadece geniş kelime bilgisi değil, aynı zamanda deyimsel ifadeler, ince nitelikler ve kolokasyonel olarak doğru terimolojiyi kullanarak karmaşık kavramları aydınlatma yetkinliğini de gerektirir."
+[[s_d4529107bede.words]]
+word = "Proficiency"
+lemma = "proficiency"
+pos = "NOUN"
+meaning = "Uzmanlık"
+element = "Özne"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "at"
+lemma = "at"
+pos = "ADP"
+meaning = "düzeyinde"
+element = "Belirtili Yer"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "this"
+lemma = "this"
+pos = "DET"
+meaning = "bu"
+element = "Belirtili Yer"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "echelon"
+lemma = "echelon"
+pos = "NOUN"
+meaning = "seviye"
+element = "Belirtili Yer"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "entails"
+lemma = "entail"
+pos = "VERB"
+meaning = "gerektirir"
+element = "Yüklem"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "not"
+lemma = "not"
+pos = "PART"
+meaning = "değil"
+element = "Olumsuzluk"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "only"
+lemma = "only"
+pos = "ADV"
+meaning = "sadece"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "extensive"
+lemma = "extensive"
+pos = "ADJ"
+meaning = "geniş"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "vocabulary"
+lemma = "vocabulary"
+pos = "NOUN"
+meaning = "kelime bilgisi"
+element = "Nesne"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "but"
+lemma = "but"
+pos = "CCONJ"
+meaning = "ama"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "also"
+lemma = "also"
+pos = "ADV"
+meaning = "ayrıca"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "the"
+element = "Belirtili Tanımlık"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "capacity"
+lemma = "capacity"
+pos = "NOUN"
+meaning = "yetkinlik"
+element = "Nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "to"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "deploy"
+lemma = "deploy"
+pos = "VERB"
+meaning = "kullanmak"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "idiomatic"
+lemma = "idiomatic"
+pos = "ADJ"
+meaning = "deyimsel"
+element = "Sıfat"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "expressions"
+lemma = "expression"
+pos = "NOUN"
+meaning = "ifadeler"
+element = "Nesne"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "subtle"
+lemma = "subtle"
+pos = "ADJ"
+meaning = "ince"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "qualifiers"
+lemma = "qualifier"
+pos = "NOUN"
+meaning = "nitelikler"
+element = "Nesne"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "collocationally"
+lemma = "collocationally"
+pos = "ADV"
+meaning = "kolokasyonel olarak"
+element = "Zarf"
+seviye = "?"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "accurate"
+lemma = "accurate"
+pos = "ADJ"
+meaning = "doğru"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "terminology"
+lemma = "terminology"
+pos = "NOUN"
+meaning = "terimoloji"
+element = "Nesne"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "to"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "illuminate"
+lemma = "illuminate"
+pos = "VERB"
+meaning = "aydınlatmak"
+element = "Fiil"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "intricate"
+lemma = "intricate"
+pos = "ADJ"
+meaning = "karışık"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_d4529107bede.words]]
+word = "concepts"
+lemma = "concept"
+pos = "NOUN"
+meaning = "kavramlar"
+element = "Nesne"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_d4529107bede.cumle_ogeleri]]
+text = "Proficiency"
+type = "NP"
+function = "Özne"
+translation = "Uzmanlık"
+
+[[s_d4529107bede.cumle_ogeleri]]
+text = "at this echelon"
+type = "PP"
+function = "Belirtili Yer"
+translation = "bu seviyede"
+
+[[s_d4529107bede.cumle_ogeleri]]
+text = "entails"
+type = "V"
+function = "Yüklem"
+translation = "gerektirir"
+
+[[s_d4529107bede.cumle_ogeleri]]
+text = "not only extensive vocabulary"
+type = "NP"
+function = "Nesne"
+translation = "sadece geniş kelime bilgisi değil"
+
+[[s_d4529107bede.cumle_ogeleri]]
+text = "but also the capacity"
+type = "NP"
+function = "Nesne"
+translation = "ama aynı zamanda yetkinlik"
+
+[[s_d4529107bede.cumle_ogeleri]]
+text = "to deploy idiomatic expressions, subtle qualifiers, and collocationally accurate terminology"
+type = "VP"
+function = "Fiil"
+translation = "deyimsel ifadeler kullanmak, ince nitelikler ve kolokasyonel olarak doğru terimoloji"
+
+[[s_d4529107bede.cumle_ogeleri]]
+text = "to illuminate intricate concepts"
+type = "VP"
+function = "Fiil"
+translation = "karışık kavramları aydınlatmak"
+
+[[s_d4529107bede.chunk]]
+text = "Proficiency at this echelon"
+meaning = "Bu seviyedeki uzmanlık"
+
+[[s_d4529107bede.chunk]]
+text = "entails"
+meaning = "gerektirir"
+
+[[s_d4529107bede.chunk]]
+text = "not only extensive vocabulary"
+meaning = "sadece geniş kelime bilgisi değil"
+
+[[s_d4529107bede.chunk]]
+text = "but also the capacity"
+meaning = "ama aynı zamanda yetkinlik"
+
+[[s_d4529107bede.chunk]]
+text = "to deploy idiomatic expressions, subtle qualifiers, and collocationally accurate terminology"
+meaning = "deyimsel ifadeler kullanmak, ince nitelikler ve kolokasyonel olarak doğru terimoloji"
+
+[[s_d4529107bede.chunk]]
+text = "to illuminate intricate concepts"
+meaning = "karışık kavramları aydınlatmak"
+
+
+[s_60463cfe0bc2]
+original_sentence = "Turkey is about to face years of being 2 weeks away from a nuclear weapon."
+timestamp = "2026-04-14 05:23:51"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Türkiye, nükleer bir silahtan iki hafta uzakta olmanın yıllarını yaşamaya hazırlanıyor."
+[[s_60463cfe0bc2.words]]
+word = "Turkey"
+lemma = "turkey"
+pos = "PROPN"
+meaning = "Türkiye"
+element = "cümle öğesi"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "is"
+lemma = "be"
+pos = "AUX"
+meaning = "olmak (3. tekil şahıs)"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "about"
+lemma = "about"
+pos = "ADJ"
+meaning = "hakkında / üzere"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "yönelme, amaç"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "face"
+lemma = "face"
+pos = "VERB"
+meaning = "yüzleşmek, karşılaşmak"
+element = "cümle öğesi"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "years"
+lemma = "year"
+pos = "NOUN"
+meaning = "yıllar"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-nin, -nin"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "being"
+lemma = "be"
+pos = "AUX"
+meaning = "olmak (gerund)"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "weeks"
+lemma = "week"
+pos = "NOUN"
+meaning = "haftalar"
+element = "cümle öğesi"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "away"
+lemma = "away"
+pos = "ADV"
+meaning = "uzakta"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "from"
+lemma = "from"
+pos = "ADP"
+meaning = "-den, -dan"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "a"
+lemma = "a"
+pos = "DET"
+meaning = "bir (tanımsız artikel)"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "nuclear"
+lemma = "nuclear"
+pos = "ADJ"
+meaning = "nükleer"
+element = "cümle öğesi"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.words]]
+word = "weapon"
+lemma = "weapon"
+pos = "NOUN"
+meaning = "silah"
+element = "cümle öğesi"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_60463cfe0bc2.cumle_ogeleri]]
+text = "Turkey"
+type = "NP"
+function = "Özne"
+translation = "Türkiye"
+
+[[s_60463cfe0bc2.cumle_ogeleri]]
+text = "is about to face years of being 2 weeks away from a nuclear weapon"
+type = "VP"
+function = "Yüklem"
+translation = "nükleer bir silahtan iki hafta uzakta olmanın yıllarını yaşamaya hazırlanıyor"
+
+[[s_60463cfe0bc2.chunk]]
+text = "Turkey is"
+meaning = "Türkiye"
+
+[[s_60463cfe0bc2.chunk]]
+text = "about to face"
+meaning = "yüzleşmek üzere"
+
+[[s_60463cfe0bc2.chunk]]
+text = "years of being"
+meaning = "olmanın yılları"
+
+[[s_60463cfe0bc2.chunk]]
+text = "2 weeks away"
+meaning = "2 hafta uzakta"
+
+[[s_60463cfe0bc2.chunk]]
+text = "from a nuclear weapon"
+meaning = "nükleer bir silahtan"
+
+
+[s_508d4a889214]
+original_sentence = "Israel under my leadership will continue to fight Iran’s terror regime and its proxies, unlike Erdogan who accommodates them and massacred his own Kurdish citizens."
+timestamp = "2026-04-14 05:27:15"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Future"
+grammar_voice = "Active"
+translation = "İsrail, benim liderliğim altında, İran'ın terör rejimi ve vekilleriyle mücadeleye devam edecek, Erdoğan gibi onları barındırıp kendi Kürt vatandaşlarına kıyım yapmayacak."
+[[s_508d4a889214.words]]
+word = "Israel"
+lemma = "israel"
+pos = "PROPN"
+meaning = "İsrail"
+element = "Özne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "under"
+lemma = "under"
+pos = "ADP"
+meaning = "altında"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "my"
+lemma = "my"
+pos = "PRON"
+meaning = "benim"
+element = "İsim Belirteci"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "leadership"
+lemma = "leadership"
+pos = "NOUN"
+meaning = "liderlik"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "will"
+lemma = "will"
+pos = "AUX"
+meaning = "edecek"
+element = "Yardımcı Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "continue"
+lemma = "continue"
+pos = "VERB"
+meaning = "devam etmek"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "fight"
+lemma = "fight"
+pos = "VERB"
+meaning = "mücadele etmek"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "Iran’s"
+lemma = "iran"
+pos = "UNKNOWN"
+meaning = "İran'ın"
+element = "İsim Belirteci"
+seviye = "?"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "terror"
+lemma = "terror"
+pos = "NOUN"
+meaning = "terör"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "regime"
+lemma = "regime"
+pos = "NOUN"
+meaning = "rejimi"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "its"
+lemma = "its"
+pos = "PRON"
+meaning = "onun"
+element = "İsim Belirteci"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "proxies"
+lemma = "proxy"
+pos = "NOUN"
+meaning = "vekilleri"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "unlike"
+lemma = "unlike"
+pos = "ADP"
+meaning = "farklı olarak"
+element = "Edat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "Erdogan"
+lemma = "erdogan"
+pos = "PROPN"
+meaning = "Erdoğan"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "who"
+lemma = "who"
+pos = "PRON"
+meaning = "ki"
+element = "İsim Belirteci"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "accommodates"
+lemma = "accommodate"
+pos = "VERB"
+meaning = "konaklatmak, barındırmak"
+element = "Fiil"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "them"
+lemma = "they"
+pos = "PRON"
+meaning = "onları"
+element = "Zamir"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "massacred"
+lemma = "massacre"
+pos = "VERB"
+meaning = "kıyım yapmak"
+element = "Fiil"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "his"
+lemma = "his"
+pos = "PRON"
+meaning = "onun"
+element = "İsim Belirteci"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "own"
+lemma = "own"
+pos = "ADJ"
+meaning = "kendi"
+element = "İsim Belirteci"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "Kurdish"
+lemma = "kurdish"
+pos = "ADJ"
+meaning = "Kürt"
+element = "İsim Belirteci"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_508d4a889214.words]]
+word = "citizens"
+lemma = "citizen"
+pos = "NOUN"
+meaning = "vatandaşlar"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_508d4a889214.cumle_ogeleri]]
+text = "Israel"
+type = "NP"
+function = "Özne"
+translation = "İsrail"
+
+[[s_508d4a889214.cumle_ogeleri]]
+text = "under my leadership"
+type = "PP"
+function = "Zarf Tümleci"
+translation = "benim liderliğim altında"
+
+[[s_508d4a889214.cumle_ogeleri]]
+text = "will continue"
+type = "VP"
+function = "Yüklem"
+translation = "devam edecek"
+
+[[s_508d4a889214.cumle_ogeleri]]
+text = "to fight Iran’s terror regime and its proxies"
+type = "NP"
+function = "Nesne"
+translation = "İran'ın terör rejimi ve vekilleriyle mücadeleye"
+
+[[s_508d4a889214.cumle_ogeleri]]
+text = "unlike Erdogan"
+type = "PP"
+function = "Zarf Tümleci"
+translation = "Erdoğan gibi değil"
+
+[[s_508d4a889214.cumle_ogeleri]]
+text = "who accommodates them"
+type = "CLAUSE"
+function = "İsim Cümlesi"
+translation = "onları barındıran"
+
+[[s_508d4a889214.cumle_ogeleri]]
+text = "and massacred his own Kurdish citizens"
+type = "CLAUSE"
+function = "İsim Cümlesi"
+translation = "ve kendi Kürt vatandaşlarına kıyım yapan"
+
+[[s_508d4a889214.chunk]]
+text = "Israel under my leadership"
+meaning = "İsrail, benim liderliğim altında"
+
+[[s_508d4a889214.chunk]]
+text = "will continue to fight"
+meaning = "mücadeleye devam edecek"
+
+[[s_508d4a889214.chunk]]
+text = "Iran’s terror regime and its proxies"
+meaning = "İran'ın terör rejimi ve vekilleri"
+
+[[s_508d4a889214.chunk]]
+text = "unlike Erdogan"
+meaning = "Erdoğan gibi değil"
+
+[[s_508d4a889214.chunk]]
+text = "who accommodates them"
+meaning = "onları barındıran"
+
+[[s_508d4a889214.chunk]]
+text = "and massacred his own Kurdish citizens"
+meaning = "ve kendi Kürt vatandaşlarına kıyım yapan"
+
+
+[s_adca017cdcad]
+original_sentence = "The ubiquitous nature of social media has fundamentally transformed interpersonal communication, creating both unprecedented opportunities for global connection and insidious challenges to authentic discourse."
+timestamp = "2026-04-14 07:53:14"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present Perfect"
+grammar_voice = "Active"
+translation = "Sosyal medyanın her yerde bulunan doğası, kişilerarası iletişimi temelden dönüştürerek, hem küresel bağlantı için benzeri görülmemiş fırsatlar hem de otantik söyleme yönelik sinsi zorluklar yaratmıştır."
+[[s_adca017cdcad.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "ubiquitous"
+lemma = "ubiquitous"
+pos = "ADJ"
+meaning = "her yerde bulunan"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "nature"
+lemma = "nature"
+pos = "NOUN"
+meaning = "doğa, yapı"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in, -nın"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "social"
+lemma = "social"
+pos = "ADJ"
+meaning = "sosyal"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "media"
+lemma = "medium"
+pos = "NOUN"
+meaning = "medya"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "has"
+lemma = "have"
+pos = "AUX"
+meaning = "var, sahip"
+element = "Yardımcı Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "fundamentally"
+lemma = "fundamentally"
+pos = "ADV"
+meaning = "temelden, kökten"
+element = "Zarf"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "transformed"
+lemma = "transform"
+pos = "VERB"
+meaning = "dönüştürmek"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "interpersonal"
+lemma = "interpersonal"
+pos = "ADJ"
+meaning = "kişilerarası"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "communication"
+lemma = "communication"
+pos = "NOUN"
+meaning = "iletişim"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "creating"
+lemma = "create"
+pos = "VERB"
+meaning = "yaratarak"
+element = "Fiilimsi"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "both"
+lemma = "both"
+pos = "DET"
+meaning = "hem... hem de"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "unprecedented"
+lemma = "unprecedented"
+pos = "ADJ"
+meaning = "benzeri görülmemiş"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "opportunities"
+lemma = "opportunity"
+pos = "NOUN"
+meaning = "fırsatlar"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "for"
+lemma = "for"
+pos = "ADP"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "global"
+lemma = "global"
+pos = "ADJ"
+meaning = "küresel"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "connection"
+lemma = "connection"
+pos = "NOUN"
+meaning = "bağlantı"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "insidious"
+lemma = "insidious"
+pos = "ADJ"
+meaning = "sinsi"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "challenges"
+lemma = "challenge"
+pos = "NOUN"
+meaning = "zorluklar"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "to"
+lemma = "to"
+pos = "ADP"
+meaning = "-e, -a"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "authentic"
+lemma = "authentic"
+pos = "ADJ"
+meaning = "otantik, gerçek"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_adca017cdcad.words]]
+word = "discourse"
+lemma = "discourse"
+pos = "NOUN"
+meaning = "söylem, tartışma"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_adca017cdcad.cumle_ogeleri]]
+text = "The ubiquitous nature of social media"
+type = "NP"
+function = "Subject"
+translation = "Sosyal medyanın her yerde bulunan doğası"
+
+[[s_adca017cdcad.cumle_ogeleri]]
+text = "has fundamentally transformed"
+type = "VP"
+function = "Verb Phrase"
+translation = "temelden dönüştürdü"
+
+[[s_adca017cdcad.cumle_ogeleri]]
+text = "interpersonal communication"
+type = "NP"
+function = "Direct Object"
+translation = "kişilerarası iletişimi"
+
+[[s_adca017cdcad.cumle_ogeleri]]
+text = "creating both unprecedented opportunities for global connection and insidious challenges to authentic discourse"
+type = "Participial Phrase"
+function = "Adverbial"
+translation = "küresel bağlantı için benzeri görülmemiş fırsatlar ve otantik söyleme yönelik sinsi zorluklar yaratarak"
+
+[[s_adca017cdcad.chunk]]
+text = "The ubiquitous nature"
+meaning = "Her yerde bulunan doğa"
+
+[[s_adca017cdcad.chunk]]
+text = "of social media"
+meaning = "sosyal medyanın"
+
+[[s_adca017cdcad.chunk]]
+text = "has fundamentally transformed"
+meaning = "temelden dönüştürdü"
+
+[[s_adca017cdcad.chunk]]
+text = "interpersonal communication"
+meaning = "kişilerarası iletişimi"
+
+[[s_adca017cdcad.chunk]]
+text = "creating both unprecedented opportunities"
+meaning = "hem benzeri görülmemiş fırsatlar yaratarak"
+
+[[s_adca017cdcad.chunk]]
+text = "for global connection"
+meaning = "küresel bağlantı için"
+
+[[s_adca017cdcad.chunk]]
+text = "and insidious challenges"
+meaning = "ve sinsi zorluklar"
+
+[[s_adca017cdcad.chunk]]
+text = "to authentic discourse"
+meaning = "otantik söyleme yönelik"
+
+
+[s_1d5d01325a2c]
+original_sentence = "Scientists meticulously corroborated the hypothesis through rigorous experimentation, elucidating complex mechanisms that were previously obfuscated by theoretical ambiguity."
+timestamp = "2026-04-14 08:13:50"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object + Adverbial Phrase + Participial Phrase"
+grammar_tense = "Past"
+grammar_voice = "Active"
+translation = "Bilim insanları, titizlikle yürütülen deneyler aracılığıyla hipotezi doğruladılar ve teorik belirsizlik nedeniyle önceden gizlenmiş olan karmaşık mekanizmaları açığa çıkardılar."
+[[s_1d5d01325a2c.words]]
+word = "Scientists"
+lemma = "scientist"
+pos = "NOUN"
+meaning = "bilim insanları"
+element = "Subject"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "meticulously"
+lemma = "meticulously"
+pos = "ADV"
+meaning = "titizlikle"
+element = "Adverb"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "corroborated"
+lemma = "corroborate"
+pos = "VERB"
+meaning = "doğruladı"
+element = "Verb"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirteç"
+element = "Article"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "hypothesis"
+lemma = "hypothesis"
+pos = "NOUN"
+meaning = "hipotez"
+element = "Object"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "through"
+lemma = "through"
+pos = "ADP"
+meaning = "aracılığıyla"
+element = "Preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "rigorous"
+lemma = "rigorous"
+pos = "ADJ"
+meaning = "sıkı"
+element = "Adjective"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "experimentation"
+lemma = "experimentation"
+pos = "NOUN"
+meaning = "deneyler"
+element = "Object of Preposition"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "elucidating"
+lemma = "elucidate"
+pos = "VERB"
+meaning = "açıklığa kavuşturarak"
+element = "Present Participle"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "complex"
+lemma = "complex"
+pos = "ADJ"
+meaning = "karmaşık"
+element = "Adjective"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "mechanisms"
+lemma = "mechanism"
+pos = "NOUN"
+meaning = "mekanizmalar"
+element = "Object"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "that"
+lemma = "that"
+pos = "PRON"
+meaning = "ki o"
+element = "Relative Pronoun"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "were"
+lemma = "be"
+pos = "AUX"
+meaning = "idi"
+element = "Auxiliary Verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "previously"
+lemma = "previously"
+pos = "ADV"
+meaning = "önceden"
+element = "Adverb"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "obfuscated"
+lemma = "obfuscate"
+pos = "VERB"
+meaning = "gizlenmiş"
+element = "Past Participle"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "by"
+lemma = "by"
+pos = "ADP"
+meaning = "tarafından"
+element = "Preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "theoretical"
+lemma = "theoretical"
+pos = "ADJ"
+meaning = "kuramsal"
+element = "Adjective"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.words]]
+word = "ambiguity"
+lemma = "ambiguity"
+pos = "NOUN"
+meaning = "belirsizlik"
+element = "Object of Preposition"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_1d5d01325a2c.cumle_ogeleri]]
+text = "Scientists"
+type = "NP"
+function = "Subject"
+translation = "Bilim insanları"
+
+[[s_1d5d01325a2c.cumle_ogeleri]]
+text = "meticulously corroborated the hypothesis"
+type = "VP"
+function = "Predicate"
+translation = "titizlikle hipotezi doğruladı"
+
+[[s_1d5d01325a2c.cumle_ogeleri]]
+text = "through rigorous experimentation"
+type = "PP"
+function = "Adverbial Phrase"
+translation = "sıkı deneyler aracılığıyla"
+
+[[s_1d5d01325a2c.cumle_ogeleri]]
+text = "elucidating complex mechanisms"
+type = "Participial Phrase"
+function = "Result"
+translation = "karmaşık mekanizmaları aydınlatarak"
+
+[[s_1d5d01325a2c.cumle_ogeleri]]
+text = "that were previously obfuscated by theoretical ambiguity"
+type = "Relative Clause"
+function = "Adjective Clause"
+translation = "ki onlar teorik belirsizlik nedeniyle önceden gizlenmişti"
+
+[[s_1d5d01325a2c.chunk]]
+text = "Scientists meticulously corroborated"
+meaning = "Bilim insanları titizlikle doğruladı"
+
+[[s_1d5d01325a2c.chunk]]
+text = "the hypothesis through"
+meaning = "hipotezi aracılığıyla"
+
+[[s_1d5d01325a2c.chunk]]
+text = "rigorous experimentation"
+meaning = "sıkı deneyler"
+
+[[s_1d5d01325a2c.chunk]]
+text = "elucidating complex mechanisms"
+meaning = "karmaşık mekanizmaları aydınlatarak"
+
+[[s_1d5d01325a2c.chunk]]
+text = "that were previously obfuscated"
+meaning = "ki onlar önceden gizlenmişti"
+
+[[s_1d5d01325a2c.chunk]]
+text = "by theoretical ambiguity"
+meaning = "teorik belirsizlik tarafından"
+
+
+[s_a0e2f15f6c01]
+original_sentence = "The juxtaposition of traditional pedagogical methods with innovative technological paradigms reveals a quintessential tension between preserving educational heritage and embracing transformative change."
+timestamp = "2026-04-14 08:25:49"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present Simple"
+grammar_voice = "Active"
+translation = "Geleneksel pedagojik yöntemlerin yenilikçi teknolojik paradigmalarla yan yana konulması, eğitim mirasını koruma ile dönüştürücü değişimi benimseme arasındaki en özlü gerilimi ortaya koymaktadır."
+[[s_a0e2f15f6c01.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "juxtaposition"
+lemma = "juxtaposition"
+pos = "NOUN"
+meaning = "yan yana koyma, karşılaştırma"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "ilgi eki, aitlik"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "traditional"
+lemma = "traditional"
+pos = "ADJ"
+meaning = "geleneksel"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "pedagogical"
+lemma = "pedagogical"
+pos = "ADJ"
+meaning = "eğitimle ilgili, pedagojik"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "methods"
+lemma = "method"
+pos = "NOUN"
+meaning = "yöntemler"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "with"
+lemma = "with"
+pos = "ADP"
+meaning = "ile birlikte"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "innovative"
+lemma = "innovative"
+pos = "ADJ"
+meaning = "yenilikçi"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "technological"
+lemma = "technological"
+pos = "ADJ"
+meaning = "teknolojik"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "paradigms"
+lemma = "paradigm"
+pos = "NOUN"
+meaning = "paradigmalar, örnek modeller"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "reveals"
+lemma = "reveal"
+pos = "VERB"
+meaning = "ortaya koyar, gösterir"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "a"
+lemma = "a"
+pos = "DET"
+meaning = "belgisiz tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "quintessential"
+lemma = "quintessential"
+pos = "ADJ"
+meaning = "en özlü, en saf hali"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "tension"
+lemma = "tension"
+pos = "NOUN"
+meaning = "gerilim, çekişme"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "between"
+lemma = "between"
+pos = "ADP"
+meaning = "arasında"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "preserving"
+lemma = "preserve"
+pos = "VERB"
+meaning = "korumak, muhafaza etmek"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "educational"
+lemma = "educational"
+pos = "ADJ"
+meaning = "eğitimsel"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "heritage"
+lemma = "heritage"
+pos = "NOUN"
+meaning = "miras"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "embracing"
+lemma = "embrace"
+pos = "VERB"
+meaning = "kucaklamak, benimsemek"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "transformative"
+lemma = "transformative"
+pos = "NOUN"
+meaning = "dönüştürücü"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.words]]
+word = "change"
+lemma = "change"
+pos = "NOUN"
+meaning = "değişim"
+element = "İsim"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a0e2f15f6c01.cumle_ogeleri]]
+text = "The juxtaposition of traditional pedagogical methods with innovative technological paradigms"
+type = "NP"
+function = "Özne"
+translation = "Geleneksel pedagojik yöntemlerin yenilikçi teknolojik paradigmalarla yan yana konulması"
+
+[[s_a0e2f15f6c01.cumle_ogeleri]]
+text = "reveals"
+type = "VP"
+function = "Yüklem"
+translation = "ortaya koymaktadır"
+
+[[s_a0e2f15f6c01.cumle_ogeleri]]
+text = "a quintessential tension between preserving educational heritage and embracing transformative change"
+type = "NP"
+function = "Nesne"
+translation = "eğitim mirasını koruma ile dönüştürücü değişimi benimseme arasındaki en özlü gerilimi"
+
+[[s_a0e2f15f6c01.chunk]]
+text = "The juxtaposition"
+meaning = "Yan yana koyma, karşılaştırma"
+
+[[s_a0e2f15f6c01.chunk]]
+text = "of traditional pedagogical methods"
+meaning = "geleneksel eğitim yöntemlerinin"
+
+[[s_a0e2f15f6c01.chunk]]
+text = "with innovative technological paradigms"
+meaning = "yenilikçi teknolojik paradigmalarla"
+
+[[s_a0e2f15f6c01.chunk]]
+text = "reveals a quintessential tension"
+meaning = "en özlü bir gerilimi ortaya koyar"
+
+[[s_a0e2f15f6c01.chunk]]
+text = "between preserving educational heritage"
+meaning = "eğitim mirasını koruma"
+
+[[s_a0e2f15f6c01.chunk]]
+text = "and embracing transformative change"
+meaning = "ile dönüştürücü değişimi benimseme arasında"
+
+
+[s_4868316450fb]
+original_sentence = "The committee’s deliberations were meticulously documented, ensuring that every nuance of the proposal was scrutinised."
+timestamp = "2026-04-14 16:01:38"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Adverbial Phrase + Present Participle Phrase"
+grammar_tense = "Past Simple + Past Simple"
+grammar_voice = "Passive + Passive"
+translation = "Komitenin müzakereleri titizlikle belgelendi, böylece önerinin her nüansı gözden geçirilmiş oldu."
+[[s_4868316450fb.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "committee’s"
+lemma = "committee"
+pos = "UNKNOWN"
+meaning = "komitenin"
+element = "İsim"
+seviye = "?"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "deliberations"
+lemma = "deliberation"
+pos = "NOUN"
+meaning = "tartışmalar, müzakereler"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "were"
+lemma = "be"
+pos = "AUX"
+meaning = "idi"
+element = "Yardımcı fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "meticulously"
+lemma = "meticulously"
+pos = "ADV"
+meaning = "titizlikle, özenle"
+element = "Zarf"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "documented"
+lemma = "document"
+pos = "VERB"
+meaning = "belgelendi"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "ensuring"
+lemma = "ensure"
+pos = "VERB"
+meaning = "sağlayarak, garanti ederek"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "that"
+lemma = "that"
+pos = "SCONJ"
+meaning = "ki"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "every"
+lemma = "every"
+pos = "DET"
+meaning = "her"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "nuance"
+lemma = "nuance"
+pos = "NOUN"
+meaning = "ince ayrıntı, nüans"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in, -nın"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "proposal"
+lemma = "proposal"
+pos = "NOUN"
+meaning = "öneri, teklif"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "was"
+lemma = "be"
+pos = "AUX"
+meaning = "idi"
+element = "Yardımcı fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4868316450fb.words]]
+word = "scrutinised"
+lemma = "scrutinise"
+pos = "VERB"
+meaning = "incelendi, gözden geçirildi"
+element = "Fiil"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_4868316450fb.cumle_ogeleri]]
+text = "The committee’s deliberations"
+type = "NP"
+function = "Özne"
+translation = "Komitenin müzakereleri"
+
+[[s_4868316450fb.cumle_ogeleri]]
+text = "were meticulously documented"
+type = "VP"
+function = "Yüklem"
+translation = "titizlikle belgelendi"
+
+[[s_4868316450fb.cumle_ogeleri]]
+text = "ensuring that every nuance of the proposal was scrutinised"
+type = "Participle Phrase"
+function = "Zarf Tümleci"
+translation = "böylece önerinin her nüansı gözden geçirilmiş oldu"
+
+[[s_4868316450fb.chunk]]
+text = "The committee’s deliberations"
+meaning = "Komitenin müzakereleri"
+
+[[s_4868316450fb.chunk]]
+text = "were meticulously documented"
+meaning = "titizlikle belgelendi"
+
+[[s_4868316450fb.chunk]]
+text = "ensuring that"
+meaning = "böylece, şunu garanti ederek"
+
+[[s_4868316450fb.chunk]]
+text = "every nuance"
+meaning = "her nüans, her ince ayrıntı"
+
+[[s_4868316450fb.chunk]]
+text = "of the proposal"
+meaning = "önerinin"
+
+[[s_4868316450fb.chunk]]
+text = "was scrutinised"
+meaning = "gözden geçirildi, incelendi"
+
+
+[s_0146c5161b32]
+original_sentence = "She exhibited an unwavering commitment to the project, even when faced with onerous deadlines."
+timestamp = "2026-04-14 16:04:04"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object + Adverbial Clause"
+grammar_tense = "Past Simple"
+grammar_voice = "Active"
+translation = "O, ağır son teslim tarihleriyle karşı karşıya kaldığında bile, projeye karşı sarsılmaz bir bağlılık sergiledi."
+[[s_0146c5161b32.words]]
+word = "She"
+lemma = "she"
+pos = "PRON"
+meaning = "O"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "exhibited"
+lemma = "exhibit"
+pos = "VERB"
+meaning = "sergiledi, gösterdi"
+element = "Yüklem"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "an"
+lemma = "an"
+pos = "DET"
+meaning = "bir"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "unwavering"
+lemma = "unwavere"
+pos = "ADJ"
+meaning = "sarsılmaz, kararlı"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "commitment"
+lemma = "commitment"
+pos = "NOUN"
+meaning = "bağlılık, adanmışlık"
+element = "Nesne"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "to"
+lemma = "to"
+pos = "ADP"
+meaning = "-e, -a"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "project"
+lemma = "project"
+pos = "NOUN"
+meaning = "proje"
+element = "Nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "even"
+lemma = "even"
+pos = "ADV"
+meaning = "bile, dahi"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "when"
+lemma = "when"
+pos = "SCONJ"
+meaning = "ne zaman, -dığında"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "faced"
+lemma = "face"
+pos = "VERB"
+meaning = "karşı karşıya kalmak"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "with"
+lemma = "with"
+pos = "ADP"
+meaning = "ile, -e rağmen"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "onerous"
+lemma = "onerous"
+pos = "ADJ"
+meaning = "ağır, zorlu"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_0146c5161b32.words]]
+word = "deadlines"
+lemma = "deadline"
+pos = "NOUN"
+meaning = "son teslim tarihleri"
+element = "Nesne"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_0146c5161b32.cumle_ogeleri]]
+text = "She"
+type = "NP"
+function = "Özne"
+translation = "O"
+
+[[s_0146c5161b32.cumle_ogeleri]]
+text = "exhibited an unwavering commitment to the project"
+type = "VP"
+function = "Yüklem ve Nesne"
+translation = "projeye karşı sarsılmaz bir bağlılık sergiledi"
+
+[[s_0146c5161b32.cumle_ogeleri]]
+text = "even when faced with onerous deadlines"
+type = "Adverbial Clause"
+function = "Zarf Tümleci"
+translation = "ağır son teslim tarihleriyle karşı karşıya kaldığında bile"
+
+[[s_0146c5161b32.chunk]]
+text = "She exhibited"
+meaning = "O sergiledi"
+
+[[s_0146c5161b32.chunk]]
+text = "an unwavering commitment"
+meaning = "sarsılmaz bir bağlılık"
+
+[[s_0146c5161b32.chunk]]
+text = "to the project"
+meaning = "projeye karşı"
+
+[[s_0146c5161b32.chunk]]
+text = "even when"
+meaning = "hatta ne zaman"
+
+[[s_0146c5161b32.chunk]]
+text = "faced with"
+meaning = "karşı karşıya kaldığında"
+
+[[s_0146c5161b32.chunk]]
+text = "onerous deadlines"
+meaning = "ağır son teslim tarihleri"
+
+
+[s_c833423b66a5]
+original_sentence = "The novel’s enigmatic protagonist grapples with existential dilemmas that resonate profoundly with contemporary readers."
+timestamp = "2026-04-14 16:07:15"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object + Relative Clause"
+grammar_tense = "Present Simple"
+grammar_voice = "Active"
+translation = "Romanın gizemli başkahramanı, çağdaş okurlarda derin yankı uyandıran varoluşsal ikilemlerle mücadele eder."
+[[s_c833423b66a5.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "novel’s"
+lemma = "novel"
+pos = "UNKNOWN"
+meaning = "romanın"
+element = "İsim"
+seviye = "?"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "enigmatic"
+lemma = "enigmatic"
+pos = "ADJ"
+meaning = "gizemli"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "protagonist"
+lemma = "protagonist"
+pos = "NOUN"
+meaning = "başkahraman"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "grapples"
+lemma = "grapple"
+pos = "NOUN"
+meaning = "mücadele eder"
+element = "Fiil"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "with"
+lemma = "with"
+pos = "ADP"
+meaning = "ile"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "existential"
+lemma = "existential"
+pos = "ADJ"
+meaning = "varoluşsal"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "dilemmas"
+lemma = "dilemma"
+pos = "NOUN"
+meaning = "ikilemler"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "that"
+lemma = "that"
+pos = "PRON"
+meaning = "ki o"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "resonate"
+lemma = "resonate"
+pos = "VERB"
+meaning = "yankı uyandırır"
+element = "Fiil"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "profoundly"
+lemma = "profoundly"
+pos = "ADV"
+meaning = "derinden"
+element = "Zarf"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "with"
+lemma = "with"
+pos = "ADP"
+meaning = "ile"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "contemporary"
+lemma = "contemporary"
+pos = "ADJ"
+meaning = "çağdaş"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c833423b66a5.words]]
+word = "readers"
+lemma = "reader"
+pos = "NOUN"
+meaning = "okuyucular"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c833423b66a5.cumle_ogeleri]]
+text = "The novel’s enigmatic protagonist"
+type = "NP"
+function = "Özne"
+translation = "Romanın gizemli başkahramanı"
+
+[[s_c833423b66a5.cumle_ogeleri]]
+text = "grapples with existential dilemmas"
+type = "VP"
+function = "Yüklem"
+translation = "varoluşsal ikilemlerle mücadele eder"
+
+[[s_c833423b66a5.cumle_ogeleri]]
+text = "that resonate profoundly with contemporary readers"
+type = "Relative Clause"
+function = "Sıfat Cümleciği"
+translation = "çağdaş okurlarda derin yankı uyandıran"
+
+[[s_c833423b66a5.chunk]]
+text = "The novel’s enigmatic protagonist"
+meaning = "Romanın gizemli başkahramanı"
+
+[[s_c833423b66a5.chunk]]
+text = "grapples with"
+meaning = "mücadele eder"
+
+[[s_c833423b66a5.chunk]]
+text = "existential dilemmas"
+meaning = "varoluşsal ikilemler"
+
+[[s_c833423b66a5.chunk]]
+text = "that resonate profoundly"
+meaning = "derin yankı uyandıran"
+
+[[s_c833423b66a5.chunk]]
+text = "with contemporary readers"
+meaning = "çağdaş okurlarda"
+
+
+[s_80a7a55a0275]
+original_sentence = "Despite the adverse market conditions, the firm managed to diversify its portfolio and mitigate potential losses."
+timestamp = "2026-04-14 16:08:08"
+type = "sentence_analysis"
+grammar_structure = "Prepositional Phrase + Subject + Verb + Infinitive + Object + Conjunction + Verb + Object"
+grammar_tense = "Past Simple"
+grammar_voice = "Active"
+translation = "Olumsuz piyasa koşullarına rağmen, firma portföyünü çeşitlendirmeyi ve potansiyel kayıpları azaltmayı başardı."
+[[s_80a7a55a0275.words]]
+word = "Despite"
+lemma = "despite"
+pos = "SCONJ"
+meaning = "rağmen"
+element = "Preposition"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Article"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "adverse"
+lemma = "adverse"
+pos = "ADJ"
+meaning = "olumsuz, elverişsiz"
+element = "Adjective"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "market"
+lemma = "market"
+pos = "NOUN"
+meaning = "piyasa"
+element = "Noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "conditions"
+lemma = "condition"
+pos = "NOUN"
+meaning = "koşullar"
+element = "Noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Article"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "firm"
+lemma = "firm"
+pos = "NOUN"
+meaning = "firma"
+element = "Noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "managed"
+lemma = "manage"
+pos = "VERB"
+meaning = "başardı, yönetmek"
+element = "Verb"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "mastar eki"
+element = "Particle"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "diversify"
+lemma = "diversify"
+pos = "VERB"
+meaning = "çeşitlendirmek"
+element = "Verb"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "its"
+lemma = "its"
+pos = "PRON"
+meaning = "onun"
+element = "Possessive Adjective"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "portfolio"
+lemma = "portfolio"
+pos = "NOUN"
+meaning = "portföy"
+element = "Noun"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Conjunction"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "mitigate"
+lemma = "mitigate"
+pos = "VERB"
+meaning = "azaltmak, hafifletmek"
+element = "Verb"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "potential"
+lemma = "potential"
+pos = "ADJ"
+meaning = "potansiyel, olası"
+element = "Adjective"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_80a7a55a0275.words]]
+word = "losses"
+lemma = "loss"
+pos = "NOUN"
+meaning = "kayıplar"
+element = "Noun"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_80a7a55a0275.cumle_ogeleri]]
+text = "Despite the adverse market conditions"
+type = "Prepositional Phrase"
+function = "Zarf Tümleci"
+translation = "Olumsuz piyasa koşullarına rağmen"
+
+[[s_80a7a55a0275.cumle_ogeleri]]
+text = "the firm"
+type = "Noun Phrase"
+function = "Özne"
+translation = "firma"
+
+[[s_80a7a55a0275.cumle_ogeleri]]
+text = "managed to diversify its portfolio and mitigate potential losses"
+type = "Verb Phrase"
+function = "Yüklem"
+translation = "portföyünü çeşitlendirmeyi ve potansiyel kayıpları azaltmayı başardı"
+
+[[s_80a7a55a0275.chunk]]
+text = "Despite the adverse market conditions"
+meaning = "Olumsuz piyasa koşullarına rağmen"
+
+[[s_80a7a55a0275.chunk]]
+text = "the firm managed"
+meaning = "firma başardı"
+
+[[s_80a7a55a0275.chunk]]
+text = "to diversify its portfolio"
+meaning = "portföyünü çeşitlendirmeyi"
+
+[[s_80a7a55a0275.chunk]]
+text = "and mitigate potential losses"
+meaning = "ve potansiyel kayıpları azaltmayı"
+
+
+[s_87936b9e7e5d]
+original_sentence = "His argument was cogent, buttressed by a plethora of empirical data and statistically significant findings."
+timestamp = "2026-04-14 16:09:23"
+type = "sentence_analysis"
+grammar_structure = "Subject + Linking Verb + Subject Complement + Past Participle Phrase"
+grammar_tense = "Past"
+grammar_voice = "Passive"
+translation = "Onun argümanı, bir dizi ampirik veri ve istatistiksel olarak anlamlı bulgularla desteklenmiş şekilde ikna ediciydi."
+[[s_87936b9e7e5d.words]]
+word = "His"
+lemma = "his"
+pos = "PRON"
+meaning = "onun"
+element = "possessive adjective"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "argument"
+lemma = "argument"
+pos = "NOUN"
+meaning = "argüman, sav"
+element = "subject"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "was"
+lemma = "be"
+pos = "AUX"
+meaning = "idi"
+element = "linking verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "cogent"
+lemma = "cogent"
+pos = "ADJ"
+meaning = "ikna edici, inandırıcı"
+element = "subject complement"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "buttressed"
+lemma = "buttress"
+pos = "VERB"
+meaning = "desteklenmiş"
+element = "past participle"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "by"
+lemma = "by"
+pos = "ADP"
+meaning = "tarafından"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "a"
+lemma = "a"
+pos = "DET"
+meaning = "bir"
+element = "article"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "plethora"
+lemma = "plethora"
+pos = "NOUN"
+meaning = "çokluk, bolluk"
+element = "object of preposition"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "empirical"
+lemma = "empirical"
+pos = "ADJ"
+meaning = "deneysel, ampirik"
+element = "adjective"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "data"
+lemma = "datum"
+pos = "NOUN"
+meaning = "veri"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "conjunction"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "statistically"
+lemma = "statistically"
+pos = "ADV"
+meaning = "istatistiksel olarak"
+element = "adverb"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "significant"
+lemma = "significant"
+pos = "ADJ"
+meaning = "anlamlı, önemli"
+element = "adjective"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.words]]
+word = "findings"
+lemma = "finding"
+pos = "NOUN"
+meaning = "bulgular"
+element = "noun"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_87936b9e7e5d.cumle_ogeleri]]
+text = "His argument"
+type = "NP"
+function = "Subject"
+translation = "Onun argümanı"
+
+[[s_87936b9e7e5d.cumle_ogeleri]]
+text = "was"
+type = "LV"
+function = "Linking Verb"
+translation = "idi"
+
+[[s_87936b9e7e5d.cumle_ogeleri]]
+text = "cogent"
+type = "AdjP"
+function = "Subject Complement"
+translation = "ikna edici"
+
+[[s_87936b9e7e5d.cumle_ogeleri]]
+text = "buttressed by a plethora of empirical data and statistically significant findings"
+type = "PastP"
+function = "Adverbial Phrase"
+translation = "bir dizi ampirik veri ve istatistiksel olarak anlamlı bulgularla desteklenmiş şekilde"
+
+[[s_87936b9e7e5d.chunk]]
+text = "His argument"
+meaning = "Onun argümanı"
+
+[[s_87936b9e7e5d.chunk]]
+text = "was cogent"
+meaning = "ikna ediciydi"
+
+[[s_87936b9e7e5d.chunk]]
+text = "buttressed by"
+meaning = "tarafından desteklenmiş"
+
+[[s_87936b9e7e5d.chunk]]
+text = "a plethora of"
+meaning = "bir dizi, çok sayıda"
+
+[[s_87936b9e7e5d.chunk]]
+text = "empirical data"
+meaning = "ampirik veri"
+
+[[s_87936b9e7e5d.chunk]]
+text = "and"
+meaning = "ve"
+
+[[s_87936b9e7e5d.chunk]]
+text = "statistically significant findings"
+meaning = "istatistiksel olarak anlamlı bulgular"
+
+
+[s_f2a739235213]
+original_sentence = "The architect’s design was lauded for its aesthetic elegance and functional ingenuity, seamlessly integrating form and purpose."
+timestamp = "2026-04-14 16:16:56"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Complement"
+grammar_tense = "Past Simple"
+grammar_voice = "Passive"
+translation = "Mimarın tasarımı, estetik zarafeti ve işlevsel yaratıcılığı için övgüyle karşılandı, biçim ve amacı kusursuzca bütünleştiriyordu."
+[[s_f2a739235213.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "architect's"
+lemma = "architect"
+pos = "UNKNOWN"
+meaning = "mimarın"
+element = "İsim tamlaması"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "design"
+lemma = "design"
+pos = "NOUN"
+meaning = "tasarım"
+element = "Özne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "was"
+lemma = "be"
+pos = "AUX"
+meaning = "idi"
+element = "Yardımcı fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "lauded"
+lemma = "laud"
+pos = "VERB"
+meaning = "övgüyle karşılandı"
+element = "Yüklem"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "for"
+lemma = "for"
+pos = "ADP"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "its"
+lemma = "its"
+pos = "PRON"
+meaning = "onun"
+element = "İyelik zamiri"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "aesthetic"
+lemma = "aesthetic"
+pos = "ADJ"
+meaning = "estetik"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "elegance"
+lemma = "elegance"
+pos = "NOUN"
+meaning = "zarafet"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "functional"
+lemma = "functional"
+pos = "ADJ"
+meaning = "işlevsel"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "ingenuity"
+lemma = "ingenuity"
+pos = "NOUN"
+meaning = "yaratıcılık"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "seamlessly"
+lemma = "seamlessly"
+pos = "ADV"
+meaning = "kusursuzca"
+element = "Zarf"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "integrating"
+lemma = "integrate"
+pos = "VERB"
+meaning = "bütünleştirerek"
+element = "Fiilimsi"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "form"
+lemma = "form"
+pos = "NOUN"
+meaning = "biçim"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f2a739235213.words]]
+word = "purpose"
+lemma = "purpose"
+pos = "NOUN"
+meaning = "amaç"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_f2a739235213.cumle_ogeleri]]
+text = "The architect's design"
+type = "NP"
+function = "Özne"
+translation = "Mimarın tasarımı"
+
+[[s_f2a739235213.cumle_ogeleri]]
+text = "was lauded"
+type = "VP"
+function = "Yüklem"
+translation = "övüldü"
+
+[[s_f2a739235213.cumle_ogeleri]]
+text = "for its aesthetic elegance and functional ingenuity"
+type = "PP"
+function = "Neden tamlayıcısı"
+translation = "estetik zarafeti ve işlevsel yaratıcılığı için"
+
+[[s_f2a739235213.cumle_ogeleri]]
+text = "seamlessly integrating form and purpose"
+type = "Participial Phrase"
+function = "Zarf tümleci"
+translation = "biçim ve amacı kusursuzca bütünleştirerek"
+
+[[s_f2a739235213.chunk]]
+text = "The architect's design"
+meaning = "Mimarın tasarımı"
+
+[[s_f2a739235213.chunk]]
+text = "was lauded"
+meaning = "övüldü"
+
+[[s_f2a739235213.chunk]]
+text = "for its aesthetic elegance"
+meaning = "estetik zarafeti için"
+
+[[s_f2a739235213.chunk]]
+text = "and functional ingenuity"
+meaning = "ve işlevsel yaratıcılığı"
+
+[[s_f2a739235213.chunk]]
+text = "seamlessly integrating"
+meaning = "kusursuzca bütünleştirerek"
+
+[[s_f2a739235213.chunk]]
+text = "form and purpose"
+meaning = "biçim ve amacı"
+
+
+[s_61273c4db542]
+original_sentence = "The diplomat’s tactful negotiation style helped to alleviate longstanding tensions between the two nations."
+timestamp = "2026-04-14 16:17:43"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Past"
+grammar_voice = "Active"
+translation = "Diplomatın taktlı müzakere tarzı, iki ülke arasındaki uzun süredir devam eden gerilimleri hafifletmeye yardımcı oldu."
+[[s_61273c4db542.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirtme zamiri"
+element = "Belirtme zamiri"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "diplomat"
+lemma = "diplomat"
+pos = "NOUN"
+meaning = "Diplomat"
+element = "Özne"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "'s"
+lemma = "'s"
+pos = "UNKNOWN"
+meaning = "Sahiplik eki"
+element = "Sahiplik eki"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "tactful"
+lemma = "tactful"
+pos = "ADJ"
+meaning = "Taktlı, incelikli"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "negotiation"
+lemma = "negotiation"
+pos = "NOUN"
+meaning = "Müzakere"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "style"
+lemma = "style"
+pos = "NOUN"
+meaning = "Stil, yöntem"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "helped"
+lemma = "help"
+pos = "VERB"
+meaning = "Yardım etti"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "Eş anlamlı fiil (assist)"
+element = "Eş anlamlı fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "alleviate"
+lemma = "alleviate"
+pos = "VERB"
+meaning = "Hafifletmek"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "longstanding"
+lemma = "longstande"
+pos = "ADJ"
+meaning = "Uzun süredir devam eden"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "tensions"
+lemma = "tension"
+pos = "NOUN"
+meaning = "Gerilimler"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "between"
+lemma = "between"
+pos = "ADP"
+meaning = "Arasında"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "Belirtme zamiri"
+element = "Belirtme zamiri"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "two"
+lemma = "two"
+pos = "NUM"
+meaning = "İki"
+element = "Sayı"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_61273c4db542.words]]
+word = "nations"
+lemma = "nation"
+pos = "NOUN"
+meaning = "Ülkeler"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_61273c4db542.cumle_ogeleri]]
+text = "The diplomat"
+type = "NP"
+function = "Özne"
+translation = "Diplomat"
+
+[[s_61273c4db542.cumle_ogeleri]]
+text = "helped"
+type = "VP"
+function = "Yüklem"
+translation = "yardım etti"
+
+[[s_61273c4db542.cumle_ogeleri]]
+text = "to alleviate longstanding tensions between the two nations"
+type = "VP"
+function = "Nesne"
+translation = "uzun süredir devam eden gerilimleri iki ülke arasında hafifletmek"
+
+[[s_61273c4db542.chunk]]
+text = "The diplomat’s tactful negotiation style"
+meaning = "Diplomatın taktlı müzakere tarzı"
+
+[[s_61273c4db542.chunk]]
+text = "helped"
+meaning = "yardım etti"
+
+[[s_61273c4db542.chunk]]
+text = "to alleviate longstanding tensions"
+meaning = "uzun süredir devam eden gerilimleri hafifletmek"
+
+[[s_61273c4db542.chunk]]
+text = "between the two nations"
+meaning = "iki ülke arasında"
+
+
+[s_5948ebc432ce]
+original_sentence = "She possessed an innate ability to synthesize complex information into concise, lucid summaries."
+timestamp = "2026-04-14 16:18:59"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Simple Past"
+grammar_voice = "Active"
+translation = "O, karmaşık bilgileri özlü ve açık özetlere dönüştürme yeteneğine sahipti."
+[[s_5948ebc432ce.words]]
+word = "She"
+lemma = "she"
+pos = "PRON"
+meaning = "O"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "possessed"
+lemma = "possess"
+pos = "VERB"
+meaning = "sahip olmak"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "an"
+lemma = "an"
+pos = "DET"
+meaning = "bir"
+element = "Belirleyici"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "innate"
+lemma = "innate"
+pos = "ADJ"
+meaning = "doğal, içgüdüsel"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "ability"
+lemma = "ability"
+pos = "NOUN"
+meaning = "yetenek"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "synthesize"
+lemma = "synthesize"
+pos = "VERB"
+meaning = "sentezlemek"
+element = "Fiil"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "complex"
+lemma = "complex"
+pos = "ADJ"
+meaning = "karmaşık"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "information"
+lemma = "information"
+pos = "NOUN"
+meaning = "bilgi"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "into"
+lemma = "into"
+pos = "ADP"
+meaning = "dönüştürmek"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "concise"
+lemma = "concise"
+pos = "NOUN"
+meaning = "özlü"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "lucid"
+lemma = "lucid"
+pos = "ADJ"
+meaning = "net, açık"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_5948ebc432ce.words]]
+word = "summaries"
+lemma = "summary"
+pos = "NOUN"
+meaning = "özetler"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_5948ebc432ce.cumle_ogeleri]]
+text = "She"
+type = "NP"
+function = "Özne"
+translation = "O"
+
+[[s_5948ebc432ce.cumle_ogeleri]]
+text = "possessed"
+type = "VP"
+function = "Yüklem"
+translation = "sahipti"
+
+[[s_5948ebc432ce.cumle_ogeleri]]
+text = "an innate ability"
+type = "NP"
+function = "Nesne"
+translation = "doğal bir yetenek"
+
+[[s_5948ebc432ce.cumle_ogeleri]]
+text = "to synthesize complex information into concise, lucid summaries"
+type = "VP"
+function = "Tamamlayıcı"
+translation = "karmaşık bilgileri özlü ve açık özetlere dönüştürmek"
+
+[[s_5948ebc432ce.chunk]]
+text = "She possessed"
+meaning = "O, sahipti"
+
+[[s_5948ebc432ce.chunk]]
+text = "an innate ability"
+meaning = "doğal bir yetenek"
+
+[[s_5948ebc432ce.chunk]]
+text = "to synthesize complex information"
+meaning = "karmaşık bilgileri sentezlemek"
+
+[[s_5948ebc432ce.chunk]]
+text = "into concise, lucid summaries"
+meaning = "özlü ve açık özetlere dönüştürmek"
+
+
+[s_3b7d1ddb57b7]
+original_sentence = "The researcher’s hypothesis was refuted after a series of rigorous experiments yielded contradictory results."
+timestamp = "2026-04-14 16:48:26"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Past"
+grammar_voice = "Passive"
+translation = "Araştırmacının hipotezi, bir dizi titiz deneyin çelişkili sonuçlar vermesi üzerine çürütüldü."
+[[s_3b7d1ddb57b7.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Determiner"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "researcher’s"
+lemma = "researcher"
+pos = "UNKNOWN"
+meaning = "araştırmacının (iyelik)"
+element = "Possessive noun"
+seviye = "?"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "hypothesis"
+lemma = "hypothesis"
+pos = "NOUN"
+meaning = "hipotez"
+element = "Noun (subject)"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "was"
+lemma = "be"
+pos = "AUX"
+meaning = "oldu (yardımcı fiil)"
+element = "Auxiliary verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "refuted"
+lemma = "refute"
+pos = "VERB"
+meaning = "çürütüldü"
+element = "Verb (main)"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "after"
+lemma = "after"
+pos = "SCONJ"
+meaning = "sonra"
+element = "Preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "a"
+lemma = "a"
+pos = "DET"
+meaning = "bir"
+element = "Indefinite article"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "series"
+lemma = "series"
+pos = "NOUN"
+meaning = "dizi"
+element = "Noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "‑nin/‑nin"
+element = "Preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "rigorous"
+lemma = "rigorous"
+pos = "ADJ"
+meaning = "titiz"
+element = "Adjective"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "experiments"
+lemma = "experiment"
+pos = "NOUN"
+meaning = "deneyler"
+element = "Noun"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "yielded"
+lemma = "yield"
+pos = "VERB"
+meaning = "verdi"
+element = "Verb"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "contradictory"
+lemma = "contradictory"
+pos = "ADJ"
+meaning = "çelişkili"
+element = "Adjective"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.words]]
+word = "results"
+lemma = "result"
+pos = "NOUN"
+meaning = "sonuçlar"
+element = "Noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_3b7d1ddb57b7.cumle_ogeleri]]
+text = "The researcher’s hypothesis"
+type = "NP"
+function = "Özne"
+translation = "Araştırmacının hipotezi"
+
+[[s_3b7d1ddb57b7.cumle_ogeleri]]
+text = "was refuted"
+type = "VP"
+function = "Yüklem"
+translation = "çürütüldü"
+
+[[s_3b7d1ddb57b7.cumle_ogeleri]]
+text = "after a series of rigorous experiments yielded contradictory results"
+type = "Clause"
+function = "Zarf Tümleci"
+translation = "bir dizi titiz deneyin çelişkili sonuçlar vermesi sonrası"
+
+[[s_3b7d1ddb57b7.chunk]]
+text = "The researcher’s hypothesis"
+meaning = "Araştırmacının hipotezi"
+
+[[s_3b7d1ddb57b7.chunk]]
+text = "was refuted"
+meaning = "çürütüldü"
+
+[[s_3b7d1ddb57b7.chunk]]
+text = "after a series"
+meaning = "bir dizi sonrasında"
+
+[[s_3b7d1ddb57b7.chunk]]
+text = "of rigorous experiments"
+meaning = "titiz deneylerin"
+
+[[s_3b7d1ddb57b7.chunk]]
+text = "yielded contradictory results"
+meaning = "çelişkili sonuçlar verdi"
+
+
+[s_614604447c17]
+original_sentence = "In the aftermath of the crisis, the community displayed remarkable resilience, rebuilding their lives with indomitable spirit."
+timestamp = "2026-04-14 20:03:20"
+type = "sentence_analysis"
+grammar_structure = "Prepositional Phrase + Subject + Verb + Object + Present Participle Phrase"
+grammar_tense = "Past Simple"
+grammar_voice = "Active"
+translation = "Krizin ardından, topluluk olağanüstü bir dayanıklılık sergiledi, yenilmez bir ruhla hayatlarını yeniden inşa ederek."
+[[s_614604447c17.words]]
+word = "In"
+lemma = "in"
+pos = "ADP"
+meaning = "içinde"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = ""
+element = "article"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "aftermath"
+lemma = "aftermath"
+pos = "NOUN"
+meaning = "sonrası"
+element = "noun"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "nın"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = ""
+element = "article"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "crisis"
+lemma = "crisis"
+pos = "NOUN"
+meaning = "kriz"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = ""
+element = "article"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "community"
+lemma = "community"
+pos = "NOUN"
+meaning = "topluluk"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "displayed"
+lemma = "display"
+pos = "VERB"
+meaning = "sergiledi"
+element = "verb"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "remarkable"
+lemma = "remarkable"
+pos = "ADJ"
+meaning = "olağanüstü"
+element = "adjective"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "resilience"
+lemma = "resilience"
+pos = "NOUN"
+meaning = "dayanıklılık"
+element = "noun"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "rebuilding"
+lemma = "rebuild"
+pos = "VERB"
+meaning = "yeniden inşa ederek"
+element = "verb"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "their"
+lemma = "their"
+pos = "PRON"
+meaning = "onların"
+element = "possessive adjective"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "lives"
+lemma = "life"
+pos = "NOUN"
+meaning = "hayatlar"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "with"
+lemma = "with"
+pos = "ADP"
+meaning = "ile"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "indomitable"
+lemma = "indomitable"
+pos = "ADJ"
+meaning = "yenilmez"
+element = "adjective"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_614604447c17.words]]
+word = "spirit"
+lemma = "spirit"
+pos = "NOUN"
+meaning = "ruh"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_614604447c17.cumle_ogeleri]]
+text = "In the aftermath of the crisis"
+type = "PP"
+function = "Zarf Tümleci"
+translation = "Krizin ardından"
+
+[[s_614604447c17.cumle_ogeleri]]
+text = "the community"
+type = "NP"
+function = "Özne"
+translation = "topluluk"
+
+[[s_614604447c17.cumle_ogeleri]]
+text = "displayed"
+type = "VP"
+function = "Yüklem"
+translation = "sergiledi"
+
+[[s_614604447c17.cumle_ogeleri]]
+text = "remarkable resilience"
+type = "NP"
+function = "Nesne"
+translation = "olağanüstü bir dayanıklılık"
+
+[[s_614604447c17.cumle_ogeleri]]
+text = "rebuilding their lives with indomitable spirit"
+type = "Participial Phrase"
+function = "Zarf Tümleci"
+translation = "yenilmez bir ruhla hayatlarını yeniden inşa ederek"
+
+[[s_614604447c17.chunk]]
+text = "In the aftermath"
+meaning = "ardından"
+
+[[s_614604447c17.chunk]]
+text = "of the crisis"
+meaning = "krizin"
+
+[[s_614604447c17.chunk]]
+text = "the community displayed"
+meaning = "topluluk sergiledi"
+
+[[s_614604447c17.chunk]]
+text = "remarkable resilience"
+meaning = "olağanüstü dayanıklılık"
+
+[[s_614604447c17.chunk]]
+text = "rebuilding their lives"
+meaning = "hayatlarını yeniden inşa ederek"
+
+[[s_614604447c17.chunk]]
+text = "with indomitable spirit"
+meaning = "yenilmez bir ruhla"
+
+
+[s_9fc79ae6f39b]
+original_sentence = "This is often referred to in the debates over selective versus comprehensive schooling."
+timestamp = "2026-04-14 22:21:32"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Prepositional Phrase"
+grammar_tense = "Present Simple"
+grammar_voice = "Passive"
+translation = "Bu, seçici eğitime karşı kapsamlı eğitim tartışmalarında sıklıkla atıfta bulunulan bir konudur."
+[[s_9fc79ae6f39b.words]]
+word = "This"
+lemma = "this"
+pos = "PRON"
+meaning = "bu"
+element = "Subject"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "is"
+lemma = "be"
+pos = "AUX"
+meaning = "olmak"
+element = "Verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "often"
+lemma = "often"
+pos = "ADV"
+meaning = "sıklıkla"
+element = "Adverb"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "referred"
+lemma = "refer"
+pos = "VERB"
+meaning = "atıfta bulunulmak"
+element = "Verb"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "to"
+lemma = "to"
+pos = "ADP"
+meaning = "-e"
+element = "Preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "içinde"
+element = "Preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirteç"
+element = "Article"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "debates"
+lemma = "debate"
+pos = "NOUN"
+meaning = "tartışmalar"
+element = "Object"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "over"
+lemma = "over"
+pos = "ADP"
+meaning = "üzerine"
+element = "Preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "selective"
+lemma = "selective"
+pos = "ADJ"
+meaning = "seçici"
+element = "Adjective"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "versus"
+lemma = "versus"
+pos = "ADP"
+meaning = "karşı"
+element = "Preposition"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "comprehensive"
+lemma = "comprehensive"
+pos = "ADJ"
+meaning = "kapsamlı"
+element = "Adjective"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "schooling"
+lemma = "school"
+pos = "NOUN"
+meaning = "eğitim"
+element = "Object"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.cumle_ogeleri]]
+text = "This"
+type = "Pronoun"
+function = "Subject"
+translation = "Bu"
+
+[[s_9fc79ae6f39b.cumle_ogeleri]]
+text = "is often referred to"
+type = "Verb Phrase"
+function = "Predicate"
+translation = "sıklıkla atıfta bulunulur"
+
+[[s_9fc79ae6f39b.cumle_ogeleri]]
+text = "in the debates over selective versus comprehensive schooling"
+type = "Prepositional Phrase"
+function = "Adverbial"
+translation = "seçici eğitime karşı kapsamlı eğitim tartışmalarında"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "This is"
+meaning = "Bu"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "often referred to"
+meaning = "sıklıkla atıfta bulunulur"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "in the debates"
+meaning = "tartışmalarda"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "over selective"
+meaning = "seçici eğitim üzerine"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "versus comprehensive schooling"
+meaning = "kapsamlı eğitime karşı"
+
+
+[s_0a3c619fa14b]
+original_sentence = "The Last Singularity: Why Observer Patch Holography makes The Last Economy inevitable."
+timestamp = "2026-04-16 15:01:30"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object + Complement"
+grammar_tense = "Present Simple"
+grammar_voice = "Active"
+translation = "Son Tekillik: Neden Gözlemci Yamalı Holografi, Son Ekonomi\\'yi kaçınılmaz kılıyor."
+[[s_0a3c619fa14b.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "Last"
+lemma = "last"
+pos = "ADJ"
+meaning = "Son"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "Singularity"
+lemma = "singularity"
+pos = "NOUN"
+meaning = "Tekillik"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "Why"
+lemma = "why"
+pos = "SCONJ"
+meaning = "Neden"
+element = "Zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "Observer"
+lemma = "observer"
+pos = "PROPN"
+meaning = "Gözlemci"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "Patch"
+lemma = "patch"
+pos = "PROPN"
+meaning = "Yama"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "Holography"
+lemma = "holography"
+pos = "PROPN"
+meaning = "Holografi"
+element = "İsim"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "makes"
+lemma = "make"
+pos = "VERB"
+meaning = "yapar"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "Last"
+lemma = "last"
+pos = "ADJ"
+meaning = "Son"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "Economy"
+lemma = "economy"
+pos = "NOUN"
+meaning = "Ekonomi"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.words]]
+word = "inevitable"
+lemma = "inevitable"
+pos = "ADJ"
+meaning = "kaçınılmaz"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0a3c619fa14b.cumle_ogeleri]]
+text = "The Last Singularity"
+type = "NP"
+function = "Başlık"
+translation = "Son Tekillik"
+
+[[s_0a3c619fa14b.cumle_ogeleri]]
+text = "Why Observer Patch Holography"
+type = "NP"
+function = "Özne"
+translation = "Neden Gözlemci Yamalı Holografi"
+
+[[s_0a3c619fa14b.cumle_ogeleri]]
+text = "makes"
+type = "V"
+function = "Yüklem"
+translation = "yapar"
+
+[[s_0a3c619fa14b.cumle_ogeleri]]
+text = "The Last Economy"
+type = "NP"
+function = "Nesne"
+translation = "Son Ekonomi\\'yi"
+
+[[s_0a3c619fa14b.cumle_ogeleri]]
+text = "inevitable"
+type = "AdjP"
+function = "Nesne Tamamlayıcısı"
+translation = "kaçınılmaz"
+
+[[s_0a3c619fa14b.chunk]]
+text = "The Last Singularity"
+meaning = "Son Tekillik"
+
+[[s_0a3c619fa14b.chunk]]
+text = "Why Observer Patch Holography"
+meaning = "Neden Gözlemci Yamalı Holografi"
+
+[[s_0a3c619fa14b.chunk]]
+text = "makes The Last Economy"
+meaning = "Son Ekonomi\\'yi yapar"
+
+[[s_0a3c619fa14b.chunk]]
+text = "inevitable"
+meaning = "kaçınılmaz"
+
+
+[s_9b26ad1d07e1]
+original_sentence = "How Bones Heal After a Fracture?"
+timestamp = "2026-04-16 15:10:10"
+type = "sentence_analysis"
+grammar_structure = "Question word + Subject + Verb + Prepositional phrase"
+grammar_tense = "Present Simple"
+grammar_voice = "Active"
+translation = "Kemikler Kırıktan Sonra Nasıl İyileşir?"
+[[s_9b26ad1d07e1.words]]
+word = "How"
+lemma = "how"
+pos = "SCONJ"
+meaning = "nasıl"
+element = "soru zarfı"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9b26ad1d07e1.words]]
+word = "Bones"
+lemma = "bone"
+pos = "NOUN"
+meaning = "kemikler"
+element = "özne"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9b26ad1d07e1.words]]
+word = "Heal"
+lemma = "heal"
+pos = "VERB"
+meaning = "iyileşmek"
+element = "yüklem"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9b26ad1d07e1.words]]
+word = "After"
+lemma = "after"
+pos = "ADP"
+meaning = "sonra"
+element = "edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9b26ad1d07e1.words]]
+word = "a"
+lemma = "a"
+pos = "DET"
+meaning = "bir"
+element = "belgisiz tanımlık"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9b26ad1d07e1.words]]
+word = "Fracture"
+lemma = "fracture"
+pos = "PROPN"
+meaning = "kırık"
+element = "isim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9b26ad1d07e1.cumle_ogeleri]]
+text = "How"
+type = "QW"
+function = "Soru Zarfı"
+translation = "Nasıl"
+
+[[s_9b26ad1d07e1.cumle_ogeleri]]
+text = "Bones"
+type = "NP"
+function = "Özne"
+translation = "Kemikler"
+
+[[s_9b26ad1d07e1.cumle_ogeleri]]
+text = "Heal"
+type = "VP"
+function = "Yüklem"
+translation = "iyileşir"
+
+[[s_9b26ad1d07e1.cumle_ogeleri]]
+text = "After a Fracture"
+type = "PP"
+function = "Zarf Tümleci"
+translation = "bir kırıktan sonra"
+
+[[s_9b26ad1d07e1.chunk]]
+text = "How"
+meaning = "Nasıl"
+
+[[s_9b26ad1d07e1.chunk]]
+text = "Bones Heal"
+meaning = "Kemikler iyileşir"
+
+[[s_9b26ad1d07e1.chunk]]
+text = "After a Fracture"
+meaning = "bir kırıktan sonra"
+
+
+[s_0834dc19f1d5]
+original_sentence = "The remarkable process of bone fracture healing exemplifies the human body's intricate capacity for regeneration and self-repair."
+timestamp = "2026-04-16 15:15:14"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present Simple"
+grammar_voice = "Active"
+translation = "Kemik kırığı iyileşmesinin dikkat çekici süreci, insan vücudunun yenilenme ve kendini onarma konusundaki karmaşık kapasitesine örnek teşkil eder."
+[[s_0834dc19f1d5.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "remarkable"
+lemma = "remarkable"
+pos = "ADJ"
+meaning = "olağanüstü, dikkat çekici"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "process"
+lemma = "process"
+pos = "NOUN"
+meaning = "süreç"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in, -nın"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "bone"
+lemma = "bone"
+pos = "NOUN"
+meaning = "kemik"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "fracture"
+lemma = "fracture"
+pos = "NOUN"
+meaning = "kırık"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "healing"
+lemma = "healing"
+pos = "NOUN"
+meaning = "iyileşme"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "exemplifies"
+lemma = "exemplifie"
+pos = "VERB"
+meaning = "örnek teşkil eder, örnekler"
+element = "Fiil"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "human"
+lemma = "human"
+pos = "ADJ"
+meaning = "insan"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "body\\'s"
+lemma = "body\\"
+pos = "UNKNOWN"
+meaning = "vücudun"
+element = "İsim"
+seviye = "?"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "intricate"
+lemma = "intricate"
+pos = "ADJ"
+meaning = "karmaşık, girift"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "capacity"
+lemma = "capacity"
+pos = "NOUN"
+meaning = "kapasite, yetenek"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "for"
+lemma = "for"
+pos = "ADP"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "regeneration"
+lemma = "regeneration"
+pos = "NOUN"
+meaning = "yenilenme"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.words]]
+word = "self-repair"
+lemma = "self"
+pos = "UNKNOWN"
+meaning = "kendini onarma"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0834dc19f1d5.cumle_ogeleri]]
+text = "The remarkable process of bone fracture healing"
+type = "NP"
+function = "Subject"
+translation = "Kemik kırığı iyileşmesinin dikkat çekici süreci"
+
+[[s_0834dc19f1d5.cumle_ogeleri]]
+text = "exemplifies"
+type = "VP"
+function = "Verb"
+translation = "örnek teşkil eder"
+
+[[s_0834dc19f1d5.cumle_ogeleri]]
+text = "the human body\\'s intricate capacity for regeneration and self-repair"
+type = "NP"
+function = "Object"
+translation = "insan vücudunun yenilenme ve kendini onarma konusundaki karmaşık kapasitesini"
+
+[[s_0834dc19f1d5.chunk]]
+text = "The remarkable process"
+meaning = "Dikkat çekici süreç"
+
+[[s_0834dc19f1d5.chunk]]
+text = "of bone fracture healing"
+meaning = "kemik kırığı iyileşmesinin"
+
+[[s_0834dc19f1d5.chunk]]
+text = "exemplifies"
+meaning = "örnek teşkil eder"
+
+[[s_0834dc19f1d5.chunk]]
+text = "the human body\\'s intricate capacity"
+meaning = "insan vücudunun karmaşık kapasitesini"
+
+[[s_0834dc19f1d5.chunk]]
+text = "for regeneration and self-repair"
+meaning = "yenilenme ve kendini onarma konusundaki"
+
+
+[s_280ba2112ebb]
+original_sentence = "This complex biological sequence unfolds in distinct yet overlapping stages, orchestrated by a sophisticated interplay of inflammatory mediators, cellular differentiation, and biomechanical adaptation."
+timestamp = "2026-04-16 15:30:08"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Passive"
+translation = "Bu karmaşık biyolojik dizi, ayrı ancak çakışan aşamalarda gelişir, gelişmiş bir enflamatuar aracılar, hücresel farklılaşma ve biyomekanik uyarlama etkileşimi tarafından yönlendirilir."
+[[s_280ba2112ebb.words]]
+word = "This"
+lemma = "this"
+pos = "DET"
+meaning = "Bu"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "complex"
+lemma = "complex"
+pos = "ADJ"
+meaning = "Karmaşık"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "biological"
+lemma = "biological"
+pos = "ADJ"
+meaning = "Biyolojik"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "sequence"
+lemma = "sequence"
+pos = "NOUN"
+meaning = "Dizi"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "unfolds"
+lemma = "unfold"
+pos = "VERB"
+meaning = "Geliştirilir"
+element = "Yüklem"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "İçinde"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "distinct"
+lemma = "distinct"
+pos = "ADJ"
+meaning = "Ayrı"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "yet"
+lemma = "yet"
+pos = "ADV"
+meaning = "Ancak"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "overlapping"
+lemma = "overlap"
+pos = "VERB"
+meaning = "Çakışan"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "stages"
+lemma = "stage"
+pos = "NOUN"
+meaning = "Aşamalar"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "orchestrated"
+lemma = "orchestrate"
+pos = "VERB"
+meaning = "Yönlendirilen"
+element = "Yüklem"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "by"
+lemma = "by"
+pos = "ADP"
+meaning = "Tarafından"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "a"
+lemma = "a"
+pos = "DET"
+meaning = "Bir"
+element = "Belirsiz Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "sophisticated"
+lemma = "sophisticated"
+pos = "ADJ"
+meaning = "Gelişmiş"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "interplay"
+lemma = "interplay"
+pos = "NOUN"
+meaning = "Etkileşim"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "Of"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "inflammatory"
+lemma = "inflammatory"
+pos = "ADJ"
+meaning = "Enflamatuar"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "mediators"
+lemma = "mediator"
+pos = "NOUN"
+meaning = "Araçlar"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "cellular"
+lemma = "cellular"
+pos = "ADJ"
+meaning = "Hücresel"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "differentiation"
+lemma = "differentiation"
+pos = "NOUN"
+meaning = "Farklılaşma"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "Ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "biomechanical"
+lemma = "biomechanical"
+pos = "ADJ"
+meaning = "Biyomekanik"
+element = "Sıfat"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.words]]
+word = "adaptation"
+lemma = "adaptation"
+pos = "NOUN"
+meaning = "Uyarlama"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_280ba2112ebb.cumle_ogeleri]]
+text = "This complex biological sequence"
+type = "NP"
+function = "Özne"
+translation = "Bu karmaşık biyolojik dizi"
+
+[[s_280ba2112ebb.cumle_ogeleri]]
+text = "unfolds"
+type = "VP"
+function = "Yüklem"
+translation = "geliştirilir"
+
+[[s_280ba2112ebb.cumle_ogeleri]]
+text = "in distinct yet overlapping stages"
+type = "PP"
+function = "Belirtme Tamlayıcısı"
+translation = "ayrı ancak çakışan aşamalarda"
+
+[[s_280ba2112ebb.cumle_ogeleri]]
+text = "orchestrated by a sophisticated interplay"
+type = "VP"
+function = "Yüklem"
+translation = "gelişmiş bir etkileşim tarafından yönlendirilir"
+
+[[s_280ba2112ebb.cumle_ogeleri]]
+text = "of inflammatory mediators, cellular differentiation, and biomechanical adaptation"
+type = "NP"
+function = "Nesne"
+translation = "enflamatuar aracılar, hücresel farklılaşma ve biyomekanik uyarlama"
+
+[[s_280ba2112ebb.chunk]]
+text = "This complex biological sequence"
+meaning = "Bu karmaşık biyolojik dizi"
+
+[[s_280ba2112ebb.chunk]]
+text = "unfolds in distinct yet overlapping stages"
+meaning = "ayrı ancak çakışan aşamalarda geliştirilir"
+
+[[s_280ba2112ebb.chunk]]
+text = "orchestrated by a sophisticated interplay"
+meaning = "gelişmiş bir etkileşim tarafından yönlendirilir"
+
+[[s_280ba2112ebb.chunk]]
+text = "of inflammatory mediators"
+meaning = "enflamatuar aracılar"
+
+[[s_280ba2112ebb.chunk]]
+text = "cellular differentiation"
+meaning = "hücresel farklılaşma"
+
+[[s_280ba2112ebb.chunk]]
+text = "and biomechanical adaptation"
+meaning = "ve biyomekanik uyarlama"
+

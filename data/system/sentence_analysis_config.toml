@@ -1,0 +1,189 @@
+# Cümle Analizi Konfigürasyon Dosyasü
+# Sentence Analysis Configuration File
+
+[general]
+# Cümle analizi için genel ayarlar
+language = "tr"
+encoding = "utf-8"
+max_sentence_length = 200
+enable_auto_save = true
+
+[format_markers]
+# Format iþaretleyicileri
+sentence_analysis_start = "[SENTENCE_ANALYSIS_START]"
+sentence_analysis_end = "[SENTENCE_ANALYSIS_END]"
+word_table_start = "[KELIME_TABLOSU_START]"
+word_table_end = "[KELIME_TABLOSU_END]"
+chunk_start = "[CHUNK_START]"
+chunk_end = "[CHUNK_END]"
+translation_start = "[TRANSLATION_START]"
+translation_end = "[TRANSLATION_END]"
+analysis_start = "[ANALIZ_START]"
+analysis_end = "[ANALIZ_END]"
+
+[section_headers]
+# Bölüm baþlýklarý
+sentence_analysis = "### Cümle Analizi ve Tablo"
+word_table = "### 1. KELIME TABLOSU (Baðlamsal Analiz)"
+grammar_analysis = "### 2. CÜMLE ANALÝZÝ"
+sentence_elements = "### 3. CÜMLE ÖĞELERİ"
+chunk_analysis = "### 4. CHUNK ANALÝZÝ"
+turkish_translation = "### Türkçe Çeviri"
+
+[grammar_patterns]
+# Dilbilgisi çýkarým pattern'leri
+[grammar_patterns.structure]
+yapi = "Yap[ií]:\\s*\\*\\*(.*?)\\*\\*"
+zaman = "Zaman:\\s*\\*\\*(.*?)\\*\\*"
+cati = "Çat[ií]:\\s*\\*\\*(.*?)\\*\\*"
+cumle_turu = "C[ií]mle T[üu]r[üu]:\\s*\\*\\*(.*?)\\*\\*"
+
+[sentence_extraction]
+# Cümle çýkarým pattern'leri
+patterns = [
+    'Cümle:\\s*\\*\\*"([^"]+)"\\*\\*',
+    'Cümle:\\s*"([^"]+)"',
+    'Ýngilizce Cümle[:\\s]*"([^"]+)"',
+    'Sentence[:\\s]*"([^"]+)"',
+    'Cümle\\s*:\\s*\\*\\*([^*]+)\\*\\*',
+    'Sentence\\s*:\\s*\\*\\*([^*]+)\\*\\*',
+    'Orijinal Cümle:\\s*\\*\\*"([^"]+)"\\*\\*',
+    'Cümle:\\s*\\*\\*([^*]+?)\\*\\*',
+    'Sentence:\\s*\\*\\*([^*]+?)\\*\\*'
+]
+
+[chunk_analysis]
+# Chunk analizi ayarlarý
+[chunk_analysis.extraction]
+section_pattern = "###\\s*Chunk.*?Anal[ií]z[ií].*?(?=###|\\Z)"
+enable_auto_generation = true
+min_chunk_length = 1
+
+[chunk_analysis.skip_patterns]
+# Atlanacak satýr pattern'leri
+headers = ["chunk (grup)", "kelime grubu", "chunk|tür|iþlev", "chunk | tür | iþlev"]
+min_columns = 3
+separator_chars = 5
+
+[table_extraction]
+# Tablo çýkarým ayarlarý
+[table_extraction.patterns]
+table_row = "\\|\\s*([^|\\n]+?)\\s*\\|\\s*([^|\\n]+?)\\s*\\|\\s*([^|\\n]+?)\\s*\\|"
+
+[table_extraction.filters]
+# Filtreleme ayarlarý
+[table_extraction.filters.skip_words]
+common_words = ["us", "its", "me", "he", "to", "as", "am", "is", "was", "and", "the", "a", "an", "of", "in", "on", "at", "for", "we", "this", "that", "but", "these", "their", "will", "not", "were", "if", "can", "are", "you", "going", "my", "they", "his", "i", "it", "kelime", "word"]
+
+[table_extraction.filters.skip_punctuation]
+chars = ["**", ")", "(", "**Allah**", "Allah", "|", "-", "---"]
+
+[table_extraction.filters.validation]
+min_word_length = 2
+max_word_length = 50
+min_meaning_length = 2
+
+[translation]
+# Çeviri ayarlarý
+[translation.patterns]
+simple_patterns = [
+    "### Türkçe Çeviri",
+    "Türkçe Çeviri:",
+    "Türkçe:",
+    "Çeviri:"
+]
+
+[translation.section_search]
+pattern = "### Türkçe Çeviri(.*?)(?=###|\\-\\-\\-\\-|\\Z)"
+
+[ui_settings]
+# Kullanýcý arayüzü ayarlarý
+[ui_settings.window]
+title = "Cümle Analizi ve Kelime Tablosu"
+geometry = "1000x700"
+bg_color = "#f8f9fa"
+
+[ui_settings.tabs]
+default_active = "table"
+tab_names = [
+    "Tam Analiz",
+    "Kelime Tablosu", 
+    "Dilbilgisi",
+    "Chunk Analizi",
+    "Çeviri"
+]
+
+[ui_settings.table]
+columns = ["Kelime", "Baðlamdaki Anlamý", "Cümle Öðesi", "Türkçe Karþýlýðý"]
+column_widths = [100, 300, 150, 120]
+min_widths = [80, 200, 100, 80]
+
+[display_settings]
+# Görüntüleme ayarlarý
+[display_settings.sentence]
+max_display_length = 200
+wraplength = 850
+font_family = "Arial"
+font_size = 11
+
+[display_settings.colors]
+fg_color = "#2c3e50"
+bg_color = "#f8f9fa"
+title_color = "#2c3e50"
+frame_color = "#34495e"
+
+[export]
+# Dýþa aktarým ayarlarý
+[export.html]
+template = "sentence_analysis_template.html"
+include_css = true
+include_javascript = false
+
+[export.markdown]
+preserve_formatting = true
+clean_markers = true
+
+[logging]
+# Log ayarlarý
+level = "INFO"
+format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+[logging.files]
+main_log = "kelime_ogren.log"
+error_log = "errors.log"
+debug_log = "debug.log"
+
+[ai_integration]
+# AI entegrasyon ayarlarý
+[ai_integration.providers]
+primary = "cohere"
+secondary = "ollama"
+fallback = "openai"
+
+[ai_integration.models]
+cohere = "c4ai-aya-expanse-32b"
+ollama = "gpt-oss:120b"
+
+[ai_integration.settings]
+temperature = 0.1
+max_tokens = 2048
+timeout = 30
+
+[testing]
+# Test ayarlarý
+[testing.pytest]
+test_files = [
+    "test_sentence_analysis_view.py",
+    "test_integration.py", 
+    "test_grammar_extraction.py",
+    "test_ai_format.py",
+    "test_sentence_analysis.py"
+]
+
+[testing.coverage]
+min_coverage = 80
+exclude_files = ["test_*.py"]
+
+[testing.mock]
+enable_mocks = true
+mock_apis = true

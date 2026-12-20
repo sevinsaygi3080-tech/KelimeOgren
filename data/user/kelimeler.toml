@@ -1,0 +1,603 @@
+[meta]
+unique_id = "c5ab4bdb"
+created_at = "2026-04-27 10:22:38.291108"
+
+[s_f0d1e794f1e5]
+original_sentence = "Do you know what the ideal amount of water in your body is?"
+timestamp = "2026-05-05 11:24:07"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Vücudundaki ideal su miktarını biliyor musun?"
+ai_provider = "groq"
+[[s_f0d1e794f1e5.words]]
+word = "Do"
+lemma = "do"
+pos = "AUX"
+meaning = "sor"
+element = "Yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "you"
+lemma = "you"
+pos = "PRON"
+meaning = "sen"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "know"
+lemma = "know"
+pos = "VERB"
+meaning = "biliyor"
+element = "Yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "what"
+lemma = "what"
+pos = "PRON"
+meaning = "ne"
+element = "Soru kelimesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "ideal"
+lemma = "ideal"
+pos = "ADJ"
+meaning = "ideal"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "amount"
+lemma = "amount"
+pos = "NOUN"
+meaning = "miktar"
+element = "Nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in (iyelik)"
+element = "İyelik edatı"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "water"
+lemma = "water"
+pos = "NOUN"
+meaning = "su"
+element = "Nesne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "-de (yer)"
+element = "Zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "your"
+lemma = "your"
+pos = "PRON"
+meaning = "senin"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "body"
+lemma = "body"
+pos = "NOUN"
+meaning = "beden"
+element = "Nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.words]]
+word = "is"
+lemma = "be"
+pos = "AUX"
+meaning = "dir"
+element = "Yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_f0d1e794f1e5.cumle_ogeleri]]
+text = "Do you"
+type = "NP"
+function = "Özne"
+translation = "Sen"
+
+[[s_f0d1e794f1e5.cumle_ogeleri]]
+text = "know"
+type = "VP"
+function = "Yüklem"
+translation = "biliyor musun"
+
+[[s_f0d1e794f1e5.cumle_ogeleri]]
+text = "what the ideal amount of water in your body is"
+type = "NP"
+function = "Nesne"
+translation = "vücudundaki ideal su miktarını"
+
+[[s_f0d1e794f1e5.chunk]]
+text = "Do you know"
+meaning = "Biliyor musun"
+
+[[s_f0d1e794f1e5.chunk]]
+text = "what the ideal amount of water is"
+meaning = "ideal su miktarını"
+
+[[s_f0d1e794f1e5.chunk]]
+text = "in your body"
+meaning = "vücudunda"
+
+
+[s_0888feeb5580]
+original_sentence = "Moreover, are you able to determine the amount of water your body contains and take steps to maintain that ideal level?"
+timestamp = "2026-05-05 15:26:43"
+type = "sentence_analysis"
+grammar_structure = "Bağlaç + Yüklem + Özne + Sıfat + Edat + Yüklem + Belirteç + Nesne + Edat + Nesne + Sait + Nesne + Yüklem + Bağlaç + Yüklem + Nesne + Edat + Yüklem + İşaret Zamiri + Sıfat + Nesne"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Bunun yanı sıra, vücudunun su içeriğini belirleyebiliyor musun ve bu ideal seviyeyi sürdürmek için adımlar atabiliyor musun?"
+ai_provider = "cohere"
+[[s_0888feeb5580.words]]
+word = "Moreover"
+lemma = "moreover"
+pos = "ADV"
+meaning = "Bunun yanı sıra"
+element = "Bağlaç"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = ","
+lemma = ","
+pos = "PUNCT"
+meaning = "virgül (ara ifade)"
+element = "Noktalama"
+seviye = "?"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "are"
+lemma = "be"
+pos = "AUX"
+meaning = "olmak (yardımcı fiil)"
+element = "Yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "you"
+lemma = "you"
+pos = "PRON"
+meaning = "sen"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "able"
+lemma = "able"
+pos = "ADJ"
+meaning = "yeteneğe sahip"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "-mek/-mak için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "determine"
+lemma = "determine"
+pos = "VERB"
+meaning = "belirlemek"
+element = "Yüklem"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "amount"
+lemma = "amount"
+pos = "NOUN"
+meaning = "miktar"
+element = "Nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-nın/-nin (iyelik)"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "water"
+lemma = "water"
+pos = "NOUN"
+meaning = "su"
+element = "Nesne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "your"
+lemma = "your"
+pos = "PRON"
+meaning = "senin"
+element = "Sait"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "body"
+lemma = "body"
+pos = "NOUN"
+meaning = "vücut"
+element = "Nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "contains"
+lemma = "contain"
+pos = "VERB"
+meaning = "içermek"
+element = "Yüklem"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "take"
+lemma = "take"
+pos = "VERB"
+meaning = "almak"
+element = "Yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "steps"
+lemma = "step"
+pos = "NOUN"
+meaning = "adımlar"
+element = "Nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "-mek/-mak için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "maintain"
+lemma = "maintain"
+pos = "VERB"
+meaning = "sürdürmek"
+element = "Yüklem"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "that"
+lemma = "that"
+pos = "SCONJ"
+meaning = "o"
+element = "İşaret Zamiri"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "ideal"
+lemma = "ideal"
+pos = "ADJ"
+meaning = "ideal"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "level"
+lemma = "level"
+pos = "NOUN"
+meaning = "seviye"
+element = "Nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_0888feeb5580.words]]
+word = "?"
+lemma = "?"
+pos = "PUNCT"
+meaning = "soru işareti"
+element = "Noktalama"
+seviye = "?"
+zeyrek = "false"
+
+[[s_0888feeb5580.cumle_ogeleri]]
+text = "Moreover"
+type = "ADVP"
+function = "Zarf Tümcesi"
+translation = "Bunun yanı sıra"
+
+[[s_0888feeb5580.cumle_ogeleri]]
+text = "are you able"
+type = "VP"
+function = "Yüklem"
+translation = "yeteneğe sahipsin"
+
+[[s_0888feeb5580.cumle_ogeleri]]
+text = "to determine the amount of water your body contains"
+type = "VP"
+function = "Yüklem"
+translation = "vücudunun su içeriğini belirlemek"
+
+[[s_0888feeb5580.cumle_ogeleri]]
+text = "and take steps to maintain that ideal level"
+type = "VP"
+function = "Yüklem"
+translation = "ve bu ideal seviyeyi sürdürmek için adımlar almak"
+
+[[s_0888feeb5580.chunk]]
+text = "Moreover"
+meaning = "Bunun yanı sıra"
+
+[[s_0888feeb5580.chunk]]
+text = "are you able to determine"
+meaning = "belirleyebiliyor musun"
+
+[[s_0888feeb5580.chunk]]
+text = "the amount of water"
+meaning = "su miktarı"
+
+[[s_0888feeb5580.chunk]]
+text = "your body contains"
+meaning = "vücudun içeriyor"
+
+[[s_0888feeb5580.chunk]]
+text = "take steps to maintain"
+meaning = "sürdürmek için adımlar atmak"
+
+[[s_0888feeb5580.chunk]]
+text = "that ideal level"
+meaning = "o ideal seviye"
+
+
+[s_c442da43b5e0]
+original_sentence = "Of course not! Until you read this page, you may never even have considered that question."
+timestamp = "2026-05-05 15:37:36"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Future"
+grammar_voice = "Active"
+translation = "Elbette ki! Bu sayfayı okuyana kadar, o soruyu hiç düşünmemiş olabilirsin."
+ai_provider = "groq"
+[[s_c442da43b5e0.words]]
+word = "Of"
+lemma = "of"
+pos = "ADV"
+meaning = "-nın/-nin (iyelik)"
+element = "edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "course"
+lemma = "course"
+pos = "ADV"
+meaning = "ders"
+element = "isim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "not"
+lemma = "not"
+pos = "PART"
+meaning = "değil"
+element = "zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "Until"
+lemma = "until"
+pos = "SCONJ"
+meaning = "-e kadar"
+element = "bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "you"
+lemma = "you"
+pos = "PRON"
+meaning = "sen"
+element = "özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "read"
+lemma = "read"
+pos = "VERB"
+meaning = "oku"
+element = "yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "this"
+lemma = "this"
+pos = "DET"
+meaning = "bu"
+element = "sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "page"
+lemma = "page"
+pos = "NOUN"
+meaning = "sayfa"
+element = "nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "you"
+lemma = "you"
+pos = "PRON"
+meaning = "sen"
+element = "özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "may"
+lemma = "may"
+pos = "AUX"
+meaning = "belki"
+element = "yardımcı fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "never"
+lemma = "never"
+pos = "ADV"
+meaning = "hiçbir zaman"
+element = "zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "even"
+lemma = "even"
+pos = "ADV"
+meaning = "bile"
+element = "zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "have"
+lemma = "have"
+pos = "AUX"
+meaning = "sahip olmak"
+element = "yardımcı fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "considered"
+lemma = "consider"
+pos = "VERB"
+meaning = "düşünmüş"
+element = "yüklem"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "that"
+lemma = "that"
+pos = "DET"
+meaning = "o"
+element = "sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c442da43b5e0.words]]
+word = "question"
+lemma = "question"
+pos = "NOUN"
+meaning = "sorun"
+element = "nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c442da43b5e0.cumle_ogeleri]]
+text = "Until you read this page"
+type = "subordinate clause"
+function = "zarf"
+translation = "Bu sayfayı okuyana kadar"
+
+[[s_c442da43b5e0.cumle_ogeleri]]
+text = "you may never even have considered that question"
+type = "independent clause"
+function = "yüklem"
+translation = "o soruyu hiç düşünmemiş olabilirsin"
+
+[[s_c442da43b5e0.chunk]]
+text = "Of course not"
+meaning = "Elbette ki değil"
+
+[[s_c442da43b5e0.chunk]]
+text = "Until you read this page"
+meaning = "Bu sayfayı okuyana kadar"
+
+[[s_c442da43b5e0.chunk]]
+text = "may never even have considered"
+meaning = "hiç düşünmemiş olabilir"
+

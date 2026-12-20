@@ -1,0 +1,568 @@
+
+[s_2af23e6e78d4]
+original_sentence = "These mediators recruit mesenchymal stem cells and promote angiogenesis (the formation of new blood vessels) while clearing debris and preventing infection."
+timestamp = "2026-04-17 03:28:48"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object + and + Verb + Object + while + Gerund + Object + and + Gerund + Object"
+grammar_tense = "Present Simple"
+grammar_voice = "Active"
+translation = "Bu aracılar, mezenkimal kök hücreleri toplar ve anjiyogenezi (yeni kan damarlarının oluşumunu) teşvik ederken, döküntüleri temizler ve enfeksiyonu önler."
+[[s_2af23e6e78d4.words]]
+word = "These"
+lemma = "these"
+pos = "DET"
+meaning = "bu"
+element = "sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "mediators"
+lemma = "mediator"
+pos = "NOUN"
+meaning = "aracılar"
+element = "isim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "recruit"
+lemma = "recruit"
+pos = "VERB"
+meaning = "toplamak, çağırmak"
+element = "fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "mesenchymal"
+lemma = "mesenchymal"
+pos = "ADJ"
+meaning = "mezenkimal"
+element = "sıfat"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "stem"
+lemma = "stem"
+pos = "NOUN"
+meaning = "kök"
+element = "sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "cells"
+lemma = "cell"
+pos = "NOUN"
+meaning = "hücreler"
+element = "isim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "promote"
+lemma = "promote"
+pos = "VERB"
+meaning = "teşvik etmek"
+element = "fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "angiogenesis"
+lemma = "angiogenesis"
+pos = "NOUN"
+meaning = "anjiyogenez"
+element = "isim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = ""
+element = "belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "formation"
+lemma = "formation"
+pos = "NOUN"
+meaning = "oluşum"
+element = "isim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in"
+element = "edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "new"
+lemma = "new"
+pos = "ADJ"
+meaning = "yeni"
+element = "sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "blood"
+lemma = "blood"
+pos = "NOUN"
+meaning = "kan"
+element = "sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "vessels"
+lemma = "vessel"
+pos = "NOUN"
+meaning = "damarlar"
+element = "isim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "while"
+lemma = "while"
+pos = "SCONJ"
+meaning = "iken"
+element = "bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "clearing"
+lemma = "clearing"
+pos = "VERB"
+meaning = "temizlemek"
+element = "fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "debris"
+lemma = "debris"
+pos = "NOUN"
+meaning = "döküntü"
+element = "isim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "preventing"
+lemma = "prevent"
+pos = "VERB"
+meaning = "önlemek"
+element = "fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.words]]
+word = "infection"
+lemma = "infection"
+pos = "NOUN"
+meaning = "enfeksiyon"
+element = "isim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_2af23e6e78d4.cumle_ogeleri]]
+text = "These mediators"
+type = "NP"
+function = "Özne"
+translation = "Bu aracılar"
+
+[[s_2af23e6e78d4.cumle_ogeleri]]
+text = "recruit mesenchymal stem cells"
+type = "VP"
+function = "Yüklem + Nesne"
+translation = "mezenkimal kök hücreleri toplar"
+
+[[s_2af23e6e78d4.cumle_ogeleri]]
+text = "and"
+type = "CONJ"
+function = "Bağlaç"
+translation = "ve"
+
+[[s_2af23e6e78d4.cumle_ogeleri]]
+text = "promote angiogenesis"
+type = "VP"
+function = "Yüklem + Nesne"
+translation = "anjiyogenezi teşvik eder"
+
+[[s_2af23e6e78d4.cumle_ogeleri]]
+text = "while clearing debris and preventing infection"
+type = "PP"
+function = "Zarf Tümleci"
+translation = "döküntüleri temizlerken ve enfeksiyonu önlerken"
+
+[[s_2af23e6e78d4.chunk]]
+text = "These mediators"
+meaning = "Bu aracılar"
+
+[[s_2af23e6e78d4.chunk]]
+text = "recruit mesenchymal stem cells"
+meaning = "mezenkimal kök hücrelerini toplar"
+
+[[s_2af23e6e78d4.chunk]]
+text = "and promote angiogenesis"
+meaning = "ve anjiyogenezi teşvik eder"
+
+[[s_2af23e6e78d4.chunk]]
+text = "(the formation of new blood vessels)"
+meaning = "(yeni kan damarlarının oluşumu)"
+
+[[s_2af23e6e78d4.chunk]]
+text = "while clearing debris"
+meaning = "döküntüleri temizlerken"
+
+[[s_2af23e6e78d4.chunk]]
+text = "and preventing infection"
+meaning = "ve enfeksiyonu önlerken"
+
+
+[s_e509748e2997]
+original_sentence = "All education systems may ultimately be judged in terms of equality of opportunity."
+timestamp = "2026-04-19 03:53:34"
+type = "sentence_analysis"
+grammar_structure = "Subject + Modal Verb + Adverb + Passive Verb + Prepositional Phrase"
+grammar_tense = "Present"
+grammar_voice = "Passive"
+translation = "Tüm eğitim sistemleri nihayetinde fırsat eşitliği açısından değerlendirilebilir."
+[[s_e509748e2997.words]]
+word = "All"
+lemma = "all"
+pos = "DET"
+meaning = "tüm"
+element = "sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "education"
+lemma = "education"
+pos = "NOUN"
+meaning = "eğitim"
+element = "isim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "systems"
+lemma = "system"
+pos = "NOUN"
+meaning = "sistemler"
+element = "isim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "may"
+lemma = "may"
+pos = "AUX"
+meaning = "-ebilir"
+element = "yardımcı fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "ultimately"
+lemma = "ultimately"
+pos = "ADV"
+meaning = "nihayetinde"
+element = "zarf"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "be"
+lemma = "be"
+pos = "AUX"
+meaning = "olmak"
+element = "yardımcı fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "judged"
+lemma = "judge"
+pos = "VERB"
+meaning = "değerlendirilmek"
+element = "fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "içinde"
+element = "edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "terms"
+lemma = "term"
+pos = "NOUN"
+meaning = "açısından"
+element = "isim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in"
+element = "edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "equality"
+lemma = "equality"
+pos = "NOUN"
+meaning = "eşitlik"
+element = "isim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in"
+element = "edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "opportunity"
+lemma = "opportunity"
+pos = "NOUN"
+meaning = "fırsat"
+element = "isim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "All education systems"
+type = "NP"
+function = "Özne"
+translation = "Tüm eğitim sistemleri"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "may ultimately be judged"
+type = "VP"
+function = "Yüklem"
+translation = "nihayetinde değerlendirilebilir"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "in terms of equality of opportunity"
+type = "PP"
+function = "Zarf Tümleci"
+translation = "fırsat eşitliği açısından"
+
+[[s_e509748e2997.chunk]]
+text = "All education systems"
+meaning = "Tüm eğitim sistemleri"
+
+[[s_e509748e2997.chunk]]
+text = "may ultimately be judged"
+meaning = "nihayetinde değerlendirilebilir"
+
+[[s_e509748e2997.chunk]]
+text = "in terms of"
+meaning = "açısından"
+
+[[s_e509748e2997.chunk]]
+text = "equality of opportunity"
+meaning = "fırsat eşitliği"
+
+
+[s_f4be3695b46e]
+original_sentence = "This is often referred to in the debates over selective2 versus comprehensive schooling."
+timestamp = "2026-04-19 04:04:44"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Prepositional Phrase"
+grammar_tense = "Present Simple"
+grammar_voice = "Passive"
+translation = "Bu, seçici eğitime karşı kapsamlı eğitim tartışmalarında sıklıkla atıfta bulunulan bir konudur."
+[[s_f4be3695b46e.words]]
+word = "This"
+lemma = "this"
+pos = "?"
+meaning = "bu"
+element = "Özne"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "is"
+lemma = "is"
+pos = "?"
+meaning = "olmak"
+element = "Yardımcı Fiil"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "often"
+lemma = "often"
+pos = "?"
+meaning = "sıklıkla"
+element = "Zarf"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "referred"
+lemma = "referred"
+pos = "?"
+meaning = "atıfta bulunulmak"
+element = "Ana Fiil"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "to"
+lemma = "to"
+pos = "?"
+meaning = "-e, -a"
+element = "Edat"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "in"
+lemma = "in"
+pos = "?"
+meaning = "içinde"
+element = "Edat"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "the"
+lemma = "the"
+pos = "?"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "debates"
+lemma = "debates"
+pos = "?"
+meaning = "tartışmalar"
+element = "İsim"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "over"
+lemma = "over"
+pos = "?"
+meaning = "üzerine"
+element = "Edat"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "selective2"
+lemma = "selective2"
+pos = "?"
+meaning = "seçici"
+element = "Sıfat"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "versus"
+lemma = "versus"
+pos = "?"
+meaning = "karşı"
+element = "Bağlaç"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "comprehensive"
+lemma = "comprehensive"
+pos = "?"
+meaning = "kapsamlı"
+element = "Sıfat"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.words]]
+word = "schooling"
+lemma = "schooling"
+pos = "?"
+meaning = "eğitim"
+element = "İsim"
+seviye = "?"
+zeyrek = "false"
+
+[[s_f4be3695b46e.cumle_ogeleri]]
+text = "This"
+type = "Pronoun"
+function = "Özne"
+translation = "Bu"
+
+[[s_f4be3695b46e.cumle_ogeleri]]
+text = "is often referred to"
+type = "Verb Phrase"
+function = "Yüklem"
+translation = "sıklıkla atıfta bulunulur"
+
+[[s_f4be3695b46e.cumle_ogeleri]]
+text = "in the debates over selective2 versus comprehensive schooling"
+type = "Prepositional Phrase"
+function = "Zarf Tümleci"
+translation = "seçici eğitime karşı kapsamlı eğitim tartışmalarında"
+
+[[s_f4be3695b46e.chunk]]
+text = "This is often referred to"
+meaning = "Buna sıklıkla atıfta bulunulur"
+
+[[s_f4be3695b46e.chunk]]
+text = "in the debates"
+meaning = "tartışmalarda"
+
+[[s_f4be3695b46e.chunk]]
+text = "over selective2 versus comprehensive schooling"
+meaning = "seçici eğitime karşı kapsamlı eğitim üzerine"
+

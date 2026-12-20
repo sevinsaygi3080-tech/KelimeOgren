@@ -1,0 +1,1 @@
+/home/elma/KelimeOgren/data/user/kelimeler.toml

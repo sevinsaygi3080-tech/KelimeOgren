@@ -1,0 +1,161 @@
+# Kelime Öğren - AI Destekli Kelime Öğrenme Uygulaması
+
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/...)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python: 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+
+## 📖 Hakkında
+
+Kelime Öğren, Türkçe konuşanlar için İngilizce kelime öğrenimini kolaylaştıran bir Tkinter tabanlı uygulamasıdır. **Cohere**, **Groq**, **NVIDIA NIM** ve **Ollama Cloud** API'leri kullanarak AI destekli cümle analizi sunar.
+
+## ✨ Özellikler
+
+- 🤖 AI destekli kelime analizi (Cohere + Groq + NVIDIA NIM + Ollama Cloud)
+- 📊 Görsel kelime kartları (Flashcards)
+- 🧠 CEFR seviyesine göre kelime sıralaması
+- 🗣️ Zeyrek morfolojik analiz entegrasyonu
+- 📝 Cümle analizi ve çeviri
+- 📚 Paragraf bağlam analizi: kelimelerin sözlük anlamı yerine cümledeki bağlamsal Türkçe anlamı parantez içinde gösterilir
+- 🔄 Otomatik yedekleme sistemi
+- 📁 Son kullanılan dosyalar listesi (✕ ile kaldırma)
+
+## 🚀 Hızlı Başlangıç
+
+### Gerekli Araçlar
+
+```bash
+# Python 3.10+ (önerilir 3.13)
+# pip ve venv
+
+# Sanal ortam oluştur
+python3 -m venv .venv
+source .venv/bin/activate  # Linux/Mac
+# .venv\Scripts\activate  # Windows
+```
+
+### Kurulum
+
+```bash
+# Bağımlılıkları kur
+pip install -e .[dev]
+
+# Veya requirements.txt kullan
+pip install -r requirements.txt
+```
+
+### Çalıştırma
+
+```bash
+# Paket olarak
+python -m kelimeogren
+
+# Veya doğrudan
+python src/main.py
+
+# AppImage kullan
+./KelimeOgren-v101-platform-independent-x86_64.AppImage
+```
+
+## 🔑 API Anahtarları
+
+### AI Sağlayıcılar
+
+| Sağlayıcı | Model | Kayıt |
+|-----------|-------|-------|
+| **Cohere** | `command-a-03-2025` | https://dashboard.cohere.com/api-keys |
+| **Groq** | `llama-3.1-8b-instant` (varsayılan) | https://console.groq.com/keys |
+| **NVIDIA NIM** | `meta/llama-3.1-8b-instruct` (varsayılan) | https://build.nvidia.com/ |
+| **Ollama Cloud** | Cloud model adresi | https://ollama.com/settings |
+
+NVIDIA NIM, OpenAI uyumlu `https://integrate.api.nvidia.com/v1` endpoint'i üzerinden kullanılır.
+
+### Anahtar Eklemek
+
+1. Uygulamayı açın
+2. **API Key Ayarla** butonuna tıklayın
+3. Anahtarları girin → **💾 Kaydet**
+
+## 🐳 Docker ile Çalıştırma
+
+```bash
+# Tek komut: Docker imajı oluştur, test et, AppImage üret
+./docker_build.sh
+```
+
+### Docker Gereksinimleri
+
+- Docker 24.0+ (BuildKit etkin)
+- Python 3.13 (Docker `python:3.13-slim` tabanlı)
+- Yeterli RAM: 4GB+
+
+## 📦 AppImage Oluşturma
+
+```bash
+# Docker ile (temiz, tutarlı ortam)
+./docker_build.sh
+
+# Sonuç
+KelimeOgren-v101-platform-independent-x86_64.AppImage  (≈202 MB)
+```
+
+### AppImage Çalıştırma
+
+```bash
+# Doğrudan (GUI için X11 forwarding veya xvfb gerekir)
+xvfb-run -a ./KelimeOgren-v101-platform-independent-x86_64.AppImage
+
+# Ya da normal X11 ortamında
+./KelimeOgren-v101-platform-independent-x86_64.AppImage
+```
+
+## 🧪 Test Çalıştırma
+
+```bash
+# Tüm testleri çalıştır
+pytest tests/ -v
+
+# Kapsam raporu
+pytest tests/ --cov=src --cov-report=html
+```
+
+## 📁 Proje Yapısı
+
+```
+.
+├── src/                    # Modern kaynak kod düzeni
+│   ├── __init__.py
+│   ├── __main__.py         # Entry point
+│   ├── main.py             # Ana uygulama
+│   ├── ai_format_engine.py # AI format dönüşümü
+│   ├── config.py           # Konfigürasyon
+│   └── ...
+├── tests/                   # Test paketi (31 test)
+├── data/                    # Veri dosyaları
+│   ├── system/             # Sistem ayarları
+│   └── user/               # Kullanıcı verileri
+├── docs/                    # Dokümantasyon
+├── pyproject.toml          # Python projesi yapılandırması
+├── requirements.txt        # Bağımlılıklar
+├── docker_build.sh         # Tek komut Docker build
+└── README.md               # Bu dosya
+```
+
+## 🤝 Katkı Sağlama
+
+1. Fork edin
+2. Feature branch oluşturun (`git checkout -b feature/yeni-ozellik`)
+3. Değişikliklerinizi yapın
+4. Testlerinizi çalıştırın (`pytest tests/`)
+5. Pull request açın
+
+## 📜 Lisans
+
+MIT License - LICENSE dosyasında detayları bulunur.
+
+## 🙏 Teşekkür
+
+- [Cohere](https://cohere.com) - AI dil modelleri
+- [Groq](https://groq.com) - Hızlı AI inference
+- [Ollama](https://ollama.com) - Cloud API
+- [Zeyrek](https://github.com/andreas-treiber/zeyrek) - Türkçe morfolojik analiz
+- [AppImage](https://appimage.org) - Platform bağımsız paketleme

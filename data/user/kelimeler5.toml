@@ -1,0 +1,2256 @@
+
+[s_e509748e2997]
+original_sentence = "All education systems may ultimately be judged in terms of equality of opportunity."
+timestamp = "2026-04-19 07:16:17"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Tüm eğitim sistemleri sonunda fırsat eşitliği açısından değerlendirilebilir."
+[[s_e509748e2997.words]]
+word = "All"
+lemma = "all"
+pos = "?"
+meaning = "Tüm"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "education"
+lemma = "education"
+pos = "?"
+meaning = "eğitim"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "systems"
+lemma = "systems"
+pos = "?"
+meaning = "sistemler"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "may"
+lemma = "may"
+pos = "?"
+meaning = "olabilir"
+element = "Yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "ultimately"
+lemma = "ultimately"
+pos = "?"
+meaning = "sonunda"
+element = "Zarf"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "be"
+lemma = "be"
+pos = "?"
+meaning = "olmak"
+element = "Yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "judged"
+lemma = "judged"
+pos = "?"
+meaning = "değerlendirilmek"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "in"
+lemma = "in"
+pos = "?"
+meaning = "göre"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "terms"
+lemma = "terms"
+pos = "?"
+meaning = "terimler"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "of"
+lemma = "of"
+pos = "?"
+meaning = "dahi"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "equality"
+lemma = "equality"
+pos = "?"
+meaning = "eşitlik"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "of"
+lemma = "of"
+pos = "?"
+meaning = "dahi"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "opportunity"
+lemma = "opportunity"
+pos = "?"
+meaning = "fırsat"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "All education systems"
+type = "NP"
+function = "Özne"
+translation = "Tüm eğitim sistemleri"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "may ultimately be judged"
+type = "VP"
+function = "Yüklem"
+translation = "sonunda değerlendirilebilir"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "in terms of equality of opportunity"
+type = "PP"
+function = "Nesne"
+translation = "fırsat eşitliği açısından"
+
+[[s_e509748e2997.chunk]]
+text = "All education systems"
+meaning = "Tüm eğitim sistemleri"
+
+[[s_e509748e2997.chunk]]
+text = "may ultimately be judged"
+meaning = "sonunda değerlendirilebilir"
+
+[[s_e509748e2997.chunk]]
+text = "in terms of equality of opportunity"
+meaning = "fırsat eşitliği açısından"
+
+
+[s_9fc79ae6f39b]
+original_sentence = "This is often referred to in the debates over selective versus comprehensive schooling."
+timestamp = "2026-04-19 07:16:46"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Prepositional Phrase"
+grammar_tense = "Present Simple"
+grammar_voice = "Passive"
+translation = "Bu duruma, seçici eğitim ile kapsamlı eğitim arasındaki tartışmalarda sıklıkla atıfta bulunulur."
+[[s_9fc79ae6f39b.words]]
+word = "This"
+lemma = "this"
+pos = "?"
+meaning = "bu"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "is"
+lemma = "is"
+pos = "?"
+meaning = "olmak"
+element = "Yardımcı Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "often"
+lemma = "often"
+pos = "?"
+meaning = "sıklıkla"
+element = "Zarf"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "referred"
+lemma = "referred"
+pos = "?"
+meaning = "atıfta bulunulmak"
+element = "Ana Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "to"
+lemma = "to"
+pos = "?"
+meaning = "-e"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "in"
+lemma = "in"
+pos = "?"
+meaning = "içinde"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "the"
+lemma = "the"
+pos = "?"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "debates"
+lemma = "debates"
+pos = "?"
+meaning = "tartışmalar"
+element = "Nesne"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "over"
+lemma = "over"
+pos = "?"
+meaning = "üzerine"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "selective"
+lemma = "selective"
+pos = "?"
+meaning = "seçici"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "versus"
+lemma = "versus"
+pos = "?"
+meaning = "karşı"
+element = "Bağlaç"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "comprehensive"
+lemma = "comprehensive"
+pos = "?"
+meaning = "kapsamlı"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "schooling"
+lemma = "schooling"
+pos = "?"
+meaning = "eğitim"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.cumle_ogeleri]]
+text = "This"
+type = "Pronoun"
+function = "Özne"
+translation = "Bu"
+
+[[s_9fc79ae6f39b.cumle_ogeleri]]
+text = "is often referred to"
+type = "Verb Phrase"
+function = "Yüklem"
+translation = "sıklıkla atıfta bulunulur"
+
+[[s_9fc79ae6f39b.cumle_ogeleri]]
+text = "in the debates over selective versus comprehensive schooling"
+type = "Prepositional Phrase"
+function = "Yer Tamlayıcısı"
+translation = "seçici eğitim ile kapsamlı eğitim arasındaki tartışmalarda"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "This is often referred to"
+meaning = "Buna sıklıkla atıfta bulunulur"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "in the debates"
+meaning = "tartışmalarda"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "over selective versus comprehensive schooling"
+meaning = "seçici eğitim ile kapsamlı eğitim arasındaki"
+
+
+[s_914fd621f3a2]
+original_sentence = "The main issue is whether everyone has the same opportunities for educational achievement or whether elitism of one sort or another is inherent in the system."
+timestamp = "2026-04-19 07:18:34"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Ana konu, herkesin eğitimsel başarı için aynı fırsatlara sahip olup olmadığı veya sistemde bir tür elitizmin içkin olup olmadığıdır."
+[[s_914fd621f3a2.words]]
+word = "The"
+lemma = "the"
+pos = "?"
+meaning = "The"
+element = "Determiner"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "main"
+lemma = "main"
+pos = "?"
+meaning = "Ana"
+element = "Adjective"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "issue"
+lemma = "issue"
+pos = "?"
+meaning = "Konu"
+element = "Noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "is"
+lemma = "is"
+pos = "?"
+meaning = "dir"
+element = "Verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "whether"
+lemma = "whether"
+pos = "?"
+meaning = "İster"
+element = "Conjunction"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "everyone"
+lemma = "everyone"
+pos = "?"
+meaning = "Herkes"
+element = "Pronoun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "has"
+lemma = "has"
+pos = "?"
+meaning = "sahip"
+element = "Verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "the"
+lemma = "the"
+pos = "?"
+meaning = "The"
+element = "Determiner"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "same"
+lemma = "same"
+pos = "?"
+meaning = "Aynı"
+element = "Adjective"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "opportunities"
+lemma = "opportunities"
+pos = "?"
+meaning = "Fırsatlar"
+element = "Noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "for"
+lemma = "for"
+pos = "?"
+meaning = "için"
+element = "Preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "educational"
+lemma = "educational"
+pos = "?"
+meaning = "Eğitimsel"
+element = "Adjective"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "achievement"
+lemma = "achievement"
+pos = "?"
+meaning = "Başarı"
+element = "Noun"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "or"
+lemma = "or"
+pos = "?"
+meaning = "veya"
+element = "Conjunction"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "whether"
+lemma = "whether"
+pos = "?"
+meaning = "İster"
+element = "Conjunction"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "elitism"
+lemma = "elitism"
+pos = "?"
+meaning = "Elitizm"
+element = "Noun"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "of"
+lemma = "of"
+pos = "?"
+meaning = "of"
+element = "Preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "one"
+lemma = "one"
+pos = "?"
+meaning = "Bir"
+element = "Adjective"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "sort"
+lemma = "sort"
+pos = "?"
+meaning = "Tür"
+element = "Noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "or"
+lemma = "or"
+pos = "?"
+meaning = "veya"
+element = "Conjunction"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "another"
+lemma = "another"
+pos = "?"
+meaning = "Başka"
+element = "Adjective"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "is"
+lemma = "is"
+pos = "?"
+meaning = "dir"
+element = "Verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "inherent"
+lemma = "inherent"
+pos = "?"
+meaning = "İçkin"
+element = "Adjective"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "in"
+lemma = "in"
+pos = "?"
+meaning = "in"
+element = "Preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "the"
+lemma = "the"
+pos = "?"
+meaning = "The"
+element = "Determiner"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.words]]
+word = "system"
+lemma = "system"
+pos = "?"
+meaning = "Sistem"
+element = "Noun"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_914fd621f3a2.cumle_ogeleri]]
+text = "The main issue"
+type = "NP"
+function = "Özne"
+translation = "Ana konu"
+
+[[s_914fd621f3a2.cumle_ogeleri]]
+text = "is"
+type = "VP"
+function = "Yüklem"
+translation = "dir"
+
+[[s_914fd621f3a2.cumle_ogeleri]]
+text = "whether everyone has the same opportunities for educational achievement"
+type = "CP"
+function = "Öğe"
+translation = "herkesin eğitimsel başarı için aynı fırsatlara sahip olup olmadığı"
+
+[[s_914fd621f3a2.cumle_ogeleri]]
+text = "or whether elitism of one sort or another is inherent in the system"
+type = "CP"
+function = "Öğe"
+translation = "veya sistemde bir tür elitizmin içkin olup olmadığı"
+
+[[s_914fd621f3a2.chunk]]
+text = "The main issue"
+meaning = "Ana konu"
+
+[[s_914fd621f3a2.chunk]]
+text = "is"
+meaning = "dir"
+
+[[s_914fd621f3a2.chunk]]
+text = "whether everyone has the same opportunities"
+meaning = "herkesin aynı fırsatlara sahip olup olmadığı"
+
+[[s_914fd621f3a2.chunk]]
+text = "for educational achievement"
+meaning = "eğitimsel başarı için"
+
+[[s_914fd621f3a2.chunk]]
+text = "or whether elitism of one sort or another"
+meaning = "veya bir tür elitizm"
+
+[[s_914fd621f3a2.chunk]]
+text = "is inherent in the system"
+meaning = "sistemde içkindir"
+
+
+[s_c86518994b8f]
+original_sentence = "League tables for schools and colleges may actually help unintentionally to perpetuate8 inequalities, while claiming to promote the raising of standards."
+timestamp = "2026-04-19 20:21:08"
+type = "sentence_analysis"
+grammar_structure = "Subject + Modal Verb + Adverb + Main Verb + Infinitive Phrase + Adverbial Clause"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Okullar ve kolejler için hazırlanan sıralama listeleri, standartların yükseltilmesini teşvik ettiğini iddia ederken, aslında istemeden de olsa eşitsizliklerin sürmesine katkıda bulunabilir."
+[[s_c86518994b8f.words]]
+word = "League"
+lemma = "league"
+pos = "?"
+meaning = "lig, sıralama"
+element = "NP"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "tables"
+lemma = "tables"
+pos = "?"
+meaning = "tablolar, listeler"
+element = "NP"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "for"
+lemma = "for"
+pos = "?"
+meaning = "için"
+element = "PP"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "schools"
+lemma = "schools"
+pos = "?"
+meaning = "okullar"
+element = "NP"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "and"
+lemma = "and"
+pos = "?"
+meaning = "ve"
+element = "CONJ"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "colleges"
+lemma = "colleges"
+pos = "?"
+meaning = "kolejler"
+element = "NP"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "may"
+lemma = "may"
+pos = "?"
+meaning = "ebilir, olabilir"
+element = "AUX"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "actually"
+lemma = "actually"
+pos = "?"
+meaning = "aslında, gerçekte"
+element = "ADV"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "help"
+lemma = "help"
+pos = "?"
+meaning = "yardım etmek"
+element = "VP"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "unintentionally"
+lemma = "unintentionally"
+pos = "?"
+meaning = "kasıtsızca, istemeden"
+element = "ADV"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "to"
+lemma = "to"
+pos = "?"
+meaning = "-e, -mek"
+element = "INF"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "perpetuate"
+lemma = "perpetuate"
+pos = "?"
+meaning = "sürdürmek, devam ettirmek"
+element = "VB"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "inequalities"
+lemma = "inequalities"
+pos = "?"
+meaning = "eşitsizlikler"
+element = "NP"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "while"
+lemma = "while"
+pos = "?"
+meaning = "iken, -erken"
+element = "CONJ"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "claiming"
+lemma = "claiming"
+pos = "?"
+meaning = "iddia ederek"
+element = "VP"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "to"
+lemma = "to"
+pos = "?"
+meaning = "-e, -mek"
+element = "INF"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "promote"
+lemma = "promote"
+pos = "?"
+meaning = "teşvik etmek, desteklemek"
+element = "VB"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "the"
+lemma = "the"
+pos = "?"
+meaning = "belirli tanımlık"
+element = "DET"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "raising"
+lemma = "raising"
+pos = "?"
+meaning = "yükseltme, artırma"
+element = "NP"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "of"
+lemma = "of"
+pos = "?"
+meaning = "-in, -nın"
+element = "PP"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c86518994b8f.words]]
+word = "standards"
+lemma = "standards"
+pos = "?"
+meaning = "standartlar"
+element = "NP"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c86518994b8f.cumle_ogeleri]]
+text = "League tables for schools and colleges"
+type = "NP"
+function = "Özne"
+translation = "Okullar ve kolejler için hazırlanan sıralama listeleri"
+
+[[s_c86518994b8f.cumle_ogeleri]]
+text = "may actually help unintentionally"
+type = "VP"
+function = "Yüklem"
+translation = "aslında istemeden de olsa yardımcı olabilir"
+
+[[s_c86518994b8f.cumle_ogeleri]]
+text = "to perpetuate inequalities"
+type = "INF"
+function = "Amaç"
+translation = "eşitsizlikleri sürdürmek"
+
+[[s_c86518994b8f.cumle_ogeleri]]
+text = "while claiming to promote the raising of standards"
+type = "ADV"
+function = "Zarf Cümleciği"
+translation = "standartların yükseltilmesini teşvik ettiğini iddia ederken"
+
+[[s_c86518994b8f.chunk]]
+text = "League tables for schools and colleges"
+meaning = "Okullar ve kolejler için hazırlanan sıralama listeleri"
+
+[[s_c86518994b8f.chunk]]
+text = "may actually help unintentionally"
+meaning = "aslında istemeden de olsa yardımcı olabilir"
+
+[[s_c86518994b8f.chunk]]
+text = "to perpetuate inequalities"
+meaning = "eşitsizlikleri sürdürmek"
+
+[[s_c86518994b8f.chunk]]
+text = "while claiming"
+meaning = "iddia ederken"
+
+[[s_c86518994b8f.chunk]]
+text = "to promote"
+meaning = "teşvik etmek"
+
+[[s_c86518994b8f.chunk]]
+text = "the raising of standards"
+meaning = "standartların yükseltilmesi"
+
+
+[s_aa411f017da0]
+original_sentence = "Inevitably, league tables divide educational institutions into good and bad, success and failure, resulting in a two-tier system, or at least that is how the public perceives it."
+timestamp = "2026-04-19 20:23:06"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Kaçınılmaz olarak, başarı tabloları eğitim kurumlarını iyi ve kötü, başarı ve başarısızlık olarak ayırır, bu da iki katmanlı bir sisteme yol açar veya en azından kamuoyu böyle algılar."
+[[s_aa411f017da0.words]]
+word = "Inevitably"
+lemma = "inevitably"
+pos = "?"
+meaning = "Kaçınılmaz olarak"
+element = "Bağlamsal zarf"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "league"
+lemma = "league"
+pos = "?"
+meaning = "Lige"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "tables"
+lemma = "tables"
+pos = "?"
+meaning = "Tablolar"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "divide"
+lemma = "divide"
+pos = "?"
+meaning = "Bölmek"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "educational"
+lemma = "educational"
+pos = "?"
+meaning = "Eğitimsel"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "institutions"
+lemma = "institutions"
+pos = "?"
+meaning = "Kurumlar"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "into"
+lemma = "into"
+pos = "?"
+meaning = "İçine"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "good"
+lemma = "good"
+pos = "?"
+meaning = "İyi"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "and"
+lemma = "and"
+pos = "?"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "bad"
+lemma = "bad"
+pos = "?"
+meaning = "Kötü"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "success"
+lemma = "success"
+pos = "?"
+meaning = "Başarı"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "failure"
+lemma = "failure"
+pos = "?"
+meaning = "Başarısızlık"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "resulting"
+lemma = "resulting"
+pos = "?"
+meaning = "Sonuçlanmak"
+element = "Fiil (Gerund)"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "in"
+lemma = "in"
+pos = "?"
+meaning = "İçinde"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "a"
+lemma = "a"
+pos = "?"
+meaning = "Bir"
+element = "Belirsiz sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "two-tier"
+lemma = "two-tier"
+pos = "?"
+meaning = "İki katmanlı"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "system"
+lemma = "system"
+pos = "?"
+meaning = "Sistem"
+element = "İsim"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "or"
+lemma = "or"
+pos = "?"
+meaning = "veya"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "at"
+lemma = "at"
+pos = "?"
+meaning = "En azından"
+element = "Bağlamsal zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "least"
+lemma = "least"
+pos = "?"
+meaning = "Az"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "that"
+lemma = "that"
+pos = "?"
+meaning = "O"
+element = "İsimsel zamir"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "is"
+lemma = "is"
+pos = "?"
+meaning = "Var"
+element = "Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "how"
+lemma = "how"
+pos = "?"
+meaning = "Nasıl"
+element = "Soru zarfı"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "the"
+lemma = "the"
+pos = "?"
+meaning = "O"
+element = "Belirli sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "public"
+lemma = "public"
+pos = "?"
+meaning = "Kamu"
+element = "İsim"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "perceives"
+lemma = "perceives"
+pos = "?"
+meaning = "Algılamak"
+element = "Fiil"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_aa411f017da0.words]]
+word = "it"
+lemma = "it"
+pos = "?"
+meaning = "Onu"
+element = "Zamir"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_aa411f017da0.cumle_ogeleri]]
+text = "Inevitably"
+type = "Adv"
+function = "Bağlamsal zarf"
+translation = "Kaçınılmaz olarak"
+
+[[s_aa411f017da0.cumle_ogeleri]]
+text = "league tables"
+type = "NP"
+function = "Özne"
+translation = "başarı tabloları"
+
+[[s_aa411f017da0.cumle_ogeleri]]
+text = "divide"
+type = "VP"
+function = "Yüklem"
+translation = "ayırır"
+
+[[s_aa411f017da0.cumle_ogeleri]]
+text = "educational institutions"
+type = "NP"
+function = "Nesne"
+translation = "eğitim kurumlarını"
+
+[[s_aa411f017da0.cumle_ogeleri]]
+text = "into good and bad, success and failure"
+type = "PP"
+function = "Tamlayıcı"
+translation = "iyi ve kötü, başarı ve başarısızlık olarak"
+
+[[s_aa411f017da0.cumle_ogeleri]]
+text = "resulting in a two-tier system"
+type = "PP"
+function = "Tamlayıcı"
+translation = "iki katmanlı bir sisteme yol açar"
+
+[[s_aa411f017da0.cumle_ogeleri]]
+text = "or at least that is how the public perceives it"
+type = "VP"
+function = "Yüklem"
+translation = "veya en azından kamuoyu böyle algılar"
+
+[[s_aa411f017da0.chunk]]
+text = "Inevitably, league tables"
+meaning = "Kaçınılmaz olarak, başarı tabloları"
+
+[[s_aa411f017da0.chunk]]
+text = "divide educational institutions"
+meaning = "eğitim kurumlarını ayırır"
+
+[[s_aa411f017da0.chunk]]
+text = "into good and bad"
+meaning = "iyi ve kötü olarak"
+
+[[s_aa411f017da0.chunk]]
+text = "success and failure"
+meaning = "başarı ve başarısızlık"
+
+[[s_aa411f017da0.chunk]]
+text = "resulting in a two-tier system"
+meaning = "iki katmanlı bir sisteme yol açar"
+
+[[s_aa411f017da0.chunk]]
+text = "or at least the public perceives it so"
+meaning = "veya en azından kamuoyu böyle algılar"
+
+
+[s_df902a97100a]
+original_sentence = "The ability of better-off parents and well- endowed schools to push children towards the institutions at the top of the league may, in the long term, have the effect of depressing opportunity for the less well-off or for children from home environments that do not provide the push and motivation to excel."
+timestamp = "2026-04-19 21:23:40"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Daha varlıklı ebeveynlerin ve iyi donanımlı okulların çocukları ligde üst sıralardaki kurumlara yönlendirme yeteneği, uzun vadede, daha az varlıklı olanlar veya başarılı olmak için gerekli itişi ve motivasyonu sağlamayan ev ortamlarından gelen çocuklar için fırsatları kısıtlama etkisine sahip olabilir."
+[[s_df902a97100a.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "ability"
+lemma = "ability"
+pos = "NOUN"
+meaning = "yetenek, kapasite"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in, -ın"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "better-off"
+lemma = "well"
+pos = "UNKNOWN"
+meaning = "daha varlıklı"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "parents"
+lemma = "parent"
+pos = "NOUN"
+meaning = "ebeveynler"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "well-endowed"
+lemma = "well"
+pos = "UNKNOWN"
+meaning = "iyi donanımlı"
+element = "Sıfat"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "schools"
+lemma = "school"
+pos = "NOUN"
+meaning = "okullar"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "-e, -a"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "push"
+lemma = "push"
+pos = "VERB"
+meaning = "itmek, zorlamak"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "children"
+lemma = "child"
+pos = "NOUN"
+meaning = "çocuklar"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "towards"
+lemma = "towards"
+pos = "ADP"
+meaning = "doğru"
+element = "Edat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "institutions"
+lemma = "institution"
+pos = "NOUN"
+meaning = "kurumlar"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "at"
+lemma = "at"
+pos = "ADP"
+meaning = "-de, -da"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "top"
+lemma = "top"
+pos = "NOUN"
+meaning = "üst, tepe"
+element = "İsim"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in, -ın"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "league"
+lemma = "league"
+pos = "NOUN"
+meaning = "lig, sıralama"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "may"
+lemma = "may"
+pos = "AUX"
+meaning = "-ebilir, -abilir"
+element = "Yardımcı Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "içinde"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "long"
+lemma = "long"
+pos = "ADJ"
+meaning = "uzun"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "term"
+lemma = "term"
+pos = "NOUN"
+meaning = "dönem, süre"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "have"
+lemma = "have"
+pos = "VERB"
+meaning = "sahip olmak"
+element = "Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "effect"
+lemma = "effect"
+pos = "NOUN"
+meaning = "etki"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in, -ın"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "depressing"
+lemma = "depress"
+pos = "VERB"
+meaning = "baskı altına almak, azaltmak"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "opportunity"
+lemma = "opportunity"
+pos = "NOUN"
+meaning = "fırsat"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "for"
+lemma = "for"
+pos = "ADP"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "less"
+lemma = "less"
+pos = "ADV"
+meaning = "daha az"
+element = "Zarf"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "well-off"
+lemma = "well"
+pos = "UNKNOWN"
+meaning = "varlıklı"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "or"
+lemma = "or"
+pos = "CCONJ"
+meaning = "veya"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "for"
+lemma = "for"
+pos = "ADP"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "children"
+lemma = "child"
+pos = "NOUN"
+meaning = "çocuklar"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "from"
+lemma = "from"
+pos = "ADP"
+meaning = "-den, -dan"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "home"
+lemma = "home"
+pos = "NOUN"
+meaning = "ev"
+element = "İsim"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "environments"
+lemma = "environment"
+pos = "NOUN"
+meaning = "ortamlar"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "that"
+lemma = "that"
+pos = "PRON"
+meaning = "ki"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "do"
+lemma = "do"
+pos = "AUX"
+meaning = "yapmak"
+element = "Yardımcı Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "not"
+lemma = "not"
+pos = "PART"
+meaning = "değil"
+element = "Zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "provide"
+lemma = "provide"
+pos = "VERB"
+meaning = "sağlamak"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "belirli tanımlık"
+element = "Belirteç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "push"
+lemma = "push"
+pos = "VERB"
+meaning = "itme, teşvik"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "motivation"
+lemma = "motivation"
+pos = "NOUN"
+meaning = "motivasyon"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "-e, -a"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_df902a97100a.words]]
+word = "excel"
+lemma = "excel"
+pos = "VERB"
+meaning = "üstün başarı göstermek"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_df902a97100a.cumle_ogeleri]]
+text = "The ability of better-off parents and well-endowed schools to push children towards the institutions at the top of the league"
+type = "NP"
+function = "Özne"
+translation = "Daha varlıklı ebeveynlerin ve iyi donanımlı okulların çocukları ligde üst sıralardaki kurumlara yönlendirme yeteneği"
+
+[[s_df902a97100a.cumle_ogeleri]]
+text = "may have the effect of depressing opportunity"
+type = "VP"
+function = "Yüklem"
+translation = "fırsatları kısıtlama etkisine sahip olabilir"
+
+[[s_df902a97100a.cumle_ogeleri]]
+text = "for the less well-off or for children from home environments that do not provide the push and motivation to excel"
+type = "PP"
+function = "Dolaylı Tümleç"
+translation = "daha az varlıklı olanlar veya başarılı olmak için gerekli itişi ve motivasyonu sağlamayan ev ortamlarından gelen çocuklar için"
+
+[[s_df902a97100a.chunk]]
+text = "The ability of better-off parents and well-endowed schools"
+meaning = "Daha varlıklı ebeveynlerin ve iyi donanımlı okulların yeteneği"
+
+[[s_df902a97100a.chunk]]
+text = "to push children towards the institutions"
+meaning = "çocukları kurumlara doğru itmek"
+
+[[s_df902a97100a.chunk]]
+text = "at the top of the league"
+meaning = "ligin en üst sıralarında"
+
+[[s_df902a97100a.chunk]]
+text = "may in the long term"
+meaning = "uzun vadede olabilir"
+
+[[s_df902a97100a.chunk]]
+text = "have the effect of depressing opportunity"
+meaning = "fırsatları kısıtlama etkisine sahip"
+
+[[s_df902a97100a.chunk]]
+text = "for the less well-off"
+meaning = "daha az varlıklı olanlar için"
+
+[[s_df902a97100a.chunk]]
+text = "or for children from home environments"
+meaning = "veya ev ortamlarından gelen çocuklar için"
+
+[[s_df902a97100a.chunk]]
+text = "that do not provide the push and motivation"
+meaning = "itiş ve motivasyon sağlamayan"
+
+[[s_df902a97100a.chunk]]
+text = "to excel"
+meaning = "üstün başarı göstermek için"
+
+
+[s_a018b4823c9c]
+original_sentence = "Financial support of different kinds can help to make educational opportunity more equal."
+timestamp = "2026-04-19 21:40:47"
+type = "sentence_analysis"
+grammar_structure = "Subject + Modal Verb + Main Verb + Object + Infinitive Phrase"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Farklı türlerdeki mali destek, eğitim fırsatını daha eşit hale getirmeye yardımcı olabilir."
+[[s_a018b4823c9c.words]]
+word = "Financial"
+lemma = "financial"
+pos = "ADJ"
+meaning = "mali, parasal"
+element = "sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "support"
+lemma = "support"
+pos = "NOUN"
+meaning = "destek"
+element = "isim"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "-in, -ın"
+element = "edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "different"
+lemma = "different"
+pos = "ADJ"
+meaning = "farklı"
+element = "sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "kinds"
+lemma = "kind"
+pos = "NOUN"
+meaning = "türler, çeşitler"
+element = "isim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "can"
+lemma = "can"
+pos = "AUX"
+meaning = "-ebilmek"
+element = "yardımcı fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "help"
+lemma = "help"
+pos = "VERB"
+meaning = "yardım etmek"
+element = "fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "-e, -a"
+element = "edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "make"
+lemma = "make"
+pos = "VERB"
+meaning = "yapmak"
+element = "fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "educational"
+lemma = "educational"
+pos = "ADJ"
+meaning = "eğitimsel"
+element = "sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "opportunity"
+lemma = "opportunity"
+pos = "NOUN"
+meaning = "fırsat"
+element = "isim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "more"
+lemma = "more"
+pos = "ADV"
+meaning = "daha"
+element = "zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a018b4823c9c.words]]
+word = "equal"
+lemma = "equal"
+pos = "ADJ"
+meaning = "eşit"
+element = "sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a018b4823c9c.cumle_ogeleri]]
+text = "Financial support of different kinds"
+type = "NP"
+function = "Özne"
+translation = "Farklı türlerdeki mali destek"
+
+[[s_a018b4823c9c.cumle_ogeleri]]
+text = "can help"
+type = "VP"
+function = "Yüklem"
+translation = "yardımcı olabilir"
+
+[[s_a018b4823c9c.cumle_ogeleri]]
+text = "to make educational opportunity more equal"
+type = "InfP"
+function = "Nesne"
+translation = "eğitim fırsatını daha eşit hale getirmeye"
+
+[[s_a018b4823c9c.chunk]]
+text = "Financial support"
+meaning = "Mali destek"
+
+[[s_a018b4823c9c.chunk]]
+text = "of different kinds"
+meaning = "farklı türlerde"
+
+[[s_a018b4823c9c.chunk]]
+text = "can help"
+meaning = "yardımcı olabilir"
+
+[[s_a018b4823c9c.chunk]]
+text = "to make"
+meaning = "yapmaya"
+
+[[s_a018b4823c9c.chunk]]
+text = "educational opportunity"
+meaning = "eğitim fırsatını"
+
+[[s_a018b4823c9c.chunk]]
+text = "more equal"
+meaning = "daha eşit"
+
+
+[s_4ec3203ad3d7]
+original_sentence = "There are, for example, scholarships or bursaries that make it possible for less privileged youngsters to afford tertiary education."
+timestamp = "2026-04-19 21:41:28"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Örneğin, daha az imtiyazlı gençlerin yükseköğretimi karşılayabilmeleri için burslar veya yardımlar vardır."
+[[s_4ec3203ad3d7.words]]
+word = "There"
+lemma = "there"
+pos = "PRON"
+meaning = "Orada"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "are"
+lemma = "be"
+pos = "VERB"
+meaning = "varlar"
+element = "Yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "for"
+lemma = "for"
+pos = "ADP"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "example"
+lemma = "example"
+pos = "NOUN"
+meaning = "örnek"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "scholarships"
+lemma = "scholarship"
+pos = "NOUN"
+meaning = "burslar"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "or"
+lemma = "or"
+pos = "CCONJ"
+meaning = "veya"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "bursaries"
+lemma = "bursary"
+pos = "NOUN"
+meaning = "burslar"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "that"
+lemma = "that"
+pos = "PRON"
+meaning = "ki"
+element = "İsimsel Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "make"
+lemma = "make"
+pos = "VERB"
+meaning = "yapmak"
+element = "Yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "it"
+lemma = "it"
+pos = "PRON"
+meaning = "onu"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "possible"
+lemma = "possible"
+pos = "ADJ"
+meaning = "mümkün"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "for"
+lemma = "for"
+pos = "ADP"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "less"
+lemma = "less"
+pos = "ADV"
+meaning = "daha az"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "privileged"
+lemma = "privilege"
+pos = "ADJ"
+meaning = "imtiyazlı"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "youngsters"
+lemma = "youngster"
+pos = "NOUN"
+meaning = "gençler"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "to"
+lemma = "to"
+pos = "PART"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "afford"
+lemma = "afford"
+pos = "VERB"
+meaning = "karşılayabilmek"
+element = "Yüklem"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "tertiary"
+lemma = "tertiary"
+pos = "ADJ"
+meaning = "üçüncü düzey"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.words]]
+word = "education"
+lemma = "education"
+pos = "NOUN"
+meaning = "eğitim"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_4ec3203ad3d7.cumle_ogeleri]]
+text = "There"
+type = "NP"
+function = "Özne"
+translation = "Örneğin"
+
+[[s_4ec3203ad3d7.cumle_ogeleri]]
+text = "are"
+type = "VP"
+function = "Yüklem"
+translation = "varlar"
+
+[[s_4ec3203ad3d7.cumle_ogeleri]]
+text = "scholarships or bursaries"
+type = "NP"
+function = "Nesne"
+translation = "burslar veya yardımlar"
+
+[[s_4ec3203ad3d7.cumle_ogeleri]]
+text = "that make it possible"
+type = "VP"
+function = "İsimsel Yüklem"
+translation = "onun mümkün olmasını sağlayan"
+
+[[s_4ec3203ad3d7.cumle_ogeleri]]
+text = "for less privileged youngsters"
+type = "NP"
+function = "Nesne"
+translation = "daha az imtiyazlı gençler"
+
+[[s_4ec3203ad3d7.cumle_ogeleri]]
+text = "to afford tertiary education"
+type = "VP"
+function = "Nesne"
+translation = "yükseköğretimi karşılayabilmek"
+
+[[s_4ec3203ad3d7.chunk]]
+text = "There are"
+meaning = "Varlar"
+
+[[s_4ec3203ad3d7.chunk]]
+text = "scholarships or bursaries"
+meaning = "Burslar veya yardımlar"
+
+[[s_4ec3203ad3d7.chunk]]
+text = "that make it possible"
+meaning = "Onun mümkün olmasını sağlayan"
+
+[[s_4ec3203ad3d7.chunk]]
+text = "for less privileged youngsters"
+meaning = "Daha az imtiyazlı gençler"
+
+[[s_4ec3203ad3d7.chunk]]
+text = "to afford tertiary education"
+meaning = "Yükseköğretimi karşılayabilmek"
+
+
+[s_5e9d2d95e638]
+original_sentence = "But few would claim that real equality of opportunity has been achieved."
+timestamp = "2026-04-19 21:44:39"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present Perfect"
+grammar_voice = "Active"
+translation = "Fakat az sayıda kişi gerçek fırsat eşitliğinin sağlandığını iddia ederdi."
+[[s_5e9d2d95e638.words]]
+word = "But"
+lemma = "but"
+pos = "CCONJ"
+meaning = "Fakat"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "few"
+lemma = "few"
+pos = "ADJ"
+meaning = "Az sayıda"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "would"
+lemma = "would"
+pos = "AUX"
+meaning = "Edecekti"
+element = "Yardımcı Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "claim"
+lemma = "claim"
+pos = "VERB"
+meaning = "İddia etmek"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "that"
+lemma = "that"
+pos = "SCONJ"
+meaning = "Ki"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "real"
+lemma = "real"
+pos = "ADJ"
+meaning = "Gerçek"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "equality"
+lemma = "equality"
+pos = "NOUN"
+meaning = "Eşitlik"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "of"
+lemma = "of"
+pos = "ADP"
+meaning = "Of"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "opportunity"
+lemma = "opportunity"
+pos = "NOUN"
+meaning = "Fırsat"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "has"
+lemma = "have"
+pos = "AUX"
+meaning = "Var"
+element = "Yardımcı Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "been"
+lemma = "be"
+pos = "AUX"
+meaning = "Olmak"
+element = "Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.words]]
+word = "achieved"
+lemma = "achieve"
+pos = "VERB"
+meaning = "Elde etmek"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_5e9d2d95e638.cumle_ogeleri]]
+text = "But"
+type = "NP"
+function = "Bağlaç"
+translation = "Fakat"
+
+[[s_5e9d2d95e638.cumle_ogeleri]]
+text = "few"
+type = "NP"
+function = "Özne"
+translation = "Az sayıda kişi"
+
+[[s_5e9d2d95e638.cumle_ogeleri]]
+text = "would claim"
+type = "VP"
+function = "Yüklem"
+translation = "iddia ederdi"
+
+[[s_5e9d2d95e638.cumle_ogeleri]]
+text = "that real equality of opportunity"
+type = "NP"
+function = "Nesne"
+translation = "gerçek fırsat eşitliği"
+
+[[s_5e9d2d95e638.cumle_ogeleri]]
+text = "has been achieved"
+type = "VP"
+function = "İsteğe Bağlı Ek Yüklem"
+translation = "sağlanmıştır"
+
+[[s_5e9d2d95e638.chunk]]
+text = "But few"
+meaning = "Fakat az sayıda"
+
+[[s_5e9d2d95e638.chunk]]
+text = "would claim"
+meaning = "iddia ederdi"
+
+[[s_5e9d2d95e638.chunk]]
+text = "that real equality of opportunity"
+meaning = "gerçek fırsat eşitliği"
+
+[[s_5e9d2d95e638.chunk]]
+text = "has been achieved"
+meaning = "sağlanmıştır"
+

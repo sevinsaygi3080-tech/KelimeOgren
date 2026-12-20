@@ -1,0 +1,126 @@
+The level of water within the human body is of the greatest importance, because if it falls below a certain level or accumulates to excess, that life-giving water can give rise to possibly fatal results. Do you know what the ideal amount of water in your body is?
+
+Moreover, are you able to determine the amount of water your body contains and take steps to maintain that ideal level? Of course not! Until you read this page, you may never even have considered that question. That is because your body contains an extraordinary self-governing system that flawlessly performs this important duty for you.
+
+The details of this system contain a number of astonishing miracles. Let us now examine it in some detail:
+
+In the membranes of hypothalamus cells in the brain, there are receptors whose job is to measure the fluid level in the blood. Notice that it isn't a laboratory staff or trained doctors who determine the level of fluid in the circulatory system, but minute receptors in the delicate membranes of cells that are themselves too small to be perceived with the naked eye.
+
+In order to comprehend the scale of the information, ability and technical prowess that this vital function requires, we can use a comparison: No one can say for certain what the percentage of water is in a bottle of blood set down in front of him. Expert knowledge is essential in order to make any accurate calculation. And by itself, even that is not enough.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+```toml
+title = "A Judicious Experimentation"
+
+content = """
+She was known for her extensive knowledge in botany, a passion she nurtured since childhood. His curiosity, on the other hand, knew no bounds. When they met, it was a match made in intellectual heaven.
+
+One day, she proposed an experimentation to him: to grow rare flower species in their backyard. He, always eager for adventure, agreed without hesitation. Together, they prepared the soil, judiciously selecting the right nutrients and conditions for each plant.
+
+Days turned into weeks, and their experimentation bore fruit. The flowers bloomed in vibrant colors, a testament to their combined efforts. She smiled, knowing that his enthusiasm and her expertise had created something beautiful.
+```
+
+
+
+
+
+```toml
+[Haftalık_Kelime_Öğrenme_Planı]
+
+[Pazartesi]
+Konu = "Günlük Yaşam"
+Kelimeler = ["kahvaltı", "öğle yemeği", "akşam yemeği", "mutfak", "yemek yapmak", "tabağı"]
+
+[Salı]
+Konu = "Ev ve Odalar"
+Kelimeler = ["ev", "oda", "salon", "yatak odası", "banyo", "mutfak", "mobilyalar"]
+
+[Çarşamba]
+Konu = "Aile ve İlişkiler"
+Kelimeler = ["aile", "anne", "baba", "kardeş", "arkadaş", "sevgili", "eş"]
+
+[Perşembe]
+Konu = "Hobi ve Aktiviteler"
+Kelimeler = ["kitap okumak", "müzik dinlemek", "spor yapmak", "resim yapmak", "seyahat etmek", "sinema"]
+
+[Cuma]
+Konu = "Alışveriş ve Para"
+Kelimeler = ["mağaza", "pazar", "alışveriş", "fiyat", "para", "hesaplamak", "satın almak"]
+
+[Cumartesi]
+Konu = "Doğa ve Hava Durumu"
+Kelimeler = ["güneş", "yağmur", "kar", "bulut", "park", "ağaç", "çiçek"]
+
+[Pazar]
+Konu = "Ulaşım ve Seyahat"
+Kelimeler = ["araba", "otobüs", "tren", "uçak", "yolculuk", "trafiği", "harita"]
+```
+
+
+The remarkable process of bone fracture healing exemplifies the human body's intricate capacity for regeneration and self-repair. This complex biological sequence unfolds in distinct yet overlapping stages, orchestrated by a sophisticated interplay of inflammatory mediators, cellular differentiation, and biomechanical adaptation. The animation shared in the post vividly illustrates this progression, highlighting how a fractured bone can eventually restore its original structural integrity and strength.1. Inflammatory Phase and Hematoma Formation (Immediate to Several Days)Immediately following a fracture, ruptured blood vessels trigger hemorrhage at the injury site, resulting in the rapid formation of a hematoma — a localized collection of clotted blood. This hematoma serves as a provisional scaffold and a reservoir of essential growth factors and cytokines. Inflammatory cells, including neutrophils, macrophages, and platelets, infiltrate the area, releasing signaling molecules such as platelet-derived growth factor (PDGF), transforming growth factor-beta (TGF-β), and interleukins. These mediators recruit mesenchymal stem cells and promote angiogenesis (the formation of new blood vessels) while clearing debris and preventing infection. Swelling, pain, and redness characterize this acute inflammatory response, which typically peaks within the first 24–48 hours and subsides over the ensuing days. Without this initial inflammatory cascade, subsequent healing would be significantly impaired.
+
+
+
+
+
+All education systems may ultimately be judged in terms of equality of opportunity. This is often referred to in the debates over selective versus comprehensive schooling. The main issue is whether everyone has the same opportunities for educational achievement or whether elitism of one sort or another is inherent in the system. League tables for schools and colleges may actually help unintentionally to perpetuate inequalities, while claiming to promote the raising of standards. Inevitably, league tables divide educational institutions into good and bad, success and failure, resulting in a two-tier system, or at least that is how the public perceives it. The ability of better-off parents and well- endowed schools to push children towards the institutions at the top of the league may, in the long term, have the effect of depressing opportunity for the less well-off or for children from home environments that do not provide the push and motivation to excel. Financial support of different kinds can help to make educational opportunity more equal. There are, for example, scholarships or bursaries that make it possible for less privileged youngsters to afford tertiary education. Student loans allow undergraduates to pay for their tuition fees and living expenses while they are studying. But few would claim that real equality of opportunity has been achieved.
+
+
+
+
+- The committee’s decision was meticulous; every nuance of the proposal was examined before reaching a consensus.  
+  - meticulous – English Vocabulary in Use Advanced, Sayfa 129  
+  - nuance – English Vocabulary in Use Advanced, Sayfa 129  
+  - consensus – English Vocabulary in Use Advanced, Sayfa 129  
+
+- Despite the ubiquitous rumors about the merger, the CEO remained circumspect, urging shareholders to scrutinize the financial statements.  
+  - ubiquitous – English Vocabulary in Use Advanced, Sayfa 129  
+  - circumspect – English Vocabulary in Use Advanced, Sayfa 129  
+  - scrutinize – English Vocabulary in Use Advanced, Sayfa 129  
+
+- The researcher presented a paradigm‑shifting theory that could ameliorate the current conundrum surrounding climate‑change mitigation strategies.  
+  - paradigm – English Vocabulary in Use Advanced, Sayfa 129  
+  - ameliorate – English Vocabulary in Use Advanced, Sayfa 129  
+  - conundrum – English Vocabulary in Use Advanced, Sayfa 129
+
+
+
+
+In the bustling city, financial news was ubiquitous, and every morning the shareholders gathered in the glass tower to discuss terms that could ameliorate the market's volatility. The CEO, aware that less optimism could harm confidence, presented a bold plan to invest in renewable energy, hoping to ameliorate both the environment and the company's bottom line. As the presentation unfolded, the room buzzed with cautious excitement; the shareholders recognized that less risk meant more sustainable growth. By the end of the meeting, they had agreed to the new terms, confident that the changes would become ubiquitous across the industry, improving financial stability for all.
+
+
+Çıktı formatı aşağıdaki gibi olabilir mi? 
+
+[question]
+
+1. soru buraya
+
+A- seçenek 1
+B- seçenek 2
+C- seçenek 3
+D- seçenek 4
+
+Cevap: cevap seöeneği buraya
+
+Kısa açıklama: cevabın neden böyle olduğunu kısaca açıklaması
+
+
+
+
+
+
+

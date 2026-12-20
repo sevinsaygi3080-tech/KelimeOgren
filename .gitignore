@@ -1,0 +1,17 @@
+# AI/editor ve yerel araç klasörleri
+.freebuff/
+.pytest_cache/
+__pycache__/
+*.pyc
+.venv/
+
+# Büyük yerel arşivler ve derleme artıkları
+archive/
+squashfs-root/
+rq
+*.AppImage
+
+# Gizli kullanıcı verileri
+data/user/api_keys.toml
+data/user/backups/
+data/user/logs/

@@ -1,0 +1,326 @@
+
+[s_e509748e2997]
+original_sentence = "All education systems may ultimately be judged in terms of equality of opportunity."
+timestamp = "2026-04-19 22:30:32"
+type = "sentence_analysis"
+grammar_structure = "Subject + Modal Verb + Adverb + Passive Verb + Prepositional Phrase"
+grammar_tense = "Present"
+grammar_voice = "Passive"
+translation = "Tüm eğitim sistemleri nihayetinde fırsat eşitliği açısından değerlendirilebilir."
+[[s_e509748e2997.words]]
+word = "All"
+lemma = "all"
+pos = "?"
+meaning = "tüm"
+element = "determiner"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "education"
+lemma = "education"
+pos = "?"
+meaning = "eğitim"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "systems"
+lemma = "systems"
+pos = "?"
+meaning = "sistemler"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "may"
+lemma = "may"
+pos = "?"
+meaning = "ebilir"
+element = "modal verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "ultimately"
+lemma = "ultimately"
+pos = "?"
+meaning = "nihayetinde"
+element = "adverb"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "be"
+lemma = "be"
+pos = "?"
+meaning = "olmak"
+element = "auxiliary verb"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "judged"
+lemma = "judged"
+pos = "?"
+meaning = "yargılanmak"
+element = "verb"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "in"
+lemma = "in"
+pos = "?"
+meaning = "içinde"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "terms"
+lemma = "terms"
+pos = "?"
+meaning = "açısından"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "of"
+lemma = "of"
+pos = "?"
+meaning = "-in"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "equality"
+lemma = "equality"
+pos = "?"
+meaning = "eşitlik"
+element = "noun"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "of"
+lemma = "of"
+pos = "?"
+meaning = "-in"
+element = "preposition"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_e509748e2997.words]]
+word = "opportunity"
+lemma = "opportunity"
+pos = "?"
+meaning = "fırsat"
+element = "noun"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "All education systems"
+type = "NP"
+function = "Özne"
+translation = "Tüm eğitim sistemleri"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "may ultimately be judged"
+type = "VP"
+function = "Yüklem"
+translation = "nihayetinde değerlendirilebilir"
+
+[[s_e509748e2997.cumle_ogeleri]]
+text = "in terms of equality of opportunity"
+type = "PP"
+function = "Zarf Tümleci"
+translation = "fırsat eşitliği açısından"
+
+[[s_e509748e2997.chunk]]
+text = "All education systems"
+meaning = "Tüm eğitim sistemleri"
+
+[[s_e509748e2997.chunk]]
+text = "may ultimately be judged"
+meaning = "nihayetinde değerlendirilebilir"
+
+[[s_e509748e2997.chunk]]
+text = "in terms of"
+meaning = "açısından"
+
+[[s_e509748e2997.chunk]]
+text = "equality of opportunity"
+meaning = "fırsat eşitliği"
+
+
+[s_9fc79ae6f39b]
+original_sentence = "This is often referred to in the debates over selective versus comprehensive schooling."
+timestamp = "2026-04-19 22:32:09"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Present"
+grammar_voice = "Active"
+translation = "Bu, seçici eğitim ile kapsamlı eğitim tartışmalarında sıklıkla atıfta bulunulur."
+[[s_9fc79ae6f39b.words]]
+word = "This"
+lemma = "this"
+pos = "?"
+meaning = "Bu"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "is"
+lemma = "is"
+pos = "?"
+meaning = "dir"
+element = "Yüklem"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "often"
+lemma = "often"
+pos = "?"
+meaning = "sıklıkla"
+element = "Zarf"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "referred"
+lemma = "referred"
+pos = "?"
+meaning = "atfedilir"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "to"
+lemma = "to"
+pos = "?"
+meaning = "e"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "in"
+lemma = "in"
+pos = "?"
+meaning = "de"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "the"
+lemma = "the"
+pos = "?"
+meaning = "the"
+element = "Belirleyici"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "debates"
+lemma = "debates"
+pos = "?"
+meaning = "tartışmalar"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "over"
+lemma = "over"
+pos = "?"
+meaning = "üzerine"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "selective"
+lemma = "selective"
+pos = "?"
+meaning = "seçici"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "versus"
+lemma = "versus"
+pos = "?"
+meaning = "karşıtı"
+element = "Bağlaç"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "comprehensive"
+lemma = "comprehensive"
+pos = "?"
+meaning = "kapsamlı"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.words]]
+word = "schooling"
+lemma = "schooling"
+pos = "?"
+meaning = "eğitim"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_9fc79ae6f39b.cumle_ogeleri]]
+text = "This"
+type = "NP"
+function = "Özne"
+translation = "Bu"
+
+[[s_9fc79ae6f39b.cumle_ogeleri]]
+text = "is"
+type = "VP"
+function = "Yüklem"
+translation = "dir"
+
+[[s_9fc79ae6f39b.cumle_ogeleri]]
+text = "often referred to"
+type = "VP"
+function = "Fiil Grubu"
+translation = "sıklıkla atıfta bulunulur"
+
+[[s_9fc79ae6f39b.cumle_ogeleri]]
+text = "in the debates over selective versus comprehensive schooling"
+type = "PP"
+function = "Nesne"
+translation = "seçici eğitim ile kapsamlı eğitim tartışmalarında"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "This is"
+meaning = "Bu, dir"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "often referred to"
+meaning = "sıklıkla atıfta bulunulur"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "in the debates"
+meaning = "tartışmalarda"
+
+[[s_9fc79ae6f39b.chunk]]
+text = "over selective versus comprehensive schooling"
+meaning = "seçici eğitim ile kapsamlı eğitim arasında"
+

@@ -1,0 +1,259 @@
+# Learning Statistics
+# JSON-TOML migration
+
+_streak = 3
+_last_study_date = "2026-04-21"
+
+[words]
+
+[words.debates]
+correct = 4
+total = 4
+last_review = 1776743085.2121308
+avg_time_ms = 0
+
+[words.equality]
+correct = 7
+total = 7
+last_review = 1776712832.9609857
+avg_time_ms = 0
+
+[words.achievement]
+correct = 7
+total = 7
+last_review = 1776738869.6673434
+avg_time_ms = 0
+
+[words.inherent]
+correct = 5
+total = 5
+last_review = 1776710591.40766
+avg_time_ms = 0
+
+[words.judged]
+correct = 6
+total = 7
+last_review = 1776708454.1908143
+avg_time_ms = 0
+
+[words.selective]
+correct = 4
+total = 4
+last_review = 1776710622.4808643
+avg_time_ms = 0
+
+[words.versus]
+correct = 5
+total = 5
+last_review = 1776714193.7182992
+avg_time_ms = 0
+
+[words.comprehensive]
+correct = 4
+total = 4
+last_review = 1776625622.6323154
+avg_time_ms = 0
+
+[words.elitism]
+correct = 3
+total = 3
+last_review = 1776619508.6654863
+avg_time_ms = 0
+
+[words.schooling]
+correct = 3
+total = 3
+last_review = 1776619542.2578356
+avg_time_ms = 0
+
+[words.is]
+correct = 4
+total = 5
+last_review = 1776642163.7826288
+avg_time_ms = 0
+
+[words.in]
+correct = 2
+total = 3
+last_review = 1776580517.0555801
+avg_time_ms = 0
+
+[words.often]
+correct = 3
+total = 3
+last_review = 1776580490.3032665
+avg_time_ms = 0
+
+[words.educational]
+correct = 2
+total = 2
+last_review = 1776663647.6022816
+avg_time_ms = 0
+
+[words.the]
+correct = 3
+total = 3
+last_review = 1776642138.3585172
+avg_time_ms = 0
+
+[words.issue]
+correct = 1
+total = 1
+last_review = 1776576703.5833848
+avg_time_ms = 0
+
+[words.systems]
+correct = 1
+total = 1
+last_review = 1776576706.5755246
+avg_time_ms = 0
+
+[words.one]
+correct = 2
+total = 2
+last_review = 1776578385.2376304
+avg_time_ms = 0
+
+[words.same]
+correct = 1
+total = 1
+last_review = 1776576712.631423
+avg_time_ms = 0
+
+[words.this]
+correct = 2
+total = 2
+last_review = 1776663546.201939
+avg_time_ms = 0
+
+[words.or]
+correct = 1
+total = 1
+last_review = 1776576718.3034077
+avg_time_ms = 0
+
+[words.ultimately]
+correct = 2
+total = 2
+last_review = 1776642170.9027028
+avg_time_ms = 0
+
+[words.for]
+correct = 2
+total = 2
+last_review = 1776580486.7993646
+avg_time_ms = 0
+
+[words.may]
+correct = 1
+total = 1
+last_review = 1776577636.0654886
+avg_time_ms = 0
+
+[words.education]
+correct = 2
+total = 2
+last_review = 1776642121.0223892
+avg_time_ms = 0
+
+[words.whether]
+correct = 1
+total = 2
+last_review = 1776580565.672187
+avg_time_ms = 0
+
+[words.over]
+correct = 2
+total = 2
+last_review = 1776636624.7803707
+avg_time_ms = 0
+
+[words.be]
+correct = 2
+total = 2
+last_review = 1776642129.2944105
+avg_time_ms = 0
+
+[words.inequalities]
+correct = 0
+total = 2
+last_review = 1776712652.0293214
+avg_time_ms = 0
+
+[words.perpetuate]
+correct = 3
+total = 3
+last_review = 1776713755.7459226
+avg_time_ms = 0
+
+[words.all]
+correct = 2
+total = 2
+last_review = 1776660612.6761677
+avg_time_ms = 0
+
+[words.opportunity]
+correct = 1
+total = 1
+last_review = 1776642133.5185754
+avg_time_ms = 0
+
+[words.referred]
+correct = 1
+total = 1
+last_review = 1776642144.9984388
+avg_time_ms = 0
+
+[words.to]
+correct = 1
+total = 1
+last_review = 1776642157.3186166
+avg_time_ms = 0
+
+[words.raising]
+correct = 4
+total = 4
+last_review = 1776714486.8782823
+avg_time_ms = 0
+
+[words.tables]
+correct = 4
+total = 4
+last_review = 1776713526.3937569
+avg_time_ms = 0
+
+[words.unintentionally]
+correct = 3
+total = 3
+last_review = 1776707036.212361
+avg_time_ms = 0
+
+[words.claiming]
+correct = 1
+total = 1
+last_review = 1776707550.7239802
+avg_time_ms = 0
+
+[words.colleges]
+correct = 2
+total = 2
+last_review = 1776743076.7637877
+avg_time_ms = 0
+
+[words.depressing]
+correct = 1
+total = 1
+last_review = 1776734776.0871952
+avg_time_ms = 0
+
+[words.environments]
+correct = 1
+total = 1
+last_review = 1776743081.8440232
+avg_time_ms = 0
+
+[words.privileged]
+correct = 1
+total = 1
+last_review = 1776743091.4445968
+avg_time_ms = 0

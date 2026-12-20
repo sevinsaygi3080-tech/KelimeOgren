@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Kelime Öğren v101
+Comment=AI destekli kelime öğrenme uygulaması (Cohere + Ollama Cloud)
+Comment[tr]=AI destekli kelime öğrenme uygulaması
+Exec=kelimeogren-launcher %U
+Icon=kelimeogren-icon
+Terminal=false
+Categories=Education;Office;
+Keywords=kelime;ingilizce;öğrenme;ai;cohere;ollama;
+StartupNotify=true
+StartupWMClass=KelimeOgren

@@ -1,0 +1,1415 @@
+
+[s_59c3d3cde577]
+original_sentence = "She was known for her extensive knowledge in botany, a passion she nurtured since childhood."
+timestamp = "2026-04-16 15:46:37"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Past"
+grammar_voice = "Active"
+translation = "O, çocukluktan beri beslediği botanik konusundaki geniş bilgisiyle tanınıyordu."
+[[s_59c3d3cde577.words]]
+word = "She"
+lemma = "she"
+pos = "PRON"
+meaning = "O"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "was"
+lemma = "be"
+pos = "AUX"
+meaning = "idi"
+element = "Yardımcı Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "known"
+lemma = "know"
+pos = "VERB"
+meaning = "tanınan"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "for"
+lemma = "for"
+pos = "ADP"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "her"
+lemma = "she"
+pos = "PRON"
+meaning = "onun"
+element = "Zamir"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "extensive"
+lemma = "extensive"
+pos = "ADJ"
+meaning = "geniş"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "knowledge"
+lemma = "knowledge"
+pos = "NOUN"
+meaning = "bilgi"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "de"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "botany"
+lemma = "botany"
+pos = "NOUN"
+meaning = "botanik"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "a"
+lemma = "a"
+pos = "DET"
+meaning = "bir"
+element = "Belirleyici"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "passion"
+lemma = "passion"
+pos = "NOUN"
+meaning = "tutku"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "she"
+lemma = "she"
+pos = "PRON"
+meaning = "o"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "nurtured"
+lemma = "nurture"
+pos = "VERB"
+meaning = "besledi"
+element = "Fiil"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "since"
+lemma = "since"
+pos = "SCONJ"
+meaning = "dünden beri"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_59c3d3cde577.words]]
+word = "childhood"
+lemma = "childhood"
+pos = "NOUN"
+meaning = "çocukluk"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_59c3d3cde577.cumle_ogeleri]]
+text = "She"
+type = "NP"
+function = "Özne"
+translation = "O"
+
+[[s_59c3d3cde577.cumle_ogeleri]]
+text = "was known"
+type = "VP"
+function = "Yüklem"
+translation = "tanınan"
+
+[[s_59c3d3cde577.cumle_ogeleri]]
+text = "for her extensive knowledge in botany"
+type = "NP"
+function = "Nesne"
+translation = "botanik konusundaki geniş bilgisi"
+
+[[s_59c3d3cde577.cumle_ogeleri]]
+text = "a passion she nurtured since childhood"
+type = "PP"
+function = "İsim Cümlesi"
+translation = "çocukluktan beri beslediği tutkusu"
+
+[[s_59c3d3cde577.chunk]]
+text = "She was known"
+meaning = "O, tanınıyordu"
+
+[[s_59c3d3cde577.chunk]]
+text = "for her extensive knowledge in botany"
+meaning = "botanik konusundaki geniş bilgisiyle"
+
+[[s_59c3d3cde577.chunk]]
+text = "a passion she nurtured since childhood"
+meaning = "çocukluktan beri beslediği tutkusu"
+
+
+[s_a7199c0ecfe7]
+original_sentence = "His curiosity, on the other hand, knew no bounds."
+timestamp = "2026-04-16 17:46:33"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Simple Past"
+grammar_voice = "Active"
+translation = "Onun merakı, diğer yandan, hiçbir sınır tanımadı."
+[[s_a7199c0ecfe7.words]]
+word = "His"
+lemma = "his"
+pos = "PRON"
+meaning = "Onun"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a7199c0ecfe7.words]]
+word = "curiosity"
+lemma = "curiosity"
+pos = "NOUN"
+meaning = "merak"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a7199c0ecfe7.words]]
+word = "on"
+lemma = "on"
+pos = "ADP"
+meaning = "üzerinde"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a7199c0ecfe7.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "the"
+element = "Belirleyici"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a7199c0ecfe7.words]]
+word = "other"
+lemma = "other"
+pos = "ADJ"
+meaning = "diğer"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a7199c0ecfe7.words]]
+word = "hand"
+lemma = "hand"
+pos = "NOUN"
+meaning = "el"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a7199c0ecfe7.words]]
+word = "knew"
+lemma = "know"
+pos = "VERB"
+meaning = "bildi"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_a7199c0ecfe7.words]]
+word = "no"
+lemma = "no"
+pos = "DET"
+meaning = "hiçbir"
+element = "Zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_a7199c0ecfe7.words]]
+word = "bounds"
+lemma = "bound"
+pos = "NOUN"
+meaning = "sınırlar"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_a7199c0ecfe7.cumle_ogeleri]]
+text = "His curiosity"
+type = "NP"
+function = "Özne"
+translation = "Onun merakı"
+
+[[s_a7199c0ecfe7.cumle_ogeleri]]
+text = "knew"
+type = "V"
+function = "Fiil"
+translation = "bildi"
+
+[[s_a7199c0ecfe7.cumle_ogeleri]]
+text = "no bounds"
+type = "NP"
+function = "Nesne"
+translation = "hiçbir sınır"
+
+[[s_a7199c0ecfe7.chunk]]
+text = "His curiosity"
+meaning = "Onun merakı"
+
+[[s_a7199c0ecfe7.chunk]]
+text = "on the other hand"
+meaning = "diğer yandan"
+
+[[s_a7199c0ecfe7.chunk]]
+text = "knew no bounds"
+meaning = "hiçbir sınır tanımadı"
+
+
+[s_7ff862726595]
+original_sentence = "When they met, it was a match made in intellectual heaven."
+timestamp = "2026-04-16 17:47:48"
+type = "sentence_analysis"
+grammar_structure = "Time Phrase + Subject + Verb + Object + Relative Clause"
+grammar_tense = "Past"
+grammar_voice = "Passive"
+translation = "Onlar tanıştıktan sonra, entelektüel cennette yapılmış bir eşleşme oldu."
+[[s_7ff862726595.words]]
+word = "When"
+lemma = "when"
+pos = "SCONJ"
+meaning = "Ne zaman"
+element = "Zaman Zarfı"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_7ff862726595.words]]
+word = "they"
+lemma = "they"
+pos = "PRON"
+meaning = "onlar"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_7ff862726595.words]]
+word = "met"
+lemma = "meet"
+pos = "VERB"
+meaning = "tanıştı"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_7ff862726595.words]]
+word = "it"
+lemma = "it"
+pos = "PRON"
+meaning = "o"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_7ff862726595.words]]
+word = "was"
+lemma = "be"
+pos = "AUX"
+meaning = "idi"
+element = "Yardımcı Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_7ff862726595.words]]
+word = "a"
+lemma = "a"
+pos = "DET"
+meaning = "bir"
+element = "Belirleyici"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_7ff862726595.words]]
+word = "match"
+lemma = "match"
+pos = "NOUN"
+meaning = "eşleşme"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_7ff862726595.words]]
+word = "made"
+lemma = "make"
+pos = "VERB"
+meaning = "yapılan"
+element = "Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_7ff862726595.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "de"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_7ff862726595.words]]
+word = "intellectual"
+lemma = "intellectual"
+pos = "ADJ"
+meaning = "entelektüel"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_7ff862726595.words]]
+word = "heaven"
+lemma = "heaven"
+pos = "PROPN"
+meaning = "cennet"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_7ff862726595.cumle_ogeleri]]
+text = "When they"
+type = "NP"
+function = "Zaman İfadesi"
+translation = "Ne zaman onlar"
+
+[[s_7ff862726595.cumle_ogeleri]]
+text = "met"
+type = "VP"
+function = "Yüklem"
+translation = "tanıştı"
+
+[[s_7ff862726595.cumle_ogeleri]]
+text = "it"
+type = "NP"
+function = "Özne"
+translation = "o"
+
+[[s_7ff862726595.cumle_ogeleri]]
+text = "was"
+type = "VP"
+function = "Yüklem"
+translation = "idi"
+
+[[s_7ff862726595.cumle_ogeleri]]
+text = "a match made in intellectual heaven"
+type = "NP"
+function = "Nesne/İsimli Özet"
+translation = "entelektüel cennette yapılmış bir eşleşme"
+
+[[s_7ff862726595.chunk]]
+text = "When they met"
+meaning = "Ne zaman onlar tanıştı"
+
+[[s_7ff862726595.chunk]]
+text = "it was"
+meaning = "o idi"
+
+[[s_7ff862726595.chunk]]
+text = "a match made in intellectual heaven"
+meaning = "entelektüel cennette yapılmış bir eşleşme"
+
+
+[s_c576e8e68610]
+original_sentence = "One day, she proposed an experimentation to him: to grow rare flower species in their backyard."
+timestamp = "2026-04-16 17:49:23"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object (with prepositional phrases)"
+grammar_tense = "Past"
+grammar_voice = "Active"
+translation = "Bir gün, o, ona bir deney önerdi: arka bahçelerinde nadir çiçek türleri yetiştirmek."
+[[s_c576e8e68610.words]]
+word = "One"
+lemma = "one"
+pos = "NUM"
+meaning = "Bir"
+element = "Belirtili Zamir"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "day"
+lemma = "day"
+pos = "NOUN"
+meaning = "gün"
+element = "Zaman Belirteci"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "she"
+lemma = "she"
+pos = "PRON"
+meaning = "o (kadın)"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "proposed"
+lemma = "propose"
+pos = "VERB"
+meaning = "önerdi"
+element = "Yüklem"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "an"
+lemma = "an"
+pos = "DET"
+meaning = "bir"
+element = "Belirtili Tanımlık"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "experimentation"
+lemma = "experimentation"
+pos = "NOUN"
+meaning = "deney"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "to"
+lemma = "to"
+pos = "ADP"
+meaning = "e"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "him"
+lemma = "he"
+pos = "PRON"
+meaning = "ona (erkek)"
+element = "Nesne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "to"
+lemma = "to"
+pos = "ADP"
+meaning = "e"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "grow"
+lemma = "grow"
+pos = "VERB"
+meaning = "yetiştirmek"
+element = "Yüklem"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "rare"
+lemma = "rare"
+pos = "ADJ"
+meaning = "nadir"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "flower"
+lemma = "flower"
+pos = "NOUN"
+meaning = "çiçek"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "species"
+lemma = "species"
+pos = "NOUN"
+meaning = "tür"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "içinde"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "their"
+lemma = "their"
+pos = "PRON"
+meaning = "onların"
+element = "İyelik Zamiri"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c576e8e68610.words]]
+word = "backyard"
+lemma = "backyard"
+pos = "NOUN"
+meaning = "arka bahçe"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c576e8e68610.cumle_ogeleri]]
+text = "One day"
+type = "NP"
+function = "Zaman Belirteci"
+translation = "Bir gün"
+
+[[s_c576e8e68610.cumle_ogeleri]]
+text = "she"
+type = "NP"
+function = "Özne"
+translation = "O"
+
+[[s_c576e8e68610.cumle_ogeleri]]
+text = "proposed"
+type = "VP"
+function = "Yüklem"
+translation = "önerdi"
+
+[[s_c576e8e68610.cumle_ogeleri]]
+text = "an experimentation to him"
+type = "NP"
+function = "Nesne"
+translation = "ona bir deney"
+
+[[s_c576e8e68610.cumle_ogeleri]]
+text = "to grow rare flower species in their backyard"
+type = "VP"
+function = "Deyimsel Fiil"
+translation = "nadir çiçek türleri yetiştirmek onların arka bahçelerinde"
+
+[[s_c576e8e68610.chunk]]
+text = "One day"
+meaning = "Bir gün"
+
+[[s_c576e8e68610.chunk]]
+text = "she proposed"
+meaning = "o önerdi"
+
+[[s_c576e8e68610.chunk]]
+text = "an experimentation to him"
+meaning = "ona bir deney"
+
+[[s_c576e8e68610.chunk]]
+text = "to grow rare flower species"
+meaning = "nadir çiçek türleri yetiştirmek"
+
+[[s_c576e8e68610.chunk]]
+text = "in their backyard"
+meaning = "onların arka bahçelerinde"
+
+
+[s_5add30fe818b]
+original_sentence = "He, always eager for adventure, agreed without hesitation."
+timestamp = "2026-04-16 17:50:16"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Past"
+grammar_voice = "Active"
+translation = "O, her zaman macera için hevesli, tereddüt etmeden kabul etti."
+[[s_5add30fe818b.words]]
+word = "He"
+lemma = "he"
+pos = "PRON"
+meaning = "O"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5add30fe818b.words]]
+word = "always"
+lemma = "always"
+pos = "ADV"
+meaning = "her zaman"
+element = "Zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5add30fe818b.words]]
+word = "eager"
+lemma = "eager"
+pos = "ADJ"
+meaning = "hevesli"
+element = "Sıfat"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_5add30fe818b.words]]
+word = "for"
+lemma = "for"
+pos = "ADP"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5add30fe818b.words]]
+word = "adventure"
+lemma = "adventure"
+pos = "NOUN"
+meaning = "macera"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_5add30fe818b.words]]
+word = "agreed"
+lemma = "agree"
+pos = "VERB"
+meaning = "kabul etti"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_5add30fe818b.words]]
+word = "without"
+lemma = "without"
+pos = "ADP"
+meaning = "olmadan"
+element = "Zarf"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5add30fe818b.words]]
+word = "hesitation"
+lemma = "hesitation"
+pos = "NOUN"
+meaning = "tereddüt"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_5add30fe818b.cumle_ogeleri]]
+text = "He"
+type = "NP"
+function = "Özne"
+translation = "O"
+
+[[s_5add30fe818b.cumle_ogeleri]]
+text = "always eager for adventure"
+type = "ADJP"
+function = "Nitelik"
+translation = "her zaman macera için hevesli"
+
+[[s_5add30fe818b.cumle_ogeleri]]
+text = "agreed"
+type = "VP"
+function = "Yüklem"
+translation = "kabul etti"
+
+[[s_5add30fe818b.cumle_ogeleri]]
+text = "without hesitation"
+type = "NP"
+function = "Nesne"
+translation = "tereddüt olmadan"
+
+[[s_5add30fe818b.chunk]]
+text = "He"
+meaning = "O"
+
+[[s_5add30fe818b.chunk]]
+text = "always eager for adventure"
+meaning = "her zaman macera için hevesli"
+
+[[s_5add30fe818b.chunk]]
+text = "agreed"
+meaning = "kabul etti"
+
+[[s_5add30fe818b.chunk]]
+text = "without hesitation"
+meaning = "tereddüt olmadan"
+
+
+[s_b50bed386954]
+original_sentence = "Together, they prepared the soil, judiciously selecting the right nutrients and conditions for each plant."
+timestamp = "2026-04-16 17:51:13"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Past"
+grammar_voice = "Active"
+translation = "Birlikte, toprağı hazırladılar, her bitki için dikkatlice doğru besin maddelerini ve koşulları seçerek."
+[[s_b50bed386954.words]]
+word = "Together"
+lemma = "together"
+pos = "ADV"
+meaning = "Birlikte"
+element = "cümle öğesi"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "they"
+lemma = "they"
+pos = "PRON"
+meaning = "onlar"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "prepared"
+lemma = "prepare"
+pos = "VERB"
+meaning = "hazırladılar"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "the"
+element = "Belirleyici"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "soil"
+lemma = "soil"
+pos = "NOUN"
+meaning = "toprak"
+element = "Nesne"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "judiciously"
+lemma = "judiciously"
+pos = "ADV"
+meaning = "dikkatli bir şekilde"
+element = "Zarf"
+seviye = "C1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "selecting"
+lemma = "select"
+pos = "VERB"
+meaning = "seçerek"
+element = "Fiil"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "the"
+lemma = "the"
+pos = "DET"
+meaning = "the"
+element = "Belirleyici"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "right"
+lemma = "right"
+pos = "ADJ"
+meaning = "doğru"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "nutrients"
+lemma = "nutrient"
+pos = "NOUN"
+meaning = "besin maddeleri"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "conditions"
+lemma = "condition"
+pos = "NOUN"
+meaning = "koşullar"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "for"
+lemma = "for"
+pos = "ADP"
+meaning = "için"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "each"
+lemma = "each"
+pos = "DET"
+meaning = "her"
+element = "Sıfat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_b50bed386954.words]]
+word = "plant"
+lemma = "plant"
+pos = "NOUN"
+meaning = "bitki"
+element = "İsim"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_b50bed386954.cumle_ogeleri]]
+text = "Together"
+type = "NP"
+function = "Özne"
+translation = "Birlikte"
+
+[[s_b50bed386954.cumle_ogeleri]]
+text = "they prepared"
+type = "VP"
+function = "Yüklem"
+translation = "hazırladılar"
+
+[[s_b50bed386954.cumle_ogeleri]]
+text = "the soil"
+type = "NP"
+function = "Nesne"
+translation = "toprak"
+
+[[s_b50bed386954.cumle_ogeleri]]
+text = "judiciously selecting"
+type = "VP"
+function = "Fiil"
+translation = "dikkatlice seçerek"
+
+[[s_b50bed386954.cumle_ogeleri]]
+text = "the right nutrients and conditions"
+type = "NP"
+function = "Nesne"
+translation = "doğru besin maddeleri ve koşullar"
+
+[[s_b50bed386954.cumle_ogeleri]]
+text = "for each plant"
+type = "PP"
+function = "Tamlayıcı"
+translation = "her bitki için"
+
+[[s_b50bed386954.chunk]]
+text = "Together, they prepared the soil"
+meaning = "Birlikte, toprağı hazırladılar"
+
+[[s_b50bed386954.chunk]]
+text = "judiciously selecting"
+meaning = "dikkatlice seçerek"
+
+[[s_b50bed386954.chunk]]
+text = "the right nutrients and conditions"
+meaning = "doğru besin maddeleri ve koşullar"
+
+[[s_b50bed386954.chunk]]
+text = "for each plant"
+meaning = "her bitki için"
+
+
+[s_c4b901f66f42]
+original_sentence = "Days turned into weeks, and their experimentation bore fruit."
+timestamp = "2026-04-16 17:52:01"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Past"
+grammar_voice = "Active"
+translation = "Günler haftalara dönüştü ve onların deneyleri meyve verdi."
+[[s_c4b901f66f42.words]]
+word = "Days"
+lemma = "day"
+pos = "NOUN"
+meaning = "Günler"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c4b901f66f42.words]]
+word = "turned"
+lemma = "turn"
+pos = "VERB"
+meaning = "dönüştü"
+element = "Yüklem"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c4b901f66f42.words]]
+word = "into"
+lemma = "into"
+pos = "ADP"
+meaning = "dönüşmek"
+element = "Edat"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c4b901f66f42.words]]
+word = "weeks"
+lemma = "week"
+pos = "NOUN"
+meaning = "haftalar"
+element = "Nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c4b901f66f42.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c4b901f66f42.words]]
+word = "their"
+lemma = "their"
+pos = "PRON"
+meaning = "onların"
+element = "İsim Belirteci"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_c4b901f66f42.words]]
+word = "experimentation"
+lemma = "experimentation"
+pos = "NOUN"
+meaning = "deneyimleme"
+element = "İsim"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_c4b901f66f42.words]]
+word = "bore"
+lemma = "bore"
+pos = "NOUN"
+meaning = "verimlendirdi"
+element = "Yüklem"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_c4b901f66f42.words]]
+word = "fruit"
+lemma = "fruit"
+pos = "NOUN"
+meaning = "meyve"
+element = "Nesne"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_c4b901f66f42.cumle_ogeleri]]
+text = "Days"
+type = "NP"
+function = "Özne"
+translation = "Günler"
+
+[[s_c4b901f66f42.cumle_ogeleri]]
+text = "turned"
+type = "VP"
+function = "Yüklem"
+translation = "dönüştü"
+
+[[s_c4b901f66f42.cumle_ogeleri]]
+text = "into weeks"
+type = "NP"
+function = "Nesne"
+translation = "haftalara"
+
+[[s_c4b901f66f42.cumle_ogeleri]]
+text = "and their experimentation bore fruit"
+type = "VP"
+function = "Yüklem"
+translation = "ve onların deneyleri meyve verdi"
+
+[[s_c4b901f66f42.chunk]]
+text = "Days turned into weeks"
+meaning = "Günler haftalara dönüştü"
+
+[[s_c4b901f66f42.chunk]]
+text = "and their experimentation"
+meaning = "ve onların deneyleri"
+
+[[s_c4b901f66f42.chunk]]
+text = "bore fruit"
+meaning = "meyve verdi (başarılı sonuçlar elde edildi)"
+
+
+[s_167862808e84]
+original_sentence = "The flowers bloomed in vibrant colors, a testament to their combined efforts."
+timestamp = "2026-04-16 17:54:28"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Simple Past"
+grammar_voice = "Active"
+translation = "Çiçekler canlı renklerde açtı, birleştirilmiş çabalarının bir kanıtı olarak."
+[[s_167862808e84.words]]
+word = "The"
+lemma = "the"
+pos = "DET"
+meaning = "Belirtme zamiri"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "flowers"
+lemma = "flower"
+pos = "NOUN"
+meaning = "Çiçekler"
+element = "cümle öğesi"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "bloomed"
+lemma = "bloom"
+pos = "VERB"
+meaning = "Açtı"
+element = "cümle öğesi"
+seviye = "B2"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "in"
+lemma = "in"
+pos = "ADP"
+meaning = "İçinde"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "vibrant"
+lemma = "vibrant"
+pos = "ADJ"
+meaning = "Canlı, parlak"
+element = "cümle öğesi"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "colors"
+lemma = "color"
+pos = "NOUN"
+meaning = "Renkler"
+element = "cümle öğesi"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "a"
+lemma = "a"
+pos = "DET"
+meaning = "Bir"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "testament"
+lemma = "testament"
+pos = "NOUN"
+meaning = "Kanıt, şahitlik"
+element = "cümle öğesi"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "to"
+lemma = "to"
+pos = "ADP"
+meaning = "İçin"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "their"
+lemma = "their"
+pos = "PRON"
+meaning = "Onların"
+element = "cümle öğesi"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "combined"
+lemma = "combine"
+pos = "VERB"
+meaning = "Birleştirilmiş"
+element = "cümle öğesi"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_167862808e84.words]]
+word = "efforts"
+lemma = "effort"
+pos = "NOUN"
+meaning = "Çabalar"
+element = "cümle öğesi"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_167862808e84.cumle_ogeleri]]
+text = "The flowers"
+type = "NP"
+function = "Özne"
+translation = "Çiçekler"
+
+[[s_167862808e84.cumle_ogeleri]]
+text = "bloomed"
+type = "VP"
+function = "Yüklem"
+translation = "açtı"
+
+[[s_167862808e84.cumle_ogeleri]]
+text = "in vibrant colors"
+type = "NP"
+function = "Nesne"
+translation = "canlı renklerde"
+
+[[s_167862808e84.cumle_ogeleri]]
+text = "a testament to their combined efforts"
+type = "PP"
+function = "İsim cümlesi"
+translation = "birleştirilmiş çabalarının bir kanıtı olarak"
+
+[[s_167862808e84.chunk]]
+text = "The flowers bloomed"
+meaning = "Çiçekler açtı"
+
+[[s_167862808e84.chunk]]
+text = "in vibrant colors"
+meaning = "canlı renklerde"
+
+[[s_167862808e84.chunk]]
+text = "a testament to their combined efforts"
+meaning = "birleştirilmiş çabalarının bir kanıtı"
+
+
+[s_5e79fd66fc26]
+original_sentence = "She smiled, knowing that his enthusiasm and her expertise had created something beautiful."
+timestamp = "2026-04-16 17:55:06"
+type = "sentence_analysis"
+grammar_structure = "Subject + Verb + Object"
+grammar_tense = "Past"
+grammar_voice = "Active"
+translation = "O, onun hevesinin ve kendi uzmanlığının bir şey güzel yarattığını bilerek gülümsedi."
+[[s_5e79fd66fc26.words]]
+word = "She"
+lemma = "she"
+pos = "PRON"
+meaning = "O"
+element = "Özne"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "smiled"
+lemma = "smile"
+pos = "VERB"
+meaning = "gülümsedi"
+element = "Yüklem"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "knowing"
+lemma = "know"
+pos = "VERB"
+meaning = "bildiğini"
+element = "Zarf"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "that"
+lemma = "that"
+pos = "SCONJ"
+meaning = "ki"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "his"
+lemma = "his"
+pos = "PRON"
+meaning = "onun"
+element = "Belirtme Zamiri"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "enthusiasm"
+lemma = "enthusiasm"
+pos = "NOUN"
+meaning = "heves"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "and"
+lemma = "and"
+pos = "CCONJ"
+meaning = "ve"
+element = "Bağlaç"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "her"
+lemma = "she"
+pos = "PRON"
+meaning = "onun"
+element = "Belirtme Zamiri"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "expertise"
+lemma = "expertise"
+pos = "NOUN"
+meaning = "uzmanlık"
+element = "İsim"
+seviye = "B1"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "had"
+lemma = "have"
+pos = "AUX"
+meaning = "oldu"
+element = "Yardımcı Fiil"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "created"
+lemma = "create"
+pos = "VERB"
+meaning = "yaratmıştı"
+element = "Fiil"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "something"
+lemma = "something"
+pos = "PRON"
+meaning = "bir şey"
+element = "İsim"
+seviye = "A1"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.words]]
+word = "beautiful"
+lemma = "beautiful"
+pos = "ADJ"
+meaning = "güzel"
+element = "Sıfat"
+seviye = "A2"
+zeyrek = "false"
+
+[[s_5e79fd66fc26.cumle_ogeleri]]
+text = "She"
+type = "NP"
+function = "Özne"
+translation = "O"
+
+[[s_5e79fd66fc26.cumle_ogeleri]]
+text = "smiled"
+type = "VP"
+function = "Yüklem"
+translation = "gülümsedi"
+
+[[s_5e79fd66fc26.cumle_ogeleri]]
+text = "knowing"
+type = "ADVERBIAL"
+function = "Zarf"
+translation = "bildiğini"
+
+[[s_5e79fd66fc26.cumle_ogeleri]]
+text = "that his enthusiasm and her expertise had created something beautiful"
+type = "RELATIVE CLAUSE"
+function = "İsim Cümlesi"
+translation = "onun hevesinin ve kendi uzmanlığının bir şey güzel yarattığını"
+
+[[s_5e79fd66fc26.chunk]]
+text = "She smiled"
+meaning = "O gülümsedi"
+
+[[s_5e79fd66fc26.chunk]]
+text = "knowing that"
+meaning = "bildiğini"
+
+[[s_5e79fd66fc26.chunk]]
+text = "his enthusiasm and her expertise"
+meaning = "onun hevesinin ve kendi uzmanlığı"
+
+[[s_5e79fd66fc26.chunk]]
+text = "had created something beautiful"
+meaning = "bir şey güzel yaratmıştı"
+

@@ -1,0 +1,830 @@
+_streak = 4
+_last_study_date = "2026-04-26"
+
+[words.judged]
+correct = 4
+total = 4
+last_review = 1776759486.7321525
+avg_time_ms = 0
+
+[words.equality]
+correct = 4
+total = 4
+last_review = 1776759433.291209
+avg_time_ms = 0
+
+[words.of]
+correct = 2
+total = 3
+last_review = 1777158565.3496158
+avg_time_ms = 0
+
+[words.in]
+correct = 1
+total = 1
+last_review = 1776746022.3454537
+avg_time_ms = 0
+
+[words.ultimately]
+correct = 1
+total = 1
+last_review = 1776746026.3134243
+avg_time_ms = 0
+
+[words.all]
+correct = 1
+total = 1
+last_review = 1776746029.1774437
+avg_time_ms = 0
+
+[words.be]
+correct = 2
+total = 2
+last_review = 1777093871.8395815
+avg_time_ms = 0
+
+[words.education]
+correct = 1
+total = 1
+last_review = 1776746034.9777505
+avg_time_ms = 0
+
+[words.terms]
+correct = 3
+total = 3
+last_review = 1777223158.6752455
+avg_time_ms = 0
+
+[words.opportunity]
+correct = 2
+total = 2
+last_review = 1777223689.2578123
+avg_time_ms = 0
+
+[words.may]
+correct = 1
+total = 1
+last_review = 1776746051.6176763
+avg_time_ms = 0
+
+[words.systems]
+correct = 1
+total = 1
+last_review = 1776746055.1777923
+avg_time_ms = 0
+
+[words.bursaries]
+correct = 1
+total = 1
+last_review = 1776759425.5150602
+avg_time_ms = 0
+
+[words.youngsters]
+correct = 1
+total = 1
+last_review = 1776759452.2355738
+avg_time_ms = 0
+
+[words.tertiary]
+correct = 1
+total = 1
+last_review = 1776759470.7239623
+avg_time_ms = 0
+
+[words.privileged]
+correct = 1
+total = 1
+last_review = 1776759480.7877934
+avg_time_ms = 0
+
+[words.scholarships]
+correct = 2
+total = 2
+last_review = 1776759506.2919266
+avg_time_ms = 0
+
+[words.consensus]
+correct = 1
+total = 1
+last_review = 1776795652.1157117
+avg_time_ms = 0
+
+[words.meticulous]
+correct = 1
+total = 1
+last_review = 1776795669.979664
+avg_time_ms = 0
+
+[words.circumspect]
+correct = 3
+total = 3
+last_review = 1777045144.8524554
+avg_time_ms = 0
+
+[words.ameliorate]
+correct = 1
+total = 1
+last_review = 1776948076.7844677
+avg_time_ms = 0
+
+[words.merger]
+correct = 1
+total = 1
+last_review = 1777003927.2616115
+avg_time_ms = 0
+
+[words.nuance]
+correct = 3
+total = 3
+last_review = 1777105773.0714087
+avg_time_ms = 0
+
+[words.hehas]
+correct = 0
+total = 1
+last_review = 1777041119.188725
+avg_time_ms = 0
+
+[words.shuts]
+correct = 1
+total = 1
+last_review = 1777044667.5967228
+avg_time_ms = 0
+
+[words.bosom]
+correct = 2
+total = 2
+last_review = 1777100556.4681277
+avg_time_ms = 0
+
+[words.insidiousness]
+correct = 2
+total = 2
+last_review = 1777076079.2086236
+avg_time_ms = 0
+
+[words.debar]
+correct = 1
+total = 1
+last_review = 1777045172.1567583
+avg_time_ms = 0
+
+[words.pitiless]
+correct = 2
+total = 2
+last_review = 1777052617.4915287
+avg_time_ms = 0
+
+[words.secretly]
+correct = 1
+total = 1
+last_review = 1777058874.8070493
+avg_time_ms = 0
+
+[words.intricate]
+correct = 1
+total = 2
+last_review = 1777098457.677734
+avg_time_ms = 0
+
+[words.immersed]
+correct = 0
+total = 1
+last_review = 1777059013.3468573
+avg_time_ms = 0
+
+[words.satan]
+correct = 0
+total = 2
+last_review = 1777059081.45231
+avg_time_ms = 0
+
+[words.verge]
+correct = 1
+total = 2
+last_review = 1777094676.1098082
+avg_time_ms = 0
+
+[words.beings]
+correct = 0
+total = 1
+last_review = 1777059149.556858
+avg_time_ms = 0
+
+[words.remarkable]
+correct = 1
+total = 2
+last_review = 1777096169.9133708
+avg_time_ms = 0
+
+[words.deceived]
+correct = 1
+total = 1
+last_review = 1777059208.6332905
+avg_time_ms = 0
+
+[words.proposal]
+correct = 1
+total = 1
+last_review = 1777091586.9325583
+avg_time_ms = 0
+
+[words.all-merciful]
+correct = 1
+total = 1
+last_review = 1777091613.605337
+avg_time_ms = 0
+
+[words.ubiquitous]
+correct = 2
+total = 2
+last_review = 1777104655.83871
+avg_time_ms = 0
+
+[words.evil]
+correct = 2
+total = 2
+last_review = 1777223192.411976
+avg_time_ms = 0
+
+[words.that]
+correct = 1
+total = 1
+last_review = 1777094046.2200284
+avg_time_ms = 0
+
+[words.harm]
+correct = 1
+total = 1
+last_review = 1777094186.6135545
+avg_time_ms = 0
+
+[words.indispensable]
+correct = 1
+total = 2
+last_review = 1777094301.8631966
+avg_time_ms = 0
+
+[words.eternal]
+correct = 1
+total = 2
+last_review = 1777095196.5904696
+avg_time_ms = 0
+
+[words.ceo]
+correct = 1
+total = 1
+last_review = 1777096011.8141983
+avg_time_ms = 0
+
+[words.hates]
+correct = 2
+total = 3
+last_review = 1777108767.9968827
+avg_time_ms = 0
+
+[words.utter]
+correct = 1
+total = 2
+last_review = 1777096433.1444745
+avg_time_ms = 0
+
+[words.urging]
+correct = 1
+total = 1
+last_review = 1777097855.3030815
+avg_time_ms = 0
+
+[words.two]
+correct = 1
+total = 1
+last_review = 1777098203.2268353
+avg_time_ms = 0
+
+[words.but]
+correct = 1
+total = 1
+last_review = 1777098377.5891733
+avg_time_ms = 0
+
+[words.gathered]
+correct = 1
+total = 1
+last_review = 1777098819.945837
+avg_time_ms = 0
+
+[words.remembrance]
+correct = 1
+total = 1
+last_review = 1777101811.010704
+avg_time_ms = 0
+
+[words.drag]
+correct = 1
+total = 1
+last_review = 1777103592.3366585
+avg_time_ms = 0
+
+[words.prevented]
+correct = 1
+total = 1
+last_review = 1777103658.4180803
+avg_time_ms = 0
+
+[words.tactics]
+correct = 1
+total = 1
+last_review = 1777104032.0067604
+avg_time_ms = 0
+
+[words.reaching]
+correct = 1
+total = 1
+last_review = 1777105009.107883
+avg_time_ms = 0
+
+[words.assign]
+correct = 1
+total = 1
+last_review = 1777106215.5011733
+avg_time_ms = 0
+
+[words.stability]
+correct = 1
+total = 1
+last_review = 1777106305.0149274
+avg_time_ms = 0
+
+[words.tempts]
+correct = 2
+total = 2
+last_review = 1777139380.6464856
+avg_time_ms = 0
+
+[words.admitted]
+correct = 1
+total = 1
+last_review = 1777108428.0721345
+avg_time_ms = 0
+
+[words.engaged]
+correct = 3
+total = 3
+last_review = 1777222944.1766548
+avg_time_ms = 0
+
+[words.draw]
+correct = 1
+total = 2
+last_review = 1777223155.3392086
+avg_time_ms = 0
+
+[words.been]
+correct = 0
+total = 1
+last_review = 1777198095.274719
+avg_time_ms = 0
+
+[words.main]
+correct = 0
+total = 1
+last_review = 1777198139.4032147
+avg_time_ms = 0
+
+[words.energy]
+correct = 0
+total = 1
+last_review = 1777198183.5063524
+avg_time_ms = 0
+
+[words.language]
+correct = 0
+total = 1
+last_review = 1777198227.594417
+avg_time_ms = 0
+
+[words.for]
+correct = 0
+total = 1
+last_review = 1777198271.7246716
+avg_time_ms = 0
+
+[words.lead]
+correct = 1
+total = 2
+last_review = 1777223290.1729398
+avg_time_ms = 0
+
+[words.statements]
+correct = 0
+total = 1
+last_review = 1777198359.9670246
+avg_time_ms = 0
+
+[words.think]
+correct = 1
+total = 2
+last_review = 1777223108.0347273
+avg_time_ms = 0
+
+[words.across]
+correct = 0
+total = 1
+last_review = 1777198448.1428185
+avg_time_ms = 0
+
+[words.many]
+correct = 1
+total = 1
+last_review = 1777222775.1905766
+avg_time_ms = 0
+
+[words.since]
+correct = 1
+total = 1
+last_review = 1777222789.1348617
+avg_time_ms = 0
+
+[words.corporation]
+correct = 1
+total = 1
+last_review = 1777222795.830864
+avg_time_ms = 0
+
+[words.make]
+correct = 1
+total = 2
+last_review = 1777222806.7268727
+avg_time_ms = 0
+
+[words.done]
+correct = 1
+total = 1
+last_review = 1777222813.9912686
+avg_time_ms = 0
+
+[words.falling]
+correct = 1
+total = 1
+last_review = 1777222823.807427
+avg_time_ms = 0
+
+[words.yet]
+correct = 1
+total = 1
+last_review = 1777222827.4714162
+avg_time_ms = 0
+
+[words.jack]
+correct = 1
+total = 1
+last_review = 1777222830.68021
+avg_time_ms = 0
+
+[words.confidence]
+correct = 0
+total = 1
+last_review = 1777222837.6953518
+avg_time_ms = 0
+
+[words.speak]
+correct = 1
+total = 2
+last_review = 1777222845.663729
+avg_time_ms = 0
+
+[words.secret]
+correct = 1
+total = 1
+last_review = 1777222853.911516
+avg_time_ms = 0
+
+[words.goals]
+correct = 1
+total = 2
+last_review = 1777222861.6795602
+avg_time_ms = 0
+
+[words.follow]
+correct = 2
+total = 2
+last_review = 1777222931.1606708
+avg_time_ms = 0
+
+[words.beginning]
+correct = 1
+total = 1
+last_review = 1777222873.5118182
+avg_time_ms = 0
+
+[words.say]
+correct = 1
+total = 1
+last_review = 1777222878.719914
+avg_time_ms = 0
+
+[words.against]
+correct = 1
+total = 1
+last_review = 1777222884.0721595
+avg_time_ms = 0
+
+[words.morning]
+correct = 1
+total = 1
+last_review = 1777222893.3762162
+avg_time_ms = 0
+
+[words.financial]
+correct = 1
+total = 1
+last_review = 1777222897.5296152
+avg_time_ms = 0
+
+[words.practice]
+correct = 2
+total = 2
+last_review = 1777223138.3714132
+avg_time_ms = 0
+
+[words.methods]
+correct = 2
+total = 2
+last_review = 1777223151.5472615
+avg_time_ms = 0
+
+[words.aid]
+correct = 1
+total = 1
+last_review = 1777222927.7366717
+avg_time_ms = 0
+
+[words.result]
+correct = 1
+total = 1
+last_review = 1777223098.7147453
+avg_time_ms = 0
+
+[words.city]
+correct = 1
+total = 1
+last_review = 1777223102.6828933
+avg_time_ms = 0
+
+[words.fact]
+correct = 1
+total = 1
+last_review = 1777223110.746679
+avg_time_ms = 0
+
+[words.reality]
+correct = 1
+total = 1
+last_review = 1777223141.515101
+avg_time_ms = 0
+
+[words.try]
+correct = 1
+total = 1
+last_review = 1777223144.4914396
+avg_time_ms = 0
+
+[words.own]
+correct = 1
+total = 1
+last_review = 1777223162.8434172
+avg_time_ms = 0
+
+[words.says]
+correct = 1
+total = 1
+last_review = 1777223165.6435924
+avg_time_ms = 0
+
+[words.growth]
+correct = 1
+total = 1
+last_review = 1777223171.1081293
+avg_time_ms = 0
+
+[words.festival]
+correct = 1
+total = 1
+last_review = 1777223174.2196846
+avg_time_ms = 0
+
+[words.tower]
+correct = 1
+total = 1
+last_review = 1777223180.0198936
+avg_time_ms = 0
+
+[words.path]
+correct = 1
+total = 1
+last_review = 1777223185.5079784
+avg_time_ms = 0
+
+[words.friend]
+correct = 1
+total = 1
+last_review = 1777223188.2758963
+avg_time_ms = 0
+
+[words.know]
+correct = 1
+total = 1
+last_review = 1777223195.636316
+avg_time_ms = 0
+
+[words.decision]
+correct = 1
+total = 1
+last_review = 1777223199.3959007
+avg_time_ms = 0
+
+[words.based]
+correct = 1
+total = 1
+last_review = 1777223204.0200841
+avg_time_ms = 0
+
+[words.aware]
+correct = 1
+total = 1
+last_review = 1777223206.6118917
+avg_time_ms = 0
+
+[words.glass]
+correct = 1
+total = 1
+last_review = 1777223211.0358412
+avg_time_ms = 0
+
+[words.filled]
+correct = 1
+total = 1
+last_review = 1777223213.9882624
+avg_time_ms = 0
+
+[words.dark]
+correct = 1
+total = 1
+last_review = 1777223221.2521088
+avg_time_ms = 0
+
+[words.recognize]
+correct = 1
+total = 1
+last_review = 1777223225.8920674
+avg_time_ms = 0
+
+[words.never]
+correct = 1
+total = 1
+last_review = 1777223228.612423
+avg_time_ms = 0
+
+[words.eat]
+correct = 1
+total = 1
+last_review = 1777223233.940775
+avg_time_ms = 0
+
+[words.truly]
+correct = 1
+total = 1
+last_review = 1777223238.4124663
+avg_time_ms = 0
+
+[words.give]
+correct = 1
+total = 1
+last_review = 1777223241.7006142
+avg_time_ms = 0
+
+[words.struggle]
+correct = 1
+total = 1
+last_review = 1777223244.9966238
+avg_time_ms = 0
+
+[words.every]
+correct = 1
+total = 1
+last_review = 1777223247.9004555
+avg_time_ms = 0
+
+[words.agreed]
+correct = 1
+total = 1
+last_review = 1777223252.0126307
+avg_time_ms = 0
+
+[words.therefore]
+correct = 1
+total = 1
+last_review = 1777223255.7005172
+avg_time_ms = 0
+
+[words.closer]
+correct = 1
+total = 1
+last_review = 1777223259.3565884
+avg_time_ms = 0
+
+[words.tried]
+correct = 2
+total = 2
+last_review = 1777223277.2158816
+avg_time_ms = 0
+
+[words.there]
+correct = 1
+total = 1
+last_review = 1777223270.148649
+avg_time_ms = 0
+
+[words.married]
+correct = 1
+total = 1
+last_review = 1777223274.292781
+avg_time_ms = 0
+
+[words.important]
+correct = 1
+total = 1
+last_review = 1777223280.7248333
+avg_time_ms = 0
+
+[words.less]
+correct = 1
+total = 1
+last_review = 1777223284.852876
+avg_time_ms = 0
+
+[words.meant]
+correct = 1
+total = 2
+last_review = 1777223295.5650713
+avg_time_ms = 0
+
+[words.risk]
+correct = 1
+total = 1
+last_review = 1777223298.573129
+avg_time_ms = 0
+
+[words.inside]
+correct = 1
+total = 1
+last_review = 1777223305.069185
+avg_time_ms = 0
+
+[words.believe]
+correct = 1
+total = 1
+last_review = 1777223672.369942
+avg_time_ms = 0
+
+[words.leader]
+correct = 1
+total = 1
+last_review = 1777223692.5939825
+avg_time_ms = 0
+
+[words.some]
+correct = 1
+total = 1
+last_review = 1777223698.481765
+avg_time_ms = 0
+
+[words.so]
+correct = 1
+total = 1
+last_review = 1777223714.682227
+avg_time_ms = 0
+
+[words.error]
+correct = 1
+total = 1
+last_review = 1777223730.4580476
+avg_time_ms = 0
+
+[words.way]
+correct = 1
+total = 1
+last_review = 1777223737.1784399
+avg_time_ms = 0
+
+[words.living]
+correct = 1
+total = 1
+last_review = 1777223745.8106081
+avg_time_ms = 0
+
+[words.current]
+correct = 1
+total = 1
+last_review = 1777223779.3230786
+avg_time_ms = 0
