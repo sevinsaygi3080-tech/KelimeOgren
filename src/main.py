@@ -302,22 +302,23 @@ else:
     DATA_DIR = os.path.join(PROJECT_DIR, "data")
     USER_DIR = os.path.join(DATA_DIR, "user")
 
-# Data klasörü yoksa oluştur
-if not os.path.exists(DATA_DIR):
-    os.makedirs(DATA_DIR)
-    # NOT: logger bu noktada henüz kurulmadığı için print kullanılıyor
-    print(f"📁 Data klasörü oluşturuldu: {DATA_DIR}")
+def _ensure_dir(path: str, label: str) -> None:
+    """Klasörü oluştur; izin ya da disk hatasında anlaşılır mesaj verip çık."""
+    if os.path.exists(path):
+        return
+    try:
+        os.makedirs(path)
+    except OSError as e:
+        # NOT: logger bu noktada henüz kurulmadığı için print kullanılıyor
+        print(f"[HATA] {label} klasörü oluşturulamadı: {path}\n{e}", file=sys.stderr)
+        sys.exit(1)
+    print(f"📁 {label} klasörü oluşturuldu: {path}")
 
-# USER_DIR yoksa oluştur
-if not os.path.exists(USER_DIR):
-    os.makedirs(USER_DIR)
-    print(f"📁 User klasörü oluşturuldu: {USER_DIR}")
-
-# Alt klasörleri oluştur (logs ve backups user altında)
-for subdir in ["logs", "backups"]:
-    subdir_path = os.path.join(USER_DIR, subdir)
-    if not os.path.exists(subdir_path):
-        os.makedirs(subdir_path)
+# Data, User ve alt klasörleri (logs, backups) güvenli şekilde oluştur
+_ensure_dir(DATA_DIR, "Data")
+_ensure_dir(USER_DIR, "User")
+for _subdir in ["logs", "backups"]:
+    _ensure_dir(os.path.join(USER_DIR, _subdir), _subdir.capitalize())
 
 
 def _toml_str(value) -> str:
@@ -343,6 +344,13 @@ def data_path(filename) -> str:
     if not full.startswith(user_dir_real + os.sep) and full != user_dir_real:
         raise ValueError(f"Güvenli olmayan dosya yolu: {filename}")
     return full
+
+def _sentence_key(sentence: str) -> str:
+    """Cümle analizi için TOML bölüm anahtarı üretir (kaydetme ve silmede aynı)."""
+    return "s_" + hashlib.blake2b(
+        sentence.strip().encode("utf-8"), digest_size=6
+    ).hexdigest()
+
 
 # --- GÜNLÜKLEME YAPILANDIRMASI ---
 def setup_logger(name: str = "KelimeOgren", log_file: str = None, level=logging.INFO) -> logging.Logger:
@@ -5351,10 +5359,7 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
                 timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
                 filepath = data_path(filename)
 
-                # DÜZELTME 7: UTF-8 açıkça belirtildi — platform bağımsız hash
-                sentence_key = "s_" + hashlib.md5(
-                    sentence.strip().encode("utf-8")
-                ).hexdigest()[:12]
+                sentence_key = _sentence_key(sentence)
 
                 # TOML section başlığı olarak ara — içerik çakışmasını önler
                 if os.path.exists(filepath):
@@ -5842,23 +5847,23 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
 
     def debug_cohere_parsing(self, content) -> None:
         """Cohere parsing sorunlarını debug et"""
-        print("=== COHERE PARSING DEBUG ===")
+        logger.debug("=== COHERE PARSING DEBUG ===")
         
         # Cümle çıkarımı
         sentence = self.extract_english_sentence_universal(content)
-        print(f"Cümle bulundu: {sentence}")
+        logger.debug(f"Cümle bulundu: {sentence}")
         
         # Kelime çiftleri
         word_pairs = self.extract_word_pairs_universal_enhanced(content)
-        print(f"Kelime çiftleri bulundu: {len(word_pairs)}")
+        logger.debug(f"Kelime çiftleri bulundu: {len(word_pairs)}")
         for pair in word_pairs:
-            print(f"  - {pair['english']} = {pair['turkish']}")
+            logger.debug(f"  - {pair['english']} = {pair['turkish']}")
         
         # Ham tablo verisi
         table_matches = re.findall(r'\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|', content)
-        print(f"Ham tablo satırları: {len(table_matches)}")
+        logger.debug(f"Ham tablo satırları: {len(table_matches)}")
         for match in table_matches[:5]:  # İlk 5 satırı göster
-            print(f"  - {match}")
+            logger.debug(f"  - {match}")
 
     def _is_header_or_separator_row(self, english: str, turkish: str, sentence: str) -> bool:
         """Header ve separator satırlarını tespit eder"""
@@ -8693,7 +8698,7 @@ class DataExporter:
                                    entry.sentence if hasattr(entry, 'sentence') else ""])
             return True
         except Exception as e:
-            print(f"Anki export hatası: {e}")
+            logger.error(f"Anki export hatası: {e}")
             return False
     
     def export_to_quizlet(self, filename) -> bool:
@@ -8703,7 +8708,7 @@ class DataExporter:
                     f.write(f"{entry.english}\t{entry.turkish}\n")
             return True
         except Exception as e:
-            print(f"Quizlet export hatası: {e}")
+            logger.error(f"Quizlet export hatası: {e}")
             return False
 
 class DifficultySelection:
@@ -10054,12 +10059,14 @@ class FlashcardMode:
         if not confirm:
             return
 
-        # Sentence key oluştur
-        sentence_key = "s_" + hashlib.blake2b(sentence.strip().encode("utf-8"), digest_size=6).hexdigest()
-
-        # Silme işlemi
+                # Silme işlemi (eski MD5 anahtarlı kayıtlar için yedek anahtar da denenir)
         self.stop_timer()
-        success = self.data_loader.delete_sentence_analysis(sentence_key)
+        success = self.data_loader.delete_sentence_analysis(_sentence_key(sentence))
+        if not success:
+            legacy_key = "s_" + hashlib.md5(
+                sentence.strip().encode("utf-8")
+            ).hexdigest()[:12]
+            success = self.data_loader.delete_sentence_analysis(legacy_key)
 
         if success:
             messagebox.showinfo("✅ Silindi", "Cümle analizi başarıyla silindi.")
