@@ -931,6 +931,41 @@ class WordEntry:
 _STATS_RESERVED_KEYS = frozenset({'_streak', '_last_study_date', 'session_words'})
 
 
+class PersonalizationEngine:
+    """Offline ML: öğrenme istatistiklerinden her kelime için başarı oranı
+    (correct/total) hesaplar ve en düşük başarı oranı önce sıralar."""
+
+    def __init__(self, stats: dict):
+        self.stats = stats if isinstance(stats, dict) else {}
+
+    def score(self, word: str) -> Optional[float]:
+        if not isinstance(word, str):
+            return None
+        data = self.stats.get(word.lower().strip())
+        if not isinstance(data, dict):
+            return None
+        try:
+            total = int(data.get("total", 0) or 0)
+            correct = int(data.get("correct", 0) or 0)
+        except (TypeError, ValueError):
+            return None
+        if total <= 0:
+            return None
+        return round(correct / total, 2)
+
+    def rank(self, words) -> list:
+        with_data = []
+        without_data = []
+        for word in words:
+            score = self.score(word)
+            if score is None:
+                without_data.append(word)
+            else:
+                with_data.append((score, word))
+        with_data.sort(key=lambda item: item[0])
+        return [word for _, word in with_data] + without_data
+
+
 class TTSManager:
     """Sistem TTS komutunu kullanır (espeak Linux, say macOS). Bulunamazsa sessizce döner."""
 
@@ -11258,6 +11293,8 @@ class MainApp:
                      width=12, height=1).pack(side=tk.LEFT, padx=5)
         tk.Button(btn_frame1, text="🔊 Sesli Okuma", command=self.speak_first_entry,
                  font=("Arial", 10), bg="#8e44ad", fg="white", width=12, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame1, text="🎯 ML Kişiselleştirme", command=self.show_personalization,
+                 font=("Arial", 10), bg="#16a085", fg="white", width=18, height=1).pack(side=tk.LEFT, padx=5)
         
         # 2. Satır
         btn_frame2 = tk.Frame(quick_frame, bg="#e8f4fd")
@@ -12197,6 +12234,26 @@ class MainApp:
             text=f"✓ {new_provider}",
             fg="#27ae60"
         )
+
+    def show_personalization(self):
+        """Mevcut öğrenme istatistiklerinden kelime başarı oranlarıyla sıralama gösterir."""
+        if not self.entries:
+            messagebox.showwarning("Uyarı", "Önce bir dosya yükleyin.")
+            return
+        stats = getattr(getattr(self, "learning_stats", None), "stats", None) or {}
+        engine = PersonalizationEngine(stats)
+        words = [entry.english for entry in self.entries if hasattr(entry, "english")]
+        ranked = engine.rank(words)
+        lines = ["🎯 ML Kişiselleştirme (offline, öğrenme istatistiklerinden)"]
+        if not ranked:
+            lines.append("İstatistik bulunamadı; sıralama yok.")
+        for word in ranked:
+            score = engine.score(word)
+            if score is None:
+                lines.append(f"- {word} (veri yok)")
+            else:
+                lines.append(f"- {word} (başarı: {score:.0%})")
+        messagebox.showinfo("ML Kişiselleştirme", "\n".join(lines))
 
     def speak_first_entry(self):
         """İlk yüklenen kelimenin anlamını sistem TTS ile okur."""
