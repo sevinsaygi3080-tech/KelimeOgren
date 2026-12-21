@@ -5360,8 +5360,8 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
             logger.debug(f"CEFR Zipf hesaplama hatası: {e}")
             return "?"
 
-    def get_saved_sentence_analysis(self, sentence, filename="kelimeler.toml"):
-        """kelimeler.toml içinde bu cümleye ait kayıtlı analizi döndürür (yoksa None)."""
+    def _load_kelimeler_toml(self, filename="kelimeler.toml"):
+        """kelimeler.toml içeriğini sözlük olarak yükler (hata varsa None)."""
         try:
             filepath = data_path(filename)
             if not os.path.exists(filepath):
@@ -5372,10 +5372,63 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
                 import tomli as tomllib
             with open(filepath, "rb") as f:
                 data = tomllib.load(f)
+            return data if isinstance(data, dict) else None
         except Exception as e:
             logger.warning(f"Kayıtlı cümle analizi okunamadı: {e}")
             return None
 
+    def _saved_section_to_dict(self, key, section):
+        """TOML bölümünü geçmiş/görüntüleme için sözlüğe çevirir."""
+        return {
+            "key": key,
+            "sentence": section.get("original_sentence", ""),
+            "translation": section.get("translation", ""),
+            "grammar": {
+                "structure": section.get("grammar_structure", ""),
+                "tense": section.get("grammar_tense", ""),
+                "voice": section.get("grammar_voice", ""),
+            },
+            "words": section.get("words", []) if isinstance(section.get("words"), list) else [],
+            "timestamp": section.get("timestamp", ""),
+            "provider": section.get("ai_provider", ""),
+        }
+
+    def list_saved_sentence_analyses(self, filename="kelimeler.toml") -> list:
+        """Kayıtlı cümle analizlerini en yeniden eskiye sıralı listeler."""
+        data = self._load_kelimeler_toml(filename)
+        if not data:
+            return []
+        analyses = []
+        for key, value in data.items():
+            if not (isinstance(key, str) and key.startswith("s_")):
+                continue
+            sections = value if isinstance(value, list) else [value]
+            for section in sections:
+                if not isinstance(section, dict):
+                    continue
+                item = self._saved_section_to_dict(key, section)
+                item["word_count"] = len(item["words"])
+                analyses.append(item)
+        analyses.sort(key=lambda item: item.get("timestamp") or "", reverse=True)
+        return analyses
+
+    def get_saved_sentence_analysis_by_key(self, sentence_key, filename="kelimeler.toml"):
+        """Anahtarı verilen kayıtlı cümle analizini döndürür (yoksa None)."""
+        data = self._load_kelimeler_toml(filename)
+        if not data:
+            return None
+        value = data.get(sentence_key)
+        sections = value if isinstance(value, list) else [value]
+        for section in sections:
+            if isinstance(section, dict):
+                return self._saved_section_to_dict(sentence_key, section)
+        return None
+
+    def get_saved_sentence_analysis(self, sentence, filename="kelimeler.toml"):
+        """kelimeler.toml içinde bu cümleye ait kayıtlı analizi döndürür (yoksa None)."""
+        data = self._load_kelimeler_toml(filename)
+        if not data:
+            return None
         target = " ".join(str(sentence).split()).lower()
         for key, value in data.items():
             if not (isinstance(key, str) and key.startswith("s_")):
@@ -5386,19 +5439,7 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
                     continue
                 original = section.get("original_sentence", "")
                 if " ".join(str(original).split()).lower() == target:
-                    return {
-                        "key": key,
-                        "sentence": original,
-                        "translation": section.get("translation", ""),
-                        "grammar": {
-                            "structure": section.get("grammar_structure", ""),
-                            "tense": section.get("grammar_tense", ""),
-                            "voice": section.get("grammar_voice", ""),
-                        },
-                        "words": section.get("words", []) if isinstance(section.get("words"), list) else [],
-                        "timestamp": section.get("timestamp", ""),
-                        "provider": section.get("ai_provider", ""),
-                    }
+                    return self._saved_section_to_dict(key, section)
         return None
 
     def format_saved_analysis(self, saved) -> str:
@@ -5592,21 +5633,28 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
             with open(filepath, 'r', encoding='utf-8') as f:
                 content = f.read()
 
-            # Section başlığını ve tüm içeriğini sil
-            # Pattern: [s_xxxxxx] başlığından bir sonraki section başlığına kadar
-            section_pattern = re.compile(
-                r'^\[' + re.escape(sentence_key) + r'\].*?(?=^\[|\Z)',
-                re.MULTILINE | re.DOTALL
-            )
+            # Section başlığını ve tüm alt bölümlerini ([[key.words]] gibi) sil.
+            # Satır satır ilerle: [key], [[key]] ve [[key.alt]] başlıkları bu anahtara
+            # aittir; farklı anahtarlı ilk başlıkta silme durur.
+            header_re = re.compile(r'^\[\[?\s*([^\]\s.]+)')
+            removed_any = False
+            skipping = False
+            kept_lines = []
+            for line in content.splitlines(keepends=True):
+                match = header_re.match(line)
+                if match:
+                    skipping = match.group(1) == sentence_key
+                    if skipping:
+                        removed_any = True
+                        continue
+                if not skipping:
+                    kept_lines.append(line)
 
-            new_content = section_pattern.sub('', content)
-
-            # Boş satırları temizle
-            new_content = re.sub(r'\n{3,}', '\n\n', new_content).strip()
-
-            if new_content == content:
+            if not removed_any:
                 logger.warning(f"⚠️ Section bulunamadı: {sentence_key}")
                 return False
+
+            new_content = re.sub(r'\n{3,}', '\n\n', ''.join(kept_lines)).strip()
 
             # Atomik yazma
             tmp_path = filepath + '.tmp'
@@ -11012,6 +11060,8 @@ class MainApp:
         btn_frame3.pack(pady=5)
         tk.Button(btn_frame3, text="📝 Paragraf Bağlam", command=self.open_paragraph_analysis,
                  font=("Arial", 10), bg="#16a085", fg="white", width=20, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame3, text="📜 Analiz Geçmişi", command=self.open_analysis_history,
+                 font=("Arial", 10), bg="#2980b9", fg="white", width=18, height=1).pack(side=tk.LEFT, padx=5)
 
         # 4. Satır - Yedekleme
         btn_frame4 = tk.Frame(quick_frame, bg="#e8f4fd")
@@ -12131,6 +12181,140 @@ class MainApp:
     def quick_analysis(self):
         """Hızlı analiz - Cümle analizi penceresini aç"""
         self.open_sentence_analysis()
+
+    def open_analysis_history(self):
+        """Kayıtlı cümle analizlerinin listesi ve detay ekranı."""
+        window = tk.Toplevel(self.root)
+        window.title("📜 Cümle Analizi Geçmişi")
+        window.geometry("920x640")
+        window.configure(bg="#f8f9fa")
+
+        main_frame = tk.Frame(window, bg="#f8f9fa", padx=15, pady=15)
+        main_frame.pack(fill="both", expand=True)
+
+        tk.Label(
+            main_frame,
+            text="📜 Cümle Analizi Geçmişi",
+            font=("Arial", 15, "bold"), bg="#f8f9fa", fg="#2c3e50",
+        ).pack(anchor="w")
+        info_label = tk.Label(
+            main_frame, text="", font=("Arial", 10), bg="#f8f9fa", fg="#7f8c8d",
+        )
+        info_label.pack(anchor="w", pady=(2, 10))
+
+        content_frame = tk.Frame(main_frame, bg="#f8f9fa")
+        content_frame.pack(fill="both", expand=True)
+
+        list_frame = tk.Frame(content_frame, bg="#f8f9fa")
+        list_frame.pack(side=tk.LEFT, fill="both", expand=False)
+        list_scroll = ttk.Scrollbar(list_frame, orient="vertical")
+        analysis_list = tk.Listbox(
+            list_frame, width=46, font=("Arial", 10),
+            yscrollcommand=list_scroll.set, selectmode=tk.SINGLE, exportselection=False,
+        )
+        list_scroll.config(command=analysis_list.yview)
+        list_scroll.pack(side=tk.RIGHT, fill="y")
+        analysis_list.pack(side=tk.LEFT, fill="both", expand=True)
+
+        detail_frame = tk.Frame(content_frame, bg="#f8f9fa")
+        detail_frame.pack(side=tk.LEFT, fill="both", expand=True, padx=(12, 0))
+        detail_text = scrolledtext.ScrolledText(detail_frame, font=("Arial", 11), wrap="word")
+        detail_text.pack(fill="both", expand=True)
+        detail_text.insert("1.0", "Soldan bir analiz seçin.")
+        detail_text.config(state="disabled")
+
+        state = {"items": []}
+
+        def show_details(index):
+            items = state["items"]
+            if not (0 <= index < len(items)):
+                return
+            detail_text.config(state="normal")
+            detail_text.delete("1.0", tk.END)
+            detail_text.insert("1.0", self.data_loader.format_saved_analysis(items[index]))
+            detail_text.config(state="disabled")
+
+        def refresh(select_sentence=None):
+            get_all = getattr(self.data_loader, "list_saved_sentence_analyses", None)
+            items = get_all() if callable(get_all) else []
+            state["items"] = items
+            analysis_list.delete(0, tk.END)
+            for item in items:
+                sentence = " ".join(str(item.get("sentence", "")).split())
+                if len(sentence) > 55:
+                    sentence = sentence[:55] + "…"
+                date = item.get("timestamp") or "tarih yok"
+                analysis_list.insert(tk.END, f"{sentence}  —  {date}")
+            if items:
+                info_label.config(text=f"{len(items)} kayıtlı analiz — birine tıklayınca detay sağda görünür")
+            else:
+                info_label.config(text="Henüz kayıtlı cümle analizi yok.")
+            detail_text.config(state="normal")
+            detail_text.delete("1.0", tk.END)
+            detail_text.insert("1.0", "Soldan bir analiz seçin." if items else "Kayıtlı analiz yok. Cümle analizi yaptığınızda otomatik kaydedilir.")
+            detail_text.config(state="disabled")
+            if items:
+                target = 0
+                if select_sentence is not None:
+                    for i, item in enumerate(items):
+                        if item.get("sentence") == select_sentence:
+                            target = i
+                            break
+                analysis_list.selection_clear(0, tk.END)
+                analysis_list.selection_set(target)
+                analysis_list.activate(target)
+                show_details(target)
+
+        def on_select(_event=None):
+            selection = analysis_list.curselection()
+            if selection:
+                show_details(selection[0])
+
+        def open_selected():
+            selection = analysis_list.curselection()
+            if not selection:
+                messagebox.showinfo("Bilgi", "Önce listeden bir analiz seçin.", parent=window)
+                return
+            show_details(selection[0])
+
+        def delete_selected():
+            selection = analysis_list.curselection()
+            if not selection:
+                messagebox.showinfo("Bilgi", "Önce listeden bir analiz seçin.", parent=window)
+                return
+            item = state["items"][selection[0]]
+            sentence = item.get("sentence", "")
+            if not messagebox.askyesno(
+                "Analizi Sil",
+                f"Bu cümle analizini kalıcı olarak silmek istiyor musunuz?\n\nCümle: \"{sentence[:120]}\"",
+                parent=window,
+            ):
+                return
+            if self.data_loader.delete_sentence_analysis(item["key"]):
+                logger.info(f"🗑️ Geçmişten cümle analizi silindi: {item['key']}")
+                refresh()
+            else:
+                messagebox.showerror("Hata", "Analiz silinemedi. Log dosyasını kontrol edin.", parent=window)
+
+        analysis_list.bind("<<ListboxSelect>>", on_select)
+        analysis_list.bind("<Double-Button-1>", lambda _e: open_selected())
+
+        button_frame = tk.Frame(main_frame, bg="#f8f9fa")
+        button_frame.pack(fill="x", pady=(12, 0))
+        tk.Button(
+            button_frame, text="🔄 Yenile", command=refresh,
+            font=("Arial", 10), bg="#95a5a6", fg="white", padx=12, pady=4,
+        ).pack(side=tk.LEFT, padx=4)
+        tk.Button(
+            button_frame, text="🗑️ Sil", command=delete_selected,
+            font=("Arial", 10), bg="#e74c3c", fg="white", padx=12, pady=4,
+        ).pack(side=tk.LEFT, padx=4)
+        tk.Button(
+            button_frame, text="Kapat", command=window.destroy,
+            font=("Arial", 10), bg="#34495e", fg="white", padx=12, pady=4,
+        ).pack(side=tk.RIGHT, padx=4)
+
+        refresh()
 
     def show_saved_sentence_analysis(self, saved):
         """Çevrimdışı modda kayıtlı cümle analizini pencerede gösterir."""
