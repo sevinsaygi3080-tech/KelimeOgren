@@ -60,7 +60,10 @@ RUN pip install --no-cache-dir \
     https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 
 # nltk tokenizer veri (opsiyonel; indirilemezse build devam eder)
-RUN mkdir -p /usr/local/nltk_data && (python3 -m nltk.downloader -d /usr/local/nltk_data punkt || true)
+# chmod: konteyner kullanıcısı bu dosyaları okuyabilsin (nltk 0600 oluşturuyor)
+RUN mkdir -p /usr/local/nltk_data \
+    && (python3 -m nltk.downloader -d /usr/local/nltk_data punkt || true) \
+    && chmod -R a+rX /usr/local/nltk_data
 
 # appimagetool
 RUN wget -q -O /usr/local/bin/appimagetool \
@@ -79,6 +82,8 @@ echo ""
 echo "[2/3] Testler ve AppImage olusturma (konteyner icinde)..."
 
 docker run --rm -i \
+    --user "$(id -u):$(id -g)" \
+    -e HOME=/tmp \
     -e APPIMAGE_NAME="${APPIMAGE_NAME}" \
     -v "${OUTPUT_DIR}:/app:rw" \
     "${IMAGE_NAME}" \
