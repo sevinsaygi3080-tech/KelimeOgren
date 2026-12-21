@@ -190,6 +190,8 @@ import random
 import re
 import json
 import csv
+import html
+import tempfile
 import os
 import datetime
 import difflib
@@ -344,6 +346,103 @@ def data_path(filename) -> str:
     if not full.startswith(user_dir_real + os.sep) and full != user_dir_real:
         raise ValueError(f"Güvenli olmayan dosya yolu: {filename}")
     return full
+
+def build_analysis_html(sentence, translation="", grammar=None, words=None) -> str:
+    """Cümle analizini tek dosyalık, tarayıcıda açılabilir HTML'e çevirir."""
+    escape = html.escape
+
+    grammar_labels = {
+        "structure": "Yapı", "yapı": "Yapı", "yapi": "Yapı",
+        "tense": "Zaman", "zaman": "Zaman",
+        "voice": "Çatı", "çatı": "Çatı", "cati": "Çatı",
+    }
+    grammar_rows = ""
+    if isinstance(grammar, dict):
+        for key, value in grammar.items():
+            if not value:
+                continue
+            label = grammar_labels.get(str(key).lower(), str(key))
+            grammar_rows += (
+                f"<tr><th scope=\"row\">{escape(label)}</th><td>{escape(str(value))}</td></tr>\n"
+            )
+
+    word_rows = ""
+    for item in words or []:
+        if isinstance(item, dict):
+            word = item.get("word", "")
+            meaning = item.get("meaning", "")
+            element = item.get("element", "")
+        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            word, meaning = item[0], item[1]
+            element = item[2] if len(item) > 2 else ""
+        else:
+            continue
+        if not word:
+            continue
+        word_rows += (
+            "<tr>"
+            f"<td>{escape(str(word))}</td>"
+            f"<td>{escape(str(meaning))}</td>"
+            f"<td>{escape(str(element))}</td>"
+            "</tr>\n"
+        )
+
+    sentence_html = escape(str(sentence or ""))
+    translation_html = escape(str(translation or ""))
+    parts = [
+        "<!DOCTYPE html>",
+        '<html lang="tr">',
+        "<head>",
+        '<meta charset="utf-8">',
+        f"<title>Cümle Analizi: {sentence_html[:60]}</title>",
+        "<style>",
+        "body{font-family:Arial,Helvetica,sans-serif;background:#f5f7fa;color:#2c3e50;margin:0;padding:24px;}",
+        ".card{max-width:900px;margin:0 auto 16px auto;background:#fff;border-radius:8px;padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,.08);}",
+        "h1{font-size:20px;margin:0 0 12px 0;}h2{font-size:16px;margin:0 0 10px 0;color:#34495e;}",
+        ".sentence{font-size:17px;font-weight:bold;margin:0;}",
+        ".translation{font-size:15px;color:#1e8449;margin:0;}",
+        "table{border-collapse:collapse;width:100%;}th,td{border:1px solid #dfe6e9;padding:8px 10px;text-align:left;vertical-align:top;}",
+        "th{background:#f4f6f7;}",
+        ".footer{max-width:900px;margin:0 auto;color:#95a5a6;font-size:12px;text-align:center;}",
+        "</style>",
+        "</head>",
+        "<body>",
+        '<div class="card">',
+        "<h1>📖 Cümle Analizi</h1>",
+        f'<p class="sentence">{sentence_html}</p>',
+        "</div>",
+    ]
+    if translation_html:
+        parts += [
+            '<div class="card">',
+            "<h2>Türkçe Çeviri</h2>",
+            f'<p class="translation">{translation_html}</p>',
+            "</div>",
+        ]
+    if grammar_rows:
+        parts += [
+            '<div class="card">',
+            "<h2>Dilbilgisi</h2>",
+            "<table>",
+            grammar_rows,
+            "</table>",
+            "</div>",
+        ]
+    if word_rows:
+        parts += [
+            '<div class="card">',
+            "<h2>Kelimeler</h2>",
+            "<table>",
+            "<thead><tr><th>Kelime</th><th>Bağlamdaki Anlamı</th><th>Cümle Öğesi</th></tr></thead>",
+            "<tbody>",
+            word_rows,
+            "</tbody>",
+            "</table>",
+            "</div>",
+        ]
+    parts += ['<p class="footer">Kelime Öğren ile oluşturuldu.</p>', "</body>", "</html>", ""]
+    return "\n".join(parts)
+
 
 def _sentence_key(sentence: str) -> str:
     """Cümle analizi için TOML bölüm anahtarı üretir (kaydetme ve silmede aynı)."""
@@ -5476,6 +5575,43 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
                 lines.append(row)
         return "\n".join(lines).strip()
 
+    def export_saved_analysis_to_html(self, saved, file_path) -> bool:
+        """Kayıtlı cümle analizini tek dosyalık HTML olarak yazar."""
+        try:
+            content = build_analysis_html(
+                saved.get("sentence", ""),
+                saved.get("translation", ""),
+                saved.get("grammar") or {},
+                saved.get("words") or [],
+            )
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.write(content)
+            logger.info(f"🌐 Cümle analizi HTML olarak dışa aktarıldı: {file_path}")
+            return True
+        except (OSError, PermissionError, AttributeError, TypeError) as e:
+            logger.error(f"Cümle analizi HTML dışa aktarma hatası: {e}")
+            return False
+
+    def export_saved_analysis_to_anki_csv(self, saved, file_path) -> bool:
+        """Kayıtlı cümle analizindeki kelimeleri Anki CSV olarak yazar."""
+        try:
+            sentence = saved.get("sentence", "")
+            with open(file_path, "w", newline="", encoding="utf-8") as f:
+                writer = csv.writer(f, delimiter=";")
+                writer.writerow(["Front", "Back", "Example"])
+                for item in saved.get("words") or []:
+                    if not isinstance(item, dict):
+                        continue
+                    word = item.get("word", "")
+                    if not word:
+                        continue
+                    writer.writerow([word, item.get("meaning", ""), sentence])
+            logger.info(f"🃏 Cümle analizi Anki CSV olarak dışa aktarıldı: {file_path}")
+            return True
+        except (OSError, PermissionError, AttributeError, TypeError) as e:
+            logger.error(f"Cümle analizi Anki dışa aktarma hatası: {e}")
+            return False
+
     def save_sentence_analysis_to_toml(self, sentence, analysis_result, filename="kelimeler.toml", provider="unknown") -> bool:
         """Cümle analizini TOML dosyasına atomik olarak ekler — mevcut kayıtlara dokunmaz."""
         with _sentence_analysis_lock:  # Thread-safe: prevent duplicate writes from concurrent analyses
@@ -8099,10 +8235,36 @@ class EnhancedTableViewer(TableViewer):
         if not ai_result:
             messagebox.showwarning("Uyarı", "Görüntülenecek analiz bulunamadı.")
             return
-        
-        # Markdown desteği kaldırıldı - HTML dışa aktarma yapılmıyor
-        messagebox.showinfo('Bilgi', 'HTML dışa aktarma desteği kaldırıldı. Artık sadece TOML formatı kullanılıyor.')
-        return
+
+        # AI yanıtından parçaları çıkar; bulunan her şey HTML'e eklenir
+        words = self.extract_table_from_ai_result(ai_result) or []
+        translation = self.extract_translation_from_ai_result(ai_result) or ""
+        if translation == "Çeviri bulunamadı":
+            translation = ""
+        try:
+            grammar = self.extract_grammar_analysis(ai_result) if hasattr(self, "extract_grammar_analysis") else {}
+        except Exception:
+            grammar = {}
+
+        original = sentence
+        if hasattr(self, "get_sentence_from_ai_result"):
+            extracted = self.get_sentence_from_ai_result(ai_result)
+            if extracted and extracted != "Cümle bulunamadı":
+                original = extracted
+
+        try:
+            import webbrowser
+            out_dir = tempfile.mkdtemp(prefix="kelimeogren-html-")
+            out_path = os.path.join(out_dir, "cumle_analizi.html")
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write(build_analysis_html(original, translation, grammar, words))
+            webbrowser.open("file://" + out_path)
+            messagebox.showinfo("HTML Hazır", f"Analiz HTML olarak oluşturuldu ve tarayıcıda açıldı:\n{out_path}")
+            return out_path
+        except OSError as e:
+            logger.error(f"HTML dışa aktarma hatası: {e}")
+            messagebox.showerror("Hata", f"HTML dosyası oluşturulamadı: {e}")
+            return None
     
     def extract_grammar_analysis(self, ai_result) -> dict:
         """Dilbilgisi analizini çaikar - DÜZELTÍLDÍ"""
@@ -12299,11 +12461,62 @@ class MainApp:
         analysis_list.bind("<<ListboxSelect>>", on_select)
         analysis_list.bind("<Double-Button-1>", lambda _e: open_selected())
 
+        def selected_item():
+            selection = analysis_list.curselection()
+            if not selection:
+                messagebox.showinfo("Bilgi", "Önce listeden bir analiz seçin.", parent=window)
+                return None
+            return state["items"][selection[0]]
+
+        def export_selected_html():
+            item = selected_item()
+            if not item:
+                return
+            file_path = filedialog.asksaveasfilename(
+                parent=window,
+                title="Analizi HTML olarak kaydet",
+                defaultextension=".html",
+                initialfile=f"analiz_{item.get('key', 'cumle')}.html",
+                filetypes=[("HTML files", "*.html")],
+            )
+            if not file_path:
+                return
+            if self.data_loader.export_saved_analysis_to_html(item, file_path):
+                messagebox.showinfo("Başarılı", f"HTML dosyası kaydedildi:\n{file_path}", parent=window)
+            else:
+                messagebox.showerror("Hata", "HTML dosyası kaydedilemedi. Log dosyasını kontrol edin.", parent=window)
+
+        def export_selected_anki():
+            item = selected_item()
+            if not item:
+                return
+            file_path = filedialog.asksaveasfilename(
+                parent=window,
+                title="Kelimeleri Anki CSV olarak kaydet",
+                defaultextension=".csv",
+                initialfile=f"analiz_{item.get('key', 'cumle')}_anki.csv",
+                filetypes=[("CSV files", "*.csv")],
+            )
+            if not file_path:
+                return
+            if self.data_loader.export_saved_analysis_to_anki_csv(item, file_path):
+                messagebox.showinfo("Başarılı", f"Anki CSV dosyası kaydedildi:\n{file_path}", parent=window)
+            else:
+                messagebox.showerror("Hata", "Anki CSV dosyası kaydedilemedi. Log dosyasını kontrol edin.", parent=window)
+
         button_frame = tk.Frame(main_frame, bg="#f8f9fa")
         button_frame.pack(fill="x", pady=(12, 0))
         tk.Button(
             button_frame, text="🔄 Yenile", command=refresh,
             font=("Arial", 10), bg="#95a5a6", fg="white", padx=12, pady=4,
+        ).pack(side=tk.LEFT, padx=4)
+        tk.Button(
+            button_frame, text="🌐 HTML Dışa Aktar", command=export_selected_html,
+            font=("Arial", 10), bg="#3498db", fg="white", padx=12, pady=4,
+        ).pack(side=tk.LEFT, padx=4)
+        tk.Button(
+            button_frame, text="🃏 Anki CSV", command=export_selected_anki,
+            font=("Arial", 10), bg="#8e44ad", fg="white", padx=12, pady=4,
         ).pack(side=tk.LEFT, padx=4)
         tk.Button(
             button_frame, text="🗑️ Sil", command=delete_selected,
@@ -12333,10 +12546,32 @@ class MainApp:
         text.pack(fill="both", expand=True)
         text.insert("1.0", self.data_loader.format_saved_analysis(saved))
         text.config(state="disabled")
+
+        def export_html():
+            file_path = filedialog.asksaveasfilename(
+                parent=window,
+                title="Analizi HTML olarak kaydet",
+                defaultextension=".html",
+                initialfile=f"analiz_{saved.get('key', 'cumle')}.html",
+                filetypes=[("HTML files", "*.html")],
+            )
+            if not file_path:
+                return
+            if self.data_loader.export_saved_analysis_to_html(saved, file_path):
+                messagebox.showinfo("Başarılı", f"HTML dosyası kaydedildi:\n{file_path}", parent=window)
+            else:
+                messagebox.showerror("Hata", "HTML dosyası kaydedilemedi. Log dosyasını kontrol edin.", parent=window)
+
+        button_frame = tk.Frame(frame, bg="#f8f9fa")
+        button_frame.pack(pady=(10, 0))
         tk.Button(
-            frame, text="Kapat", command=window.destroy,
+            button_frame, text="🌐 HTML Dışa Aktar", command=export_html,
+            font=("Arial", 11), bg="#3498db", fg="white", padx=15, pady=5,
+        ).pack(side=tk.LEFT, padx=5)
+        tk.Button(
+            button_frame, text="Kapat", command=window.destroy,
             font=("Arial", 11), bg="#e74c3c", fg="white", padx=20, pady=5,
-        ).pack(pady=(10, 0))
+        ).pack(side=tk.LEFT, padx=5)
 
     def open_sentence_analysis(self):
         """Cümle analizi penceresi - AI'ye gönderir"""
