@@ -1,7 +1,5 @@
 # Kelime Öğren - AI Destekli Kelime Öğrenme Uygulaması
 
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/...)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python: 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 
 ## 📖 Hakkında
@@ -129,11 +127,10 @@ pytest tests/ --cov=src --cov-report=html
 │   ├── ai_format_engine.py # AI format dönüşümü
 │   ├── config.py           # Konfigürasyon
 │   └── ...
-├── tests/                   # Test paketi (31 test)
+├── tests/                   # Test paketi (Tüm testler)
 ├── data/                    # Veri dosyaları
 │   ├── system/             # Sistem ayarları
 │   └── user/               # Kullanıcı verileri
-├── docs/                    # Dokümantasyon
 ├── pyproject.toml          # Python projesi yapılandırması
 ├── requirements.txt        # Bağımlılıklar
 ├── docker_build.sh         # Tek komut Docker build
@@ -147,10 +144,6 @@ pytest tests/ --cov=src --cov-report=html
 3. Değişikliklerinizi yapın
 4. Testlerinizi çalıştırın (`pytest tests/`)
 5. Pull request açın
-
-## 📜 Lisans
-
-MIT License - LICENSE dosyasında detayları bulunur.
 
 ## 🙏 Teşekkür
 
