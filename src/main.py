@@ -4782,6 +4782,39 @@ class WordDataLoader:
             return True
         return False
 
+    def load_entries_from_anki_csv(self, file_path) -> list:
+        """Anki CSV dosyasından (Front;Back;Example) WordEntry listesi üretir."""
+        entries = []
+        with open(file_path, newline="", encoding="utf-8") as f:
+            reader = csv.reader(f, delimiter=";")
+            header = next(reader, None)
+            if not header or [h.strip().lower() for h in header[:3]] != ["front", "back", "example"]:
+                raise ValueError("Anki CSV başlığı 'Front;Back;Example' olmalıdır")
+            for row in reader:
+                if len(row) < 2 or not row[0].strip():
+                    continue
+                example = row[2].strip() if len(row) > 2 else ""
+                entries.append(WordEntry(english=row[0].strip(), turkish=row[1].strip(), sentence=example))
+        return entries
+
+    def load_entries_from_quizlet_txt(self, file_path) -> list:
+        """Quizlet TXT dosyasından (İngilizce ↔ Türkçe) WordEntry listesi üretir."""
+        entries = []
+        with open(file_path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                parts = line.split("\t")
+                if len(parts) < 2:
+                    raise ValueError("Quizlet satırı İngilizce ve Türkçe olmalı (tab ile ayrılmalı)")
+                english = parts[0].strip()
+                turkish = parts[1].strip()
+                if not english:
+                    continue
+                entries.append(WordEntry(english=english, turkish=turkish, sentence=""))
+        return entries
+
     def load_from_toml_file(self, file_path=None, parent_window=None, on_complete=None) -> bool:
         """TOML dosyasını arka planda yükler. Sonuç on_complete(bool) ile bildirilir."""
         if not file_path:
@@ -12143,18 +12176,55 @@ class MainApp:
     def load_file(self):
         file_path = filedialog.askopenfilename(
             title="Kelime dosyasını seçin",
-            filetypes=[("TOML files", "*.toml")]
+            filetypes=[("TOML files", "*.toml"), ("Anki CSV", "*.csv"), ("Quizlet TXT", "*.txt")]
         )
-        if file_path:
-            # Format kontrolü - sadece kelimeler.toml formatına uygun dosyaları kabul et
-            if not self._is_valid_kelime_toml_format(file_path):
-                messagebox.showerror(
-                    "Hata",
-                    "Seçilen dosya kelimeler.toml formatında değil.\n\n"
-                    "Lütfen sadece kelimeler.toml formatındaki dosyaları seçin."
-                )
-                return
-            self.load_specific_file(file_path)
+        if not file_path:
+            return
+        lower = file_path.lower()
+        if lower.endswith(".csv"):
+            self.load_anki_csv_file(file_path)
+            return
+        if lower.endswith(".txt"):
+            self.load_quizlet_txt_file(file_path)
+            return
+        if not self._is_valid_kelime_toml_format(file_path):
+            messagebox.showerror(
+                "Hata",
+                "Seçilen dosya kelimeler.toml formatında değil.\n\n"
+                "Lütfen sadece kelimeler.toml formatındaki dosyaları seçin."
+            )
+            return
+        self.load_specific_file(file_path)
+
+    def load_anki_csv_file(self, file_path):
+        """Anki CSV dosyasını kelime listesine yükler."""
+        try:
+            entries = self.data_loader.load_entries_from_anki_csv(file_path)
+        except (OSError, ValueError) as e:
+            messagebox.showerror("Hata", f"Anki CSV dosyasından kelime yüklenemedi:\n{e}")
+            return
+        if not entries:
+            messagebox.showwarning("Uyarı", "Anki CSV dosyasında geçerli kelime bulunamadı.")
+            return
+        self.entries = entries
+        self.last_file_path = file_path
+        self.save_recent_file(file_path)
+        self.on_file_loaded_success()
+
+    def load_quizlet_txt_file(self, file_path):
+        """Quizlet TXT dosyasını kelime listesine yükler."""
+        try:
+            entries = self.data_loader.load_entries_from_quizlet_txt(file_path)
+        except (OSError, ValueError) as e:
+            messagebox.showerror("Hata", f"Quizlet TXT dosyasından kelime yüklenemedi:\n{e}")
+            return
+        if not entries:
+            messagebox.showwarning("Uyarı", "Quizlet TXT dosyasında geçerli kelime bulunamadı.")
+            return
+        self.entries = entries
+        self.last_file_path = file_path
+        self.save_recent_file(file_path)
+        self.on_file_loaded_success()
 
     def load_specific_file(self, file_path: str) -> None:
         """Belirtilen dosya yolundan kelime dosyasını yükler"""
