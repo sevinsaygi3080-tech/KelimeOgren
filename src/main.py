@@ -279,7 +279,8 @@ try:
     WORDFREQ_AVAILABLE = True
 except ImportError:
     WORDFREQ_AVAILABLE = False
-    logger.warning("⚠️ wordfreq kütüphanesi bulunamadı. CEFR seviyesi belirleme devre dışı.")
+    # logger bu noktada henüz tanımlı değil, bu yüzden print kullanılıyor
+    print("⚠️ wordfreq kütüphanesi bulunamadı. CEFR seviyesi belirleme devre dışı.")
 
 # spaCy kütüphanesi - Lemma ve POS için (opsiyonel)
 try:
@@ -1081,6 +1082,9 @@ class LearningStats:
                         f.write(f'last_review = {data.get("last_review", 0)}\n')
                         if 'avg_time_ms' in data:
                             f.write(f'avg_time_ms = {data["avg_time_ms"]}\n')
+                        for extra_key in ('ease', 'repetitions', 'interval_days', 'due'):
+                            if extra_key in data:
+                                f.write(f'{extra_key} = {data[extra_key]}\n')
                 os.replace(tmp_path, self.stats_file)
                 logger.info(f"✅ İstatistik kaydedildi (TOML manual): {self.stats_file}")
                 
@@ -1096,22 +1100,94 @@ class LearningStats:
             return
         if len(word.strip()) < 2:
             return
+        now = time.time()
         word = word.strip().lower()
-        if word not in self.stats:
-            self.stats[word] = {'correct': 0, 'total': 0, 'last_review': time.time(), 'avg_time_ms': 0}
-        self.stats[word]['total'] += 1
-        self.stats[word]['last_review'] = time.time()
+        if word not in self.stats or not isinstance(self.stats[word], dict):
+            self.stats[word] = {'correct': 0, 'total': 0, 'last_review': now, 'avg_time_ms': 0}
+        entry = self.stats[word]
+        entry['total'] += 1
+        entry['last_review'] = now
         if is_correct:
-            self.stats[word]['correct'] += 1
+            entry['correct'] += 1
+        # Aralıklı tekrar planını güncelle
+        self._update_review_schedule(entry, is_correct, now)
         # Cevap süresi kaydet (moving average)
         if response_time_ms is not None and response_time_ms > 0:
-            old_avg = self.stats[word].get('avg_time_ms', 0)
-            total = self.stats[word]['total']
+            old_avg = entry.get('avg_time_ms', 0)
+            total = entry['total']
             # Yeni ortalama = (eski * (n-1) + yeni) / n
-            self.stats[word]['avg_time_ms'] = int((old_avg * (total - 1) + response_time_ms) / total)
+            entry['avg_time_ms'] = int((old_avg * (total - 1) + response_time_ms) / total)
         # Her güncellemede streak kontrolü
         self._update_daily_streak()
         self.save_stats()
+
+    _REVIEW_EASE_START = 2.5
+    _REVIEW_EASE_MIN = 1.3
+    _REVIEW_SECONDS_PER_DAY = 86400
+
+    def _update_review_schedule(self, entry: dict, is_correct: bool, now: float = None) -> None:
+        """Aralıklı tekrar planını güncelle (SM-2 benzeri basit model).
+
+        Doğru cevap: aralık sırayla 1 gün, 3 gün, sonra her seferinde
+        aralık x kolaylık çarpanı olur. Yanlış cevap: aralık sıfırlanır,
+        kelime hemen tekrar listesine döner ve kolaylık çarpanı düşer.
+        """
+        if now is None:
+            now = time.time()
+        ease = float(entry.get('ease', self._REVIEW_EASE_START))
+        repetitions = int(entry.get('repetitions', 0))
+        interval = float(entry.get('interval_days', 0) or 0)
+        if is_correct:
+            repetitions += 1
+            if repetitions == 1:
+                interval = 1.0
+            elif repetitions == 2:
+                interval = 3.0
+            else:
+                interval = round(max(1.0, interval) * ease, 2)
+        else:
+            repetitions = 0
+            interval = 0.0
+            ease = max(self._REVIEW_EASE_MIN, ease - 0.2)
+        entry['ease'] = round(ease, 2)
+        entry['repetitions'] = repetitions
+        entry['interval_days'] = interval
+        entry['due'] = now + interval * self._REVIEW_SECONDS_PER_DAY if interval > 0 else now
+
+    def get_due_timestamp(self, word: str) -> float:
+        """Kelimenin tekrar zamanı (epoch saniye). Hiç çalışılmamışsa 0."""
+        data = self.stats.get(word)
+        if not isinstance(data, dict):
+            return 0
+        if 'due' in data:
+            try:
+                return float(data['due'])
+            except (TypeError, ValueError):
+                return 0
+        # Eski kayıtlarda due alanı yok: son tekrar + 1 gün kabul et
+        try:
+            last = float(data.get('last_review', 0) or 0)
+        except (TypeError, ValueError):
+            last = 0
+        return last + self._REVIEW_SECONDS_PER_DAY if last else 0
+
+    def is_word_due(self, word: str, now: float = None) -> bool:
+        """Kelimenin tekrar zamanı gelmiş mi?"""
+        if now is None:
+            now = time.time()
+        return self.get_due_timestamp(word) <= now
+
+    def get_due_words(self, now: float = None) -> list:
+        """Tekrar zamanı gelmiş kelimeler (en gecikmiş önce)."""
+        if now is None:
+            now = time.time()
+        due_words = [
+            word for word, data in self.stats.items()
+            if word not in _STATS_RESERVED_KEYS
+            and isinstance(data, dict)
+            and self.get_due_timestamp(word) <= now
+        ]
+        return sorted(due_words, key=lambda w: self.get_due_timestamp(w))
 
     def get_mastery_level(self, word) -> float:
         if not word or word in _STATS_RESERVED_KEYS:
@@ -1178,6 +1254,9 @@ class LearningStats:
         if avg_time_str:
             stats_parts.append(f"⏱️ Ort: {avg_time_str}")
         stats_parts.append(f"Toplam: {total_words} | Öğrenilen: {mastered} | Zayıf: {weak}")
+        due_count = len(self.get_due_words())
+        if due_count:
+            stats_parts.append(f"⏰ Tekrar zamanı: {due_count}")
         if WORDFREQ_AVAILABLE:
             stats_parts.append(f"A={a_total} B={b_total} C={c_total}")
         return "\n".join(stats_parts)
@@ -8439,7 +8518,7 @@ class DifficultySelection:
         self.data_loader = data_loader
         self.window = tk.Toplevel(root)
         self.window.title("Zorluk Seçimi / Süre Ayarı")
-        self.window.geometry("450x400")
+        self.window.geometry("460x660")
         self.window.configure(bg="#f0f0f0")
         self.center_window()
         title_label = tk.Label(self.window, text="Zorluk Seviyesini Seçin", font=("Arial", 14, "bold"), bg="#f0f0f0")
@@ -8450,8 +8529,12 @@ class DifficultySelection:
                  bg="#FF9800", fg="white", command=lambda: self.start_flashcard('medium')).pack(pady=10)
         tk.Button(self.window, text="Zor (20s)", width=30, height=2, font=("Arial", 12),
                  bg="#F44336", fg="white", command=lambda: self.start_flashcard('hard')).pack(pady=10)
+        tk.Button(self.window, text="🔁 Tekrar Zamanı (Aralıklı)", width=30, height=2, font=("Arial", 12),
+                 bg="#3F51B5", fg="white", command=self.start_smart_review).pack(pady=10)
+        tk.Button(self.window, text="🎯 Zayıf Kelimeler", width=30, height=2, font=("Arial", 12),
+                 bg="#9C27B0", fg="white", command=self.start_weak_words).pack(pady=10)
         manual_frame = tk.LabelFrame(self.window, text="Manuel Süre Ayarı", font=("Arial", 12, "bold"), bg="#f0f0f0")
-        manual_frame.pack(pady=20, padx=40, fill="x")
+        manual_frame.pack(pady=10, padx=40, fill="x")
         inner_frame = tk.Frame(manual_frame, bg="#f0f0f0")
         inner_frame.pack(pady=15)
         tk.Label(inner_frame, text="Süre (saniye):", font=("Arial", 12), bg="#f0f0f0").pack(side=tk.LEFT, padx=5)
@@ -8543,6 +8626,28 @@ class DifficultySelection:
             data_loader=self.data_loader,
         )
 
+    def start_smart_review(self) -> None:
+        """Tekrar zamanı gelmiş kelimelerle aralıklı tekrar oturumu başlat."""
+        self.window.destroy()
+        FlashcardMode(
+            self.root,
+            self.entries,
+            explanation_viewer=self.explanation_viewer,
+            data_loader=self.data_loader,
+            mode='review',
+        )
+
+    def start_weak_words(self) -> None:
+        """Başarı oranı düşük kelimelerle hedefli çalışma oturumu başlat."""
+        self.window.destroy()
+        FlashcardMode(
+            self.root,
+            self.entries,
+            explanation_viewer=self.explanation_viewer,
+            data_loader=self.data_loader,
+            mode='weak',
+        )
+
     def start_manual(self) -> None:
         try:
             time_sec = int(self.manual_entry.get())
@@ -8566,42 +8671,65 @@ class DifficultySelection:
         )
 
 class FlashcardMode:
-    def __init__(self, root, entries, explanation_viewer=None, difficulty=None, manual_time=None, data_loader=None):
+    def __init__(self, root, entries, explanation_viewer=None, difficulty=None, manual_time=None, data_loader=None, mode=None):
         self.window = tk.Toplevel(root)
-        self.window.title("Flashcard Modu")
+        self.mode = mode
+        if mode == 'review':
+            self.window.title("Tekrar Zamanı (Aralıklı Tekrar)")
+        elif mode == 'weak':
+            self.window.title("Zayıf Kelimeler")
+        else:
+            self.window.title("Flashcard Modu")
         self.window.geometry("1000x800")
         # #1 DÜZELTMESİ: CEFR seviyesine göre filtrele (Zipf skoru kullanarak)
         # Orijinal entries'i sakla (çoktan seçmeli seçenekler için)
         self.all_entries = entries
         self.learning_stats = root.learning_stats if hasattr(root, 'learning_stats') else LearningStats()
         filtered_entries = self._filter_by_cefr_level(entries, difficulty)
+        if self.mode in ('review', 'weak'):
+            filtered_entries = self._filter_entries_by_mode(filtered_entries, self.mode)
 
         # Boş entries kontrolü - yetersiz kelime varsa uyarı göster ve çık
         if not filtered_entries:
-            from collections import Counter
-            dist = Counter(
-                getattr(e, 'cefr_level', '?')
-                for e in entries
-                if hasattr(e, 'cefr_level') and e.cefr_level
-            )
-            dist_text = "\n".join(
-                f"  {lv}: {cnt} kelime"
-                for lv, cnt in sorted(dist.items())
-            ) or "  (seviye bilgisi yok)"
+            if self.mode == 'review':
+                messagebox.showinfo(
+                    "Tekrar Zamanı",
+                    "Şu an tekrar zamanı gelmiş kelime yok.\n\n"
+                    "Kelimeleri çalıştıkça aralıklı tekrar planı oluşur."
+                )
+            elif self.mode == 'weak':
+                messagebox.showinfo(
+                    "Zayıf Kelimeler",
+                    "Henüz zayıf kelime yok.\n\nÖnce birkaç kelime çalışın."
+                )
+            else:
+                from collections import Counter
+                dist = Counter(
+                    getattr(e, 'cefr_level', '?')
+                    for e in entries
+                    if hasattr(e, 'cefr_level') and e.cefr_level
+                )
+                dist_text = "\n".join(
+                    f"  {lv}: {cnt} kelime"
+                    for lv, cnt in sorted(dist.items())
+                ) or "  (seviye bilgisi yok)"
 
-            difficulty_display = (difficulty or "Tümü").upper()
-            messagebox.showwarning(
-                "Seviye Uyarısı",
-                f"'{difficulty_display}' seviyesinde uygun kelime bulunamadı.\n\n"
-                f"Mevcut CEFR dağılımı:\n{dist_text}\n\n"
-                f"Daha fazla cümle analiz ederek bu seviyede kelime ekleyin\n"
-                f"veya farklı bir zorluk seviyesi deneyin."
-            )
+                difficulty_display = (difficulty or "Tümü").upper()
+                messagebox.showwarning(
+                    "Seviye Uyarısı",
+                    f"'{difficulty_display}' seviyesinde uygun kelime bulunamadı.\n\n"
+                    f"Mevcut CEFR dağılımı:\n{dist_text}\n\n"
+                    f"Daha fazla cümle analiz ederek bu seviyede kelime ekleyin\n"
+                    f"veya farklı bir zorluk seviyesi deneyin."
+                )
             self.window.destroy()
             return
 
-        # Cümle bazlı gruplama ve rastgele kelime seçimi
-        self.entries = self._select_words_by_session(filtered_entries, difficulty)
+        if self.mode in ('review', 'weak'):
+            self.entries = filtered_entries
+        else:
+            # Cümle bazlı gruplama ve rastgele kelime seçimi
+            self.entries = self._select_words_by_session(filtered_entries, difficulty)
 
         # Boş kontrol — _select_words_by_session boş dönebilir
         if not self.entries:
@@ -8742,11 +8870,46 @@ class FlashcardMode:
 
         # Hata 11 (Option A): session tracking kaldırıldı
 
-        # Son karıştırma (her oturumda farklı sıralama)
+        # Karıştır, sonra tekrar zamanı gelmiş/zayıf kelimeleri öne al
         random.shuffle(selected_words)
+        selected_words.sort(key=self._review_priority_key)
         
         logger.info(f"✅ Seçilen kelimeler: {len(selected_words)}/{len(available_entries)}")
         return selected_words
+
+    def _review_priority_key(self, entry):
+        """Kart sırası: önce tekrar zamanı gelmiş, sonra en yakın vadeli, sonra zayıf."""
+        word = (getattr(entry, 'english', '') or '').strip().lower()
+        now = time.time()
+        due_at = self.learning_stats.get_due_timestamp(word)
+        mastery = self.learning_stats.get_mastery_level(word)
+        return (0 if due_at <= now else 1, due_at, mastery)
+
+    def _filter_entries_by_mode(self, entries, mode):
+        """Tekrar veya zayıf kelime modu için entry'leri seç ve sırala."""
+        valid = [
+            e for e in entries
+            if (getattr(e, 'english', '') or '').strip() and len(e.english.strip()) >= 2
+        ]
+        if mode == 'weak':
+            weak_words = set(self.learning_stats.get_weak_words())
+            selected = [e for e in valid if e.english.strip().lower() in weak_words]
+            selected.sort(key=lambda e: (
+                self.learning_stats.get_mastery_level(e.english.strip().lower()),
+                self.learning_stats.get_due_timestamp(e.english.strip().lower()),
+            ))
+            return selected
+        if mode == 'review':
+            now = time.time()
+            studied = self.learning_stats.stats
+            selected = [
+                e for e in valid
+                if e.english.strip().lower() in studied
+                and self.learning_stats.is_word_due(e.english.strip().lower(), now)
+            ]
+            selected.sort(key=lambda e: self.learning_stats.get_due_timestamp(e.english.strip().lower()))
+            return selected
+        return valid
     
     def show_enhanced_pronunciation_display(self, word) -> None:
         """Gelişmiş telaffuz gösterimi"""
