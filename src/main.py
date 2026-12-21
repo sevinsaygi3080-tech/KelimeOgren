@@ -224,6 +224,9 @@ except ImportError as e:
     )
     sys.exit(1)
 
+# Offline OPUS-MT translator
+from offline_translator import OfflineTranslator
+
 # Thread-safe lock for sentence analysis TOML writes
 _sentence_analysis_lock = threading.Lock()
 
@@ -11296,7 +11299,9 @@ class MainApp:
                  font=("Arial", 10), bg="#8e44ad", fg="white", width=12, height=1).pack(side=tk.LEFT, padx=5)
         tk.Button(btn_frame1, text="🎯 ML Kişiselleştirme", command=self.show_personalization,
                  font=("Arial", 10), bg="#16a085", fg="white", width=18, height=1).pack(side=tk.LEFT, padx=5)
-        
+        tk.Button(btn_frame1, text="🔀 Çevrimdışı Çeviri", command=self.open_offline_translation,
+                 font=("Arial", 10), bg="#2c3e50", fg="white", width=20, height=1).pack(side=tk.LEFT, padx=5)
+
         # 2. Satır
         btn_frame2 = tk.Frame(quick_frame, bg="#e8f4fd")
         btn_frame2.pack(pady=5)
@@ -12273,6 +12278,48 @@ class MainApp:
                 "Uyarı",
                 "Sesli okuma için sistem TTS komutu bulunamadı (espeak veya say gerekir).",
             )
+
+    def open_offline_translation(self):
+        """Çevrimdışı OPUS-MT modeliyle İngilizce metni Türkçeye çevirir."""
+        try:
+            translator = OfflineTranslator()
+        except Exception as e:
+            messagebox.showerror("Hata", f"Çevrimdışı çeviri modeli bulunamadı:\n{e}")
+            return
+
+        win = tk.Toplevel(self.root)
+        win.title("Çevrimdışı Çeviri")
+        win.configure(bg="#f8f9fa")
+        tk.Label(win, text="İngilizce Metin:", font=("Arial", 12, "bold"), bg="#f8f9fa").pack(pady=10)
+        input_entry = tk.Entry(win, width=60, font=("Arial", 11))
+        input_entry.pack(pady=5)
+        output_label = tk.Label(
+            win,
+            text="Çeviri sonucu burada görünür.",
+            wraplength=500,
+            justify="left",
+            bg="#f8f9fa",
+        )
+        output_label.pack(pady=10)
+
+        def do_translate():
+            text = input_entry.get().strip()
+            if not text:
+                return
+            try:
+                result = translator.translate(text)
+                output_label.config(text=result)
+            except Exception as e:
+                output_label.config(text=f"Hata: {e}")
+
+        tk.Button(
+            win,
+            text="Çevir",
+            command=do_translate,
+            font=("Arial", 11),
+            bg="#3498db",
+            fg="white",
+        ).pack(pady=10)
 
     def load_file(self):
         file_path = filedialog.askopenfilename(

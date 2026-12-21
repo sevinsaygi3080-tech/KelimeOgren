@@ -19,6 +19,7 @@ Kelime Öğren, Türkçe konuşanlar için İngilizce kelime öğrenimini kolayl
 - 🔊 Sesli okuma (espeak Linux / say macOS)
 - 🎯 ML kişiselleştirme (offline, öğrenme istatistiklerinden)
 - 🌐 Çoklu dil etiketi (WordEntry.language, örn. "İngilizce→Türkçe")
+- 🔀 Çevrimdışı OPUS-MT çeviri (CTranslate2 + SentencePiece; `KELIMEOGREN_OFFLINE_MODEL` ile model dizini ayarlanır)
 - 📁 Son kullanılan dosyalar listesi (✕ ile kaldırma)
 
 ## 🚀 Hızlı Başlangıç
