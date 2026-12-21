@@ -18,6 +18,7 @@ Kelime Öğren, Türkçe konuşanlar için İngilizce kelime öğrenimini kolayl
 - 🗂️ Anki CSV ve Quizlet TXT dosyalarından kelime yükleme (dışa aktarım dahil)
 - 🔊 Sesli okuma (espeak Linux / say macOS)
 - 🎯 ML kişiselleştirme (offline, öğrenme istatistiklerinden)
+- 🌐 Çoklu dil etiketi (WordEntry.language, örn. "İngilizce→Türkçe")
 - 📁 Son kullanılan dosyalar listesi (✕ ile kaldırma)
 
 ## 🚀 Hızlı Başlangıç

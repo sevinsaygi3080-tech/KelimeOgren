@@ -923,6 +923,7 @@ class WordEntry:
     table_html: str = ""
     cefr_level: Optional[str] = None  # #3: CEFR seviyesi (A1, A2, B1, B2, C1, C2)
     zeyrek_is_turkish: Optional[bool] = False  # Zeyrek dil tespiti (True=Türkçe, False=İngilizce)
+    language: str = "İngilizce→Türkçe"  # Dil etiketi (örn. "İngilizce→Türkçe")
     # HATA 32 DÜZELTMESİ: Cache alanları kaldırıldı - CacheManager kullanılıyor
 
 # Modül seviyesi sabit — LearningStats içinde ve dışında kullanılır
@@ -4852,7 +4853,7 @@ class WordDataLoader:
                 if len(row) < 2 or not row[0].strip():
                     continue
                 example = row[2].strip() if len(row) > 2 else ""
-                entries.append(WordEntry(english=row[0].strip(), turkish=row[1].strip(), sentence=example))
+                entries.append(WordEntry(english=row[0].strip(), turkish=row[1].strip(), sentence=example, language="İngilizce→Türkçe"))
         return entries
 
     def load_entries_from_quizlet_txt(self, file_path) -> list:
@@ -4870,7 +4871,7 @@ class WordDataLoader:
                 turkish = parts[1].strip()
                 if not english:
                     continue
-                entries.append(WordEntry(english=english, turkish=turkish, sentence=""))
+                entries.append(WordEntry(english=english, turkish=turkish, sentence="", language="İngilizce→Türkçe"))
         return entries
 
     def load_from_toml_file(self, file_path=None, parent_window=None, on_complete=None) -> bool:
