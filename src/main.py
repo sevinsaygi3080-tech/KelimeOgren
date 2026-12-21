@@ -2457,6 +2457,14 @@ class AIAssistant:
         else:
             logger.error("❌ Hiçbir AI sağlayıcı başlatılamadı!")
 
+    def has_available_provider(self) -> bool:
+        """En az bir AI sağlayıcısı hazır mı? (Çevrimdışı mod kontrolü için)"""
+        return bool(
+            getattr(self, "groq_client", None)
+            or getattr(self, "cohere_client", None)
+            or getattr(self, "ollama_client", None)
+            or getattr(self, "nim_client", None)
+        )
 
     def _validate_provider_model_compatibility(self) -> bool:
         """Sağlayıcı ve model uyumluluğunu kontrol et - sabit modeller"""
@@ -5138,7 +5146,7 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
         logger.info(f"Sık kelimeler kaydedildi: {file_path} ({len(updated)} adet)")
 
     def detect_common_words_with_ai(self, word_list, sample_size=20) -> set:
-        if not (self.ai_assistant.cohere_client or self.ai_assistant.ollama_client):
+        if not self.ai_assistant or not self.ai_assistant.has_available_provider():
             logger.warning("AI kullanılamıyor: API key yok.")
             return set()
         filtered_words = [
@@ -5351,6 +5359,81 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
         except (ImportError, ValueError, TypeError) as e:
             logger.debug(f"CEFR Zipf hesaplama hatası: {e}")
             return "?"
+
+    def get_saved_sentence_analysis(self, sentence, filename="kelimeler.toml"):
+        """kelimeler.toml içinde bu cümleye ait kayıtlı analizi döndürür (yoksa None)."""
+        try:
+            filepath = data_path(filename)
+            if not os.path.exists(filepath):
+                return None
+            try:
+                import tomllib
+            except ImportError:
+                import tomli as tomllib
+            with open(filepath, "rb") as f:
+                data = tomllib.load(f)
+        except Exception as e:
+            logger.warning(f"Kayıtlı cümle analizi okunamadı: {e}")
+            return None
+
+        target = " ".join(str(sentence).split()).lower()
+        for key, value in data.items():
+            if not (isinstance(key, str) and key.startswith("s_")):
+                continue
+            sections = value if isinstance(value, list) else [value]
+            for section in sections:
+                if not isinstance(section, dict):
+                    continue
+                original = section.get("original_sentence", "")
+                if " ".join(str(original).split()).lower() == target:
+                    return {
+                        "key": key,
+                        "sentence": original,
+                        "translation": section.get("translation", ""),
+                        "grammar": {
+                            "structure": section.get("grammar_structure", ""),
+                            "tense": section.get("grammar_tense", ""),
+                            "voice": section.get("grammar_voice", ""),
+                        },
+                        "words": section.get("words", []) if isinstance(section.get("words"), list) else [],
+                        "timestamp": section.get("timestamp", ""),
+                        "provider": section.get("ai_provider", ""),
+                    }
+        return None
+
+    def format_saved_analysis(self, saved) -> str:
+        """Kayıtlı cümle analizini okunabilir metne çevirir."""
+        if not saved:
+            return ""
+        lines = [f"Cümle: {saved.get('sentence', '')}"]
+        if saved.get("timestamp"):
+            lines.append(f"Kayıt tarihi: {saved['timestamp']}")
+        lines.append("")
+        translation = saved.get("translation") or ""
+        if translation:
+            lines += ["Türkçe Çeviri:", translation, ""]
+        grammar = saved.get("grammar") or {}
+        grammar_lines = []
+        for key, label in (("structure", "Yapı"), ("tense", "Zaman"), ("voice", "Çatı")):
+            value = grammar.get(key)
+            if value:
+                grammar_lines.append(f"{label}: {value}")
+        if grammar_lines:
+            lines += ["Dilbilgisi:"] + grammar_lines + [""]
+        words = saved.get("words") or []
+        if words:
+            lines.append("Kelimeler:")
+            for word in words:
+                if not isinstance(word, dict):
+                    continue
+                w = word.get("word", "")
+                meaning = word.get("meaning", "")
+                element = word.get("element", "")
+                row = f"  • {w}: {meaning}"
+                if element:
+                    row += f" ({element})"
+                lines.append(row)
+        return "\n".join(lines).strip()
 
     def save_sentence_analysis_to_toml(self, sentence, analysis_result, filename="kelimeler.toml", provider="unknown") -> bool:
         """Cümle analizini TOML dosyasına atomik olarak ekler — mevcut kayıtlara dokunmaz."""
@@ -6412,15 +6495,36 @@ class WordExplanationViewer:
         return '\n'.join(lines).strip()
 
     def get_ai_explanation_for_word_in_context(self, word, sentence) -> str:
+        word_lower = word.lower().strip()
+        cache_key = "ctx_" + re.sub(r'[^\w]', '_', word_lower)
+
+        # 1) Önce önbelleğe bak: AI kapalıyken veya çevrimdışıyken kayıtlı açıklama gösterilir
+        try:
+            cache = self.load_explanations_cache(self.EXPLANATION_CACHE_FILE)
+            cached = cache.get(cache_key)
+            if isinstance(cached, dict) and cached.get("explanation"):
+                return f"{cached['explanation']}\n\n📦 Önbellekten gösteriliyor (çevrimdışı)."
+        except Exception as e:
+            logger.warning(f"Bağlam önbelleği okunamadı ({word}): {e}")
+
         prompt = f"""
         Aşağıdaki cümlede geçen '{word}' kelimesini şu formatta açıkla:
         Görsel İlişkilendirme: [Kelimeyi hatırlamak için Türk öğrencilerin anlayacağı bir görsel ipucu ver. Metafor veya hayal gücü kullan.]
         Açıklama: [Kelimenin bu cümledeki anlamı, bağlamı ve önemi hakkında 2-3 cümlelik bir açıklama yap. Dini, tarihsel veya duygusal bağlam varsa ekle.]
         Cümle: "{sentence}"
         """
-        if self.ai_assistant and (self.ai_assistant.cohere_client or self.ai_assistant.ollama_client):
+        if self.ai_assistant and self.ai_assistant.has_available_provider():
             response = self.ai_assistant.make_request(prompt, max_tokens=512, system=SYSTEM_PROMPT)
             if response:
+                try:
+                    cache = self.load_explanations_cache(self.EXPLANATION_CACHE_FILE)
+                    cache[cache_key] = {
+                        "sentence": sentence or "",
+                        "explanation": response,
+                    }
+                    self.save_explanations_cache(cache, self.EXPLANATION_CACHE_FILE)
+                except Exception as e:
+                    logger.warning(f"Bağlam önbelleğe kaydedilemedi ({word}): {e}")
                 return response
         return "AI açıklaması alınamadı."
 
@@ -6615,7 +6719,7 @@ class WordExplanationViewer:
     def generate_visual_hint_from_ai(self, word, sentence) -> str:
         """✅ GÜNCELLENDİ v99: prompts_v99 modülü kullanılıyor - optimize edilmiş görsel ipucu"""
         prompt = build_visual_hint_prompt(word, sentence or "")
-        if self.ai_assistant and (self.ai_assistant.cohere_client or self.ai_assistant.ollama_client):
+        if self.ai_assistant and self.ai_assistant.has_available_provider():
             response = self.ai_assistant.make_request(prompt, max_tokens=200, system=SYSTEM_PROMPT)
             if response:
                 return response.strip()
@@ -6708,7 +6812,7 @@ class WordExplanationViewer:
             except tk.TclError:
                 pass
             # AI AÇIKLAMALARINI YÜKLE
-            if self.ai_assistant and (self.ai_assistant.cohere_client or self.ai_assistant.ollama_client):
+            if self.ai_assistant and self.ai_assistant.has_available_provider():
                 general_ai_explanation = self.ai_assistant.explain_word_usage(word, sentence)
                 synonyms = self.ai_assistant.get_synonyms_antonyms(word)
                 examples = self.ai_assistant.generate_example_sentences(word, 2)
@@ -6717,6 +6821,12 @@ class WordExplanationViewer:
                 ai_content += "🔤 Örnek Cümleler:\n"
                 for ex in examples:
                     ai_content += f"• {ex}\n"
+                # Çevrimdışı kullanım için önbelleğe kaydet
+                self._save_word_to_cache(word_lower, {
+                    "explanation": general_ai_explanation or "",
+                    "synonyms": synonyms if isinstance(synonyms, str) else "\n".join(synonyms or []),
+                    "examples": list(examples or []),
+                })
                 try:
                     if explanation_window.winfo_exists():
                         # HATA-O16: Early binding ile değeri yakala
@@ -6724,7 +6834,19 @@ class WordExplanationViewer:
                 except tk.TclError:
                     pass
             else:
-                ai_content = "AI kullanılamıyor."
+                cached = self.get_cached_explanation(word_lower)
+                if isinstance(cached, dict) and cached.get("explanation"):
+                    ai_content = "📦 Çevrimdışı mod: önbellekteki kayıtlı açıklama\n\n"
+                    ai_content += f"🤖 Genel Açıklama:\n{cached.get('explanation')}\n"
+                    if cached.get("synonyms"):
+                        ai_content += f"🔗 Eş/Zıt Anlamlılar:\n{cached.get('synonyms')}\n"
+                    cached_examples = cached.get("examples") or []
+                    if cached_examples:
+                        ai_content += "🔤 Örnek Cümleler:\n"
+                        for ex in cached_examples:
+                            ai_content += f"• {ex}\n"
+                else:
+                    ai_content = "AI kullanılamıyor (çevrimdışı) ve bu kelime için önbellekte kayıt yok."
                 try:
                     if explanation_window.winfo_exists():
                         # HATA-O16: Early binding ile değeri yakala
@@ -6732,7 +6854,7 @@ class WordExplanationViewer:
                 except tk.TclError:
                     pass
             # ZAMAN GEZGİNİ İÇERİĞİNİ YÜKLE
-            if self.ai_assistant and (self.ai_assistant.cohere_client or self.ai_assistant.ollama_client):
+            if self.ai_assistant and self.ai_assistant.has_available_provider():
                 try:
                     core_meaning = self.ai_assistant.get_core_meaning(word)
                     
@@ -6760,7 +6882,11 @@ class WordExplanationViewer:
                     except tk.TclError:
                         pass
             else:
-                zaman_content = "AI kullanılamıyor."
+                zaman_content = self.get_cached_core_meaning(word)
+                if zaman_content:
+                    zaman_content = "📦 Çevrimdışı mod: kayıtlı Zaman Gezgini analizi\n\n" + zaman_content
+                else:
+                    zaman_content = "AI kullanılamıyor (çevrimdışı) ve bu kelime için kayıtlı Zaman Gezgini analizi yok."
                 try:
                     if explanation_window.winfo_exists():
                         explanation_window.after(0, lambda c=zaman_content: self.update_text_widget(zaman_text, c))
@@ -6916,12 +7042,49 @@ class WordExplanationViewer:
         y = (window.winfo_screenheight() // 2) - (height // 2)
         window.geometry(f"{width}x{height}+{x}+{y}")
 
+    EXPLANATION_CACHE_FILE = "ai_explanations_cache.toml"
+
     def get_cached_explanation(self, word) -> Optional[str]:
-        cache = self.load_explanations_cache("ai_explanations_cache.toml")
+        cache = self.load_explanations_cache(self.EXPLANATION_CACHE_FILE)
         return cache.get(word.lower().strip(), None)
 
+    def _save_word_to_cache(self, word_lower, entry) -> None:
+        """Kelime açıklamasını çevrimdışı kullanım için önbelleğe kaydet."""
+        try:
+            cache = self.load_explanations_cache(self.EXPLANATION_CACHE_FILE)
+            cache[word_lower] = entry
+            self.save_explanations_cache(cache, self.EXPLANATION_CACHE_FILE)
+        except Exception as e:
+            logger.warning(f"Kelime önbelleğe kaydedilemedi ({word_lower}): {e}")
+
+    def get_cached_core_meaning(self, word) -> Optional[str]:
+        """zaman_gezgini_analizleri.toml içindeki kelimeye ait son kaydı döndür."""
+        try:
+            path = data_path("zaman_gezgini_analizleri.toml")
+            if not os.path.exists(path):
+                return None
+            try:
+                import tomllib
+            except ImportError:
+                import tomli as tomllib
+            with open(path, "rb") as f:
+                data = tomllib.load(f)
+            prefix = re.sub(r'[^A-Za-z0-9_]', '_', word.upper()) + "_"
+            matches = [
+                (key, val.get("content"))
+                for key, val in data.items()
+                if isinstance(val, dict) and key.startswith(prefix) and val.get("content")
+            ]
+            if not matches:
+                return None
+            matches.sort(key=lambda item: item[0])
+            return matches[-1][1]
+        except Exception as e:
+            logger.warning(f"Kayıtlı Zaman Gezgini analizi okunamadı ({word}): {e}")
+            return None
+
     def batch_generate_explanations(self, word_list, batch_size=10) -> dict:
-        if not self.ai_assistant or not (self.ai_assistant.cohere_client or self.ai_assistant.ollama_client):
+        if not self.ai_assistant or not self.ai_assistant.has_available_provider():
             return {}
         cache_file = "ai_explanations_cache.toml"
         cache = self.load_explanations_cache(cache_file)
@@ -7072,7 +7235,7 @@ Kelimeler:"""
 
     def save_ai_explanations_to_toml(self, word_list, filename) -> bool:
         """AI açıklamalarını data/user klasörüne TOML formatında kaydet"""
-        if not self.ai_assistant or not (self.ai_assistant.cohere_client or self.ai_assistant.ollama_client):
+        if not self.ai_assistant or not self.ai_assistant.has_available_provider():
             messagebox.showerror("Hata", "AI aktif değil. API key gerekli.")
             return False
         try:
@@ -10102,6 +10265,23 @@ class FlashcardMode:
         if not self.explanation_viewer or not self.explanation_viewer.ai_assistant:
             messagebox.showwarning("Uyarı", "AI aktif değil. Önce API key ayarlayın.")
             return
+
+        # Çevrimdışı: AI kapalıysa kayıtlı Zaman Gezgini analizini göster
+        if not self.explanation_viewer.ai_assistant.has_available_provider():
+            get_cached = getattr(self.explanation_viewer, "get_cached_core_meaning", None)
+            cached = get_cached(word) if get_cached else None
+            if cached:
+                messagebox.showinfo(
+                    f"Zaman Gezgini (çevrimdışı): {word}",
+                    f"📦 Kayıtlı analiz gösteriliyor (çevrimdışı).\n\n{cached}",
+                )
+            else:
+                messagebox.showwarning(
+                    "Uyarı",
+                    "AI kapalı (çevrimdışı) ve bu kelime için kayıtlı Zaman Gezgini analizi yok. "
+                    "Yeni analiz için API key ayarlayın.",
+                )
+            return
             
         loading = tk.Toplevel(self.window)
         loading.title("AI Düşünüyor...")
@@ -10252,13 +10432,35 @@ class FlashcardMode:
         threading.Thread(target=_load_in_background, daemon=True).start()
 
     def load_ai_enrichment(self, word, sentence):
-        if not self.explanation_viewer or not self.explanation_viewer.ai_assistant:
+        viewer = self.explanation_viewer
+        if not viewer or not viewer.ai_assistant:
+            return {}
+        word_lower = word.lower().strip()
+        if not viewer.ai_assistant.has_available_provider():
+            # Çevrimdışı: önbellekte kayıtlı açıklama varsa onu göster
+            get_cached = getattr(viewer, "get_cached_explanation", None)
+            cached = get_cached(word_lower) if get_cached else None
+            if isinstance(cached, dict) and cached.get("explanation"):
+                return {
+                    "explanation": cached.get("explanation", ""),
+                    "synonyms": cached.get("synonyms", ""),
+                    "examples": cached.get("examples", []),
+                    "visual_hint": cached.get("visual_hint", ""),
+                }
             return {}
         try:
-            explanation = self.explanation_viewer.ai_assistant.explain_word_usage(word, sentence)
-            synonyms = self.explanation_viewer.ai_assistant.get_synonyms_antonyms(word)
-            examples = self.explanation_viewer.ai_assistant.generate_example_sentences(word, count=2)
+            explanation = viewer.ai_assistant.explain_word_usage(word, sentence)
+            synonyms = viewer.ai_assistant.get_synonyms_antonyms(word)
+            examples = viewer.ai_assistant.generate_example_sentences(word, count=2)
             visual_hint = self.generate_visual_hint_from_ai(word, sentence)
+            save_to_cache = getattr(viewer, "_save_word_to_cache", None)
+            if save_to_cache:
+                save_to_cache(word_lower, {
+                    "explanation": explanation or "",
+                    "synonyms": synonyms if isinstance(synonyms, str) else "\n".join(synonyms or []),
+                    "examples": list(examples or []),
+                    "visual_hint": visual_hint or "",
+                })
             return {
                 "explanation": explanation,
                 "synonyms": synonyms,
@@ -10271,7 +10473,8 @@ class FlashcardMode:
 
     def generate_visual_hint_from_ai(self, word, sentence) -> str:
         """✅ GÜNCELLENDİ v99: prompts_v99 modülü kullanılıyor - optimize edilmiş görsel ipucu"""
-        if not self.explanation_viewer or not self.explanation_viewer.ai_assistant:
+        if (not self.explanation_viewer or not self.explanation_viewer.ai_assistant
+                or not self.explanation_viewer.ai_assistant.has_available_provider()):
             return ""
         prompt = build_visual_hint_prompt(word, sentence or "")
         response = self.explanation_viewer.ai_assistant.make_request(prompt, max_tokens=200, system=SYSTEM_PROMPT)
@@ -10711,12 +10914,13 @@ class MainApp:
             model_name = "Bilinmeyen"
             provider_display = "Bilinmeyen"
         
+        ai_ready = self._has_ai_client()
         self.api_status_label = tk.Label(
             api_frame, 
-            text=f"✓ {provider_display}",
+            text=f"✓ {provider_display}" if ai_ready else "⚠ Çevrimdışı mod: kayıtlı içeriklerle çalışılıyor (API key yok)",
             font=("Arial", 10),
             bg="#e8f4fd",
-            fg="#27ae60"
+            fg="#27ae60" if ai_ready else "#e67e22"
         )
         self.api_status_label.pack(side=tk.LEFT, padx=5)
         
@@ -11893,6 +12097,9 @@ class MainApp:
         ai = getattr(self.data_loader, "ai_assistant", None)
         if not ai:
             return False
+        has_provider = getattr(ai, "has_available_provider", None)
+        if callable(has_provider):
+            return has_provider()
         return bool(ai.cohere_client or ai.ollama_client or ai.groq_client or ai.nim_client)
 
     def open_ai_features(self):
@@ -11924,6 +12131,28 @@ class MainApp:
     def quick_analysis(self):
         """Hızlı analiz - Cümle analizi penceresini aç"""
         self.open_sentence_analysis()
+
+    def show_saved_sentence_analysis(self, saved):
+        """Çevrimdışı modda kayıtlı cümle analizini pencerede gösterir."""
+        window = tk.Toplevel(self.root)
+        window.title("Cümle Analizi (Çevrimdışı)")
+        window.geometry("760x600")
+        window.configure(bg="#f8f9fa")
+        frame = tk.Frame(window, bg="#f8f9fa", padx=15, pady=15)
+        frame.pack(fill="both", expand=True)
+        tk.Label(
+            frame,
+            text="📦 Çevrimdışı mod: kayıtlı analiz gösteriliyor",
+            font=("Arial", 12, "bold"), bg="#f8f9fa", fg="#e67e22",
+        ).pack(anchor="w", pady=(0, 10))
+        text = scrolledtext.ScrolledText(frame, font=("Arial", 11), wrap="word")
+        text.pack(fill="both", expand=True)
+        text.insert("1.0", self.data_loader.format_saved_analysis(saved))
+        text.config(state="disabled")
+        tk.Button(
+            frame, text="Kapat", command=window.destroy,
+            font=("Arial", 11), bg="#e74c3c", fg="white", padx=20, pady=5,
+        ).pack(pady=(10, 0))
 
     def open_sentence_analysis(self):
         """Cümle analizi penceresi - AI'ye gönderir"""
@@ -11957,7 +12186,20 @@ class MainApp:
             # spaCy tespitleri otomatik olarak AI promptuna eklenir.
             
             if not self._has_ai_client():
-                messagebox.showwarning("Uyarı", "Cümle analizi için API key gerekli!")
+                # Çevrimdışı: daha önce kaydedilmiş analiz varsa onu göster
+                saved = None
+                get_saved = getattr(self.data_loader, "get_saved_sentence_analysis", None)
+                if callable(get_saved):
+                    saved = get_saved(sentence)
+                if saved:
+                    sentence_window.destroy()
+                    self.show_saved_sentence_analysis(saved)
+                else:
+                    messagebox.showwarning(
+                        "Uyarı",
+                        "AI kapalı (çevrimdışı) ve bu cümle için kayıtlı analiz yok.\n"
+                        "Yeni analiz için API key gerekli!",
+                    )
                 return
             
             sentence_window.destroy()
