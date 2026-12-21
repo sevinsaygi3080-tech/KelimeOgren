@@ -295,9 +295,11 @@ if os.environ.get("KELIMEOGREN_DATA_DIR"):
     DATA_DIR = os.environ.get("KELIMEOGREN_DATA_DIR")
     USER_DIR = DATA_DIR  # AppImage'de user data doğrudan burada
 else:
-    # Normal çalıştırma - script dizininde data klasörü
+    # Normal çalıştırma - script dizininde data klasörü.
+    # Kod src/ altından çalıştırılıyorsa proje kökündeki data klasörünü kullan.
     SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-    DATA_DIR = os.path.join(SCRIPT_DIR, "data")
+    PROJECT_DIR = os.path.dirname(SCRIPT_DIR) if os.path.basename(SCRIPT_DIR) == "src" else SCRIPT_DIR
+    DATA_DIR = os.path.join(PROJECT_DIR, "data")
     USER_DIR = os.path.join(DATA_DIR, "user")
 
 # Data klasörü yoksa oluştur
