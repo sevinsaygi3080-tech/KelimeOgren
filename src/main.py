@@ -823,6 +823,199 @@ class WordEntry:
 # STATS-5: session_words kaldırıldı (TOML'dan kaldırıldı, kodda saklanmalı)
 _STATS_RESERVED_KEYS = frozenset({'_streak', '_last_study_date', 'session_words'})
 
+
+# --- GERÇEK YEDEKLEME VE GERİ YÜKLEME ---
+class BackupManager:
+    """Kullanıcı verilerinin (kelime dosyaları, istatistikler, açıklamalar)
+    sıkıştırılmış yedeğini alır ve geri yükler. API anahtarları yedeğe girmez."""
+
+    BACKUP_PATTERN = re.compile(r'^backup_(\d{8})_(\d{6})\.(zip|toml)$')
+    EXCLUDED_FILES = frozenset({'api_keys.toml'})
+    EXCLUDED_DIRS = frozenset({'backups', 'logs'})
+    META_NAME = '_backup_meta.json'
+    EXTERNAL_PREFIX = '_external/'
+
+    def __init__(self, user_dir: str = None):
+        self.user_dir = os.path.abspath(user_dir if user_dir else USER_DIR)
+        self.backup_dir = os.path.join(self.user_dir, 'backups')
+
+    def create_backup(self, last_file: str = None, stats_summary: str = "") -> str:
+        """Kullanıcı verilerinden zip yedeği oluşturur; dosya yolunu döndürür."""
+        import zipfile
+
+        os.makedirs(self.backup_dir, exist_ok=True)
+        timestamp = time.strftime("%Y%m%d_%H%M%S")
+        backup_file = os.path.join(self.backup_dir, f"backup_{timestamp}.zip")
+        tmp_path = backup_file + ".tmp"
+        file_count = 0
+        external_files = []
+
+        try:
+            with zipfile.ZipFile(tmp_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+                user_real = os.path.realpath(self.user_dir)
+                for root, dirs, files in os.walk(self.user_dir):
+                    dirs[:] = [d for d in dirs if d not in self.EXCLUDED_DIRS]
+                    for name in files:
+                        if name in self.EXCLUDED_FILES or name.endswith('.tmp'):
+                            continue
+                        full = os.path.join(root, name)
+                        if os.path.islink(full) or not os.path.isfile(full):
+                            continue
+                        rel = os.path.relpath(full, self.user_dir).replace(os.sep, '/')
+                        zf.write(full, arcname=rel)
+                        file_count += 1
+
+                # Yüklenen kelime dosyası user_dir dışındaysa ayrıca ekle
+                if last_file and os.path.isfile(last_file):
+                    last_real = os.path.realpath(last_file)
+                    inside = last_real == user_real or last_real.startswith(user_real + os.sep)
+                    if not inside:
+                        zf.write(last_file, arcname=self.EXTERNAL_PREFIX + os.path.basename(last_file))
+                        external_files.append(last_file)
+                        file_count += 1
+
+                meta = {
+                    'backup_time': timestamp,
+                    'last_file': last_file or '',
+                    'external_files': external_files,
+                    'stats_summary': stats_summary or '',
+                    'file_count': file_count,
+                    'format_version': 2,
+                }
+                zf.writestr(self.META_NAME, json.dumps(meta, ensure_ascii=False, indent=2))
+            os.replace(tmp_path, backup_file)
+            logger.info(f"✅ Gerçek yedek oluşturuldu: {backup_file} ({file_count} dosya)")
+            return backup_file
+        except Exception:
+            if os.path.exists(tmp_path):
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+            raise
+
+    def list_backups(self) -> list:
+        """Yedek dosyalarını yeniden eskiye sıralı döndürür."""
+        if not os.path.isdir(self.backup_dir):
+            return []
+        items = []
+        for name in os.listdir(self.backup_dir):
+            m = self.BACKUP_PATTERN.match(name)
+            if m:
+                items.append((m.group(1) + m.group(2), name))
+        items.sort(reverse=True)
+        return [name for _, name in items]
+
+    def _safe_rel(self, name: str):
+        """Zip içi yolu güvenli biçimde doğrular; geçersizse None döner."""
+        norm = name.replace('\\', '/')
+        if not norm or norm.startswith('/') or ':' in norm.split('/')[0]:
+            return None
+        parts = [p for p in norm.split('/') if p]
+        if not parts or any(p in ('..', '.') for p in parts):
+            return None
+        return '/'.join(parts)
+
+    def restore_backup(self, backup: str) -> dict:
+        """Zip yedeğini user_dir içine geri yükler. API anahtarlarına dokunmaz."""
+        import shutil
+        import tempfile
+        import zipfile
+
+        name = os.path.basename(backup)
+        path = backup if os.path.exists(backup) else os.path.join(self.backup_dir, name)
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f"Yedek bulunamadı: {name}")
+        if not path.lower().endswith('.zip'):
+            raise ValueError("Eski özet yedekleri (.toml) kelime verisi içermez; geri yüklenemez.")
+
+        restored = 0
+        skipped = 0
+        meta = {}
+        restored_word_file = None
+        staging = tempfile.mkdtemp(prefix="kelimeogren-restore-")
+        try:
+            with zipfile.ZipFile(path, 'r') as zf:
+                for info in zf.infolist():
+                    if info.is_dir():
+                        continue
+                    safe = self._safe_rel(info.filename)
+                    if safe is None:
+                        skipped += 1
+                        continue
+                    if safe == self.META_NAME:
+                        try:
+                            meta = json.loads(zf.read(info))
+                        except (ValueError, TypeError):
+                            meta = {}
+                        continue
+                    parts = safe.split('/')
+                    if parts[0] in self.EXCLUDED_DIRS or parts[-1] in self.EXCLUDED_FILES:
+                        skipped += 1
+                        continue
+                    if parts[0] == '_external':
+                        if len(parts) < 2:
+                            skipped += 1
+                            continue
+                        target_rel = parts[-1]
+                    else:
+                        target_rel = safe
+                    stage_path = os.path.join(staging, target_rel.replace('/', os.sep))
+                    os.makedirs(os.path.dirname(stage_path), exist_ok=True)
+                    with zf.open(info) as src, open(stage_path, 'wb') as dst:
+                        shutil.copyfileobj(src, dst)
+                    restored += 1
+                    if parts[0] == '_external':
+                        restored_word_file = os.path.join(self.user_dir, target_rel)
+                # staging'den user_dir'e atomik kopyala
+                for root, _, files in os.walk(staging):
+                    for fname in files:
+                        src = os.path.join(root, fname)
+                        rel = os.path.relpath(src, staging)
+                        dst = os.path.join(self.user_dir, rel)
+                        os.makedirs(os.path.dirname(dst), exist_ok=True)
+                        tmp_dst = dst + '.restore.tmp'
+                        shutil.copy2(src, tmp_dst)
+                        os.replace(tmp_dst, dst)
+            logger.info(f"✅ Yedek geri yüklendi: {name} ({restored} dosya)")
+        finally:
+            shutil.rmtree(staging, ignore_errors=True)
+
+        if not restored_word_file:
+            candidate = meta.get('last_file') or ''
+            if candidate and os.path.isfile(candidate):
+                restored_word_file = candidate
+            elif candidate:
+                fallback = os.path.join(self.user_dir, os.path.basename(candidate))
+                if os.path.isfile(fallback):
+                    restored_word_file = fallback
+        return {
+            'files': restored,
+            'skipped': skipped,
+            'meta': meta,
+            'word_file': restored_word_file,
+        }
+
+    def cleanup_old_backups(self, keep: int = 10) -> int:
+        """Yedeklerden son `keep` tanesini saklar; silinen sayısını döndürür."""
+        if not os.path.isdir(self.backup_dir):
+            return 0
+        items = []
+        for name in os.listdir(self.backup_dir):
+            m = self.BACKUP_PATTERN.match(name)
+            if m:
+                items.append((m.group(1) + m.group(2), name))
+        items.sort(reverse=True)
+        deleted = 0
+        for _, name in items[keep:]:
+            try:
+                os.unlink(os.path.join(self.backup_dir, name))
+                deleted += 1
+            except OSError as e:
+                logger.warning(f"Yedek silinemedi {name}: {e}")
+        return deleted
+
+
 # --- ÖĞRENME İSTATİSTİKLERİ ---
 class LearningStats:
     def __init__(self, current_toml_file=None):
@@ -3237,7 +3430,6 @@ temperature = 0.3
             if not self.nim_client:
                 return None
 
-            import openai
             system_content = system if system else 'You are an English language analysis assistant. Respond ONLY in valid TOML format. No explanations, markdown, or extra text.'
 
             try:
@@ -3278,8 +3470,10 @@ temperature = 0.3
                 return "NIM yanıtı eksik geldi. Lütfen sağlayıcıyı değiştirin."
 
             return raw_text
-        except (openai.BadRequestError, openai.APIError) as e:
-            logger.error(f"NIM API hatası: {e}")
+        except Exception as e:
+            # openai paketi kurulu değilken de güvenli çalışsın (sınıf adıyla kontrol)
+            if type(e).__name__ in ("BadRequestError", "APIError"):
+                logger.error(f"NIM API hatası: {e}")
             raise
 
     def is_proper_noun(self, word, sentence) -> bool:
@@ -10161,6 +10355,7 @@ class MainApp:
         # STATS-FIX: Dosya bazlı istatistik takibi - son dosya varsa kullan
         self.learning_stats = LearningStats(current_toml_file=None)  # Başlangıçta None, set_current_toml_file ile ayarla
         self.root.learning_stats = self.learning_stats  # Assign to root for cross-session access
+        self.backup_manager = BackupManager()
         # STATS-FIX: Başlangıçta doğru istatistik dosyasını yükle
         if self.last_file_path:
             self.learning_stats.set_current_toml_file(self.last_file_path)
@@ -10348,95 +10543,112 @@ class MainApp:
         pass
 
     def auto_backup(self, reschedule: bool = False):
-        """BACKUP-1: Manuel yedek oluştur - eski yedekler temizlenir (son 10 saklanır).
-        
-        JSON-TOML: Artık TOML formatında yedek alır.
-        
-        Args:
-            reschedule: Zamanlayıcı artık kullanılmıyor (backward compatibility)
-        """
+        """Oturum sonu / manuel gerçek yedek: kelime ve istatistik dosyalarını zip'ler."""
         try:
             if not self.entries:
                 return
-
-            backup_dir = data_path("backups")
-            os.makedirs(backup_dir, exist_ok=True)
-
-            timestamp = time.strftime("%Y%m%d_%H%M%S")
-            backup_file = os.path.join(backup_dir, f"backup_{timestamp}.toml")
-
-            backup_data = {
-                'entries_count': len(self.entries),
-                'last_file': self.last_file_path,
-                'backup_time': timestamp,
-                'stats_summary': self.learning_stats.get_stats_summary()
-            }
-
-            tmp_path = backup_file + '.tmp'
-            try:
-                # Önce tomli_w dene
-                try:
-                    import tomli_w
-                    with open(tmp_path, 'wb') as f:
-                        tomli_w.dump(backup_data, f)
-                except ImportError:
-                    # tomli_w yoksa güvenli manuel yazım
-                    with open(tmp_path, 'w', encoding='utf-8') as f:
-                        f.write("# Backup Statistics\n\n")
-                        f.write(f'entries_count = {backup_data["entries_count"]}\n')
-                        # Windows yollarında \ sorununu önlemek için forward slash kullan
-                        safe_path = (backup_data["last_file"] or "").replace("\\", "/")
-                        f.write(f'last_file = "{safe_path}"\n')
-                        f.write(f'backup_time = "{backup_data["backup_time"]}"\n')
-                        # json.dumps: \n, \, " hepsini güvenle kaçışlar
-                        safe_summary = json.dumps(backup_data["stats_summary"], ensure_ascii=False)
-                        f.write(f'stats_summary = {safe_summary}\n')
-                os.replace(tmp_path, backup_file)
-                logger.info(f"Oturum yedeklemesi oluşturuldu: {backup_file}")
-            except Exception as write_err:
-                if os.path.exists(tmp_path):
-                    os.unlink(tmp_path)
-                raise write_err
-
-            self._cleanup_old_backups(backup_dir, keep=10)
-
+            backup_file = self.backup_manager.create_backup(
+                last_file=self.last_file_path,
+                stats_summary=self.learning_stats.get_stats_summary(),
+            )
+            deleted = self.backup_manager.cleanup_old_backups(keep=10)
+            if deleted:
+                logger.info(f"Yedek temizliği: {deleted} eski yedek silindi, son 10 korundu")
+            logger.info(f"Oturum yedeklemesi oluşturuldu: {backup_file}")
         except Exception as e:
             logger.error(f"Yedekleme hatası: {e}")
-        # BACKUP-1: Zamanlayıcı reschedule kaldırıldı
+
+    def manual_backup(self):
+        """Kullanıcının istediği anda gerçek yedek alır."""
+        try:
+            backup_file = self.backup_manager.create_backup(
+                last_file=self.last_file_path,
+                stats_summary=self.learning_stats.get_stats_summary(),
+            )
+            self.backup_manager.cleanup_old_backups(keep=10)
+            messagebox.showinfo(
+                "Yedek Alındı",
+                f"Kelime ve istatistik dosyaları yedeklendi:\n{backup_file}",
+            )
+        except Exception as e:
+            logger.error(f"Manuel yedek hatası: {e}")
+            messagebox.showerror("Hata", f"Yedek oluşturulamadı: {e}")
+
+    def show_restore_dialog(self):
+        """Yedek listesini gösterir ve seçilen yedeği geri yükler."""
+        backups = self.backup_manager.list_backups()
+        if not backups:
+            messagebox.showinfo(
+                "Yedek Yok",
+                "Henüz yedek bulunmuyor.\n\nÖnce 'Yedek Al' butonunu kullanın.",
+            )
+            return
+
+        win = tk.Toplevel(self.root)
+        win.title("Yedekten Geri Yükle")
+        win.geometry("480x380")
+        win.configure(bg="#f8f9fa")
+        tk.Label(win, text="Geri Yüklenecek Yedeği Seçin",
+                 font=("Arial", 13, "bold"), bg="#f8f9fa").pack(pady=12)
+        tk.Label(
+            win,
+            text="Mevcut kelime ve istatistik dosyalarının üzerine yazılır.\nAPI anahtarları korunur.",
+            font=("Arial", 9), bg="#f8f9fa", fg="#7f8c8d", justify="center",
+        ).pack()
+        listbox = tk.Listbox(win, font=("Arial", 10), height=10)
+        for name in backups:
+            listbox.insert(tk.END, name)
+        listbox.pack(fill="both", expand=True, padx=20, pady=10)
+        listbox.selection_set(0)
+
+        def do_restore():
+            sel = listbox.curselection()
+            if not sel:
+                messagebox.showwarning("Uyarı", "Bir yedek seçin.", parent=win)
+                return
+            name = backups[sel[0]]
+            if name.endswith('.toml'):
+                messagebox.showwarning(
+                    "Uyarı",
+                    "Eski özet yedeği (.toml) kelime verisi içermez.\nBu yedek geri yüklenemez.",
+                    parent=win,
+                )
+                return
+            if not messagebox.askyesno("Onay", f"'{name}' yedeği geri yüklensin mi?", parent=win):
+                return
+            try:
+                result = self.backup_manager.restore_backup(name)
+                self.learning_stats.stats = self.learning_stats.load_stats()
+                word_file = result.get('word_file')
+                win.destroy()
+                msg = f"{result['files']} dosya geri yüklendi."
+                if word_file and os.path.exists(word_file):
+                    messagebox.showinfo(
+                        "Başarılı",
+                        msg + f"\nKelime dosyası açılıyor: {os.path.basename(word_file)}",
+                    )
+                    self.load_specific_file(word_file)
+                else:
+                    messagebox.showinfo(
+                        "Başarılı",
+                        msg + "\nKelime dosyanızı 'Son Dosya' ile açabilirsiniz.",
+                    )
+            except Exception as e:
+                logger.error(f"Geri yükleme hatası: {e}")
+                messagebox.showerror("Hata", f"Yedek geri yüklenemedi: {e}", parent=win)
+
+        tk.Button(win, text="♻️ Bu Yedeği Geri Yükle", command=do_restore,
+                 font=("Arial", 11), bg="#27ae60", fg="white", padx=15, pady=5).pack(pady=6)
+        tk.Button(win, text="Kapat", command=win.destroy,
+                 font=("Arial", 10), bg="#e74c3c", fg="white", padx=15, pady=4).pack(pady=5)
 
     def _cleanup_old_backups(self, backup_dir: str, keep: int = 10):
-        """Eski yedekleri temizler, son `keep` tanesini saklar.
-
-        JSON-TOML: Artık sadece TOML dosyalarını temizler.
-        """
+        """Eski yedekleri temizler (zip yedekleri ve eski toml özetleri)."""
         try:
-            pattern = re.compile(r'^backup_(\d{8})_(\d{6})\.toml$')
-            all_backups = [f for f in os.listdir(backup_dir) if pattern.match(f)]
-            
-            def extract_timestamp(filename):
-                match = pattern.match(filename)
-                if match:
-                    date_part, time_part = match.groups()
-                    return int(date_part + time_part)
-                return 0
-            
-            all_backups.sort(key=extract_timestamp, reverse=True)
-            to_delete = all_backups[keep:]
-            deleted_count = 0
-            for filename in to_delete:
-                try:
-                    filepath = os.path.join(backup_dir, filename)
-                    # Dosya varlığını ve yazılabilirliğini kontrol et
-                    if os.path.exists(filepath):
-                        os.unlink(filepath)
-                        deleted_count += 1
-                        logger.debug(f"Eski yedek silindi: {filename}")
-                except (OSError, PermissionError, IOError) as e:
-                    logger.warning(f"Yedek silinemedi {filename}: {e}")
-            if to_delete:
-                logger.info(f"Yedek temizliği: {deleted_count}/{len(to_delete)} eski dosya silindi, {min(len(all_backups), keep)} yedek korundu")
-        except (OSError, PermissionError) as e:
-            logger.error(f"Yedek dizini okunamadı: {e}")
+            manager = BackupManager(user_dir=os.path.dirname(os.path.abspath(backup_dir)))
+            deleted = manager.cleanup_old_backups(keep=keep)
+            if deleted:
+                logger.info(f"Yedek temizliği: {deleted} eski yedek silindi, son {keep} korundu")
         except Exception as e:
             logger.error(f"Yedek temizliği beklenmeyen hata: {type(e).__name__}: {e}")
 
@@ -10589,6 +10801,14 @@ class MainApp:
         btn_frame3.pack(pady=5)
         tk.Button(btn_frame3, text="📝 Paragraf Bağlam", command=self.open_paragraph_analysis,
                  font=("Arial", 10), bg="#16a085", fg="white", width=20, height=1).pack(side=tk.LEFT, padx=5)
+
+        # 4. Satır - Yedekleme
+        btn_frame4 = tk.Frame(quick_frame, bg="#e8f4fd")
+        btn_frame4.pack(pady=5)
+        tk.Button(btn_frame4, text="💾 Yedek Al", command=self.manual_backup,
+                 font=("Arial", 10), bg="#27ae60", fg="white", width=14, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame4, text="♻️ Yedekten Geri Yükle", command=self.show_restore_dialog,
+                 font=("Arial", 10), bg="#2980b9", fg="white", width=22, height=1).pack(side=tk.LEFT, padx=5)
  
     def test_universal_parser(self):
         """Evrensel parser'ı test et - DEVRE DIŞI (production'da kaldırıldı)"""
