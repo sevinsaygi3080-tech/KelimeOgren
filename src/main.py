@@ -931,6 +931,29 @@ class WordEntry:
 _STATS_RESERVED_KEYS = frozenset({'_streak', '_last_study_date', 'session_words'})
 
 
+class TTSManager:
+    """Sistem TTS komutunu kullanır (espeak Linux, say macOS). Bulunamazsa sessizce döner."""
+
+    def speak(self, text: str) -> bool:
+        if not text or not text.strip():
+            return False
+        import shutil
+        import subprocess
+
+        candidates = (
+            ["espeak", "-v", "tr", "-s", "150"],
+            ["say", "-v", "tr-TR"],
+        )
+        for command in candidates:
+            if shutil.which(command[0]):
+                try:
+                    subprocess.run(command + [text], check=False, capture_output=True, timeout=30)
+                    return True
+                except Exception:
+                    continue
+        return False
+
+
 # --- GERÇEK YEDEKLEME VE GERİ YÜKLEME ---
 class BackupManager:
     """Kullanıcı verilerinin (kelime dosyaları, istatistikler, açıklamalar)
@@ -11233,6 +11256,8 @@ class MainApp:
             tk.Button(btn_frame1, text=text, command=command,
                      font=("Arial", 10), bg=color, fg="white", 
                      width=12, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame1, text="🔊 Sesli Okuma", command=self.speak_first_entry,
+                 font=("Arial", 10), bg="#8e44ad", fg="white", width=12, height=1).pack(side=tk.LEFT, padx=5)
         
         # 2. Satır
         btn_frame2 = tk.Frame(quick_frame, bg="#e8f4fd")
@@ -12172,6 +12197,24 @@ class MainApp:
             text=f"✓ {new_provider}",
             fg="#27ae60"
         )
+
+    def speak_first_entry(self):
+        """İlk yüklenen kelimenin anlamını sistem TTS ile okur."""
+        if not self.entries:
+            messagebox.showwarning("Uyarı", "Önce bir dosya yükleyin.")
+            return
+        entry = self.entries[0]
+        text = getattr(entry, "turkish", "") or ""
+        if not text:
+            text = getattr(entry, "english", "") or ""
+        if not text:
+            return
+        tts = TTSManager()
+        if not tts.speak(text):
+            messagebox.showwarning(
+                "Uyarı",
+                "Sesli okuma için sistem TTS komutu bulunamadı (espeak veya say gerekir).",
+            )
 
     def load_file(self):
         file_path = filedialog.askopenfilename(

@@ -16,6 +16,7 @@ Kelime Öğren, Türkçe konuşanlar için İngilizce kelime öğrenimini kolayl
 - 📚 Paragraf bağlam analizi: kelimelerin sözlük anlamı yerine cümledeki bağlamsal Türkçe anlamı parantez içinde gösterilir
 - 🔄 Otomatik yedekleme sistemi
 - 🗂️ Anki CSV ve Quizlet TXT dosyalarından kelime yükleme (dışa aktarım dahil)
+- 🔊 Sesli okuma (espeak Linux / say macOS)
 - 📁 Son kullanılan dosyalar listesi (✕ ile kaldırma)
 
 ## 🚀 Hızlı Başlangıç
