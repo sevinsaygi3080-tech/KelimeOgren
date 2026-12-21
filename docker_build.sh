@@ -51,6 +51,7 @@ RUN pip install --no-cache-dir \
         wordfreq>=3.0.0 \
         ollama>=0.1.0 \
         spacy>=3.8.0 \
+        nltk>=3.9.0 \
         pytest>=8.0.0 \
         pytest-cov>=5.0.0
 
@@ -58,8 +59,8 @@ RUN pip install --no-cache-dir \
 RUN pip install --no-cache-dir \
     https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
 
-# nltk tokenizer veri (wordfreq gerektirir)
-RUN mkdir -p /usr/local/nltk_data && python3 -m nltk.downloader -d /usr/local/nltk_data punkt
+# nltk tokenizer veri (opsiyonel; indirilemezse build devam eder)
+RUN mkdir -p /usr/local/nltk_data && (python3 -m nltk.downloader -d /usr/local/nltk_data punkt || true)
 
 # appimagetool
 RUN wget -q -O /usr/local/bin/appimagetool \
