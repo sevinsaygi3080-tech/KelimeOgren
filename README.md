@@ -111,6 +111,26 @@ xvfb-run -a ./KelimeOgren-v101-platform-independent-x86_64.AppImage
 ./KelimeOgren-v101-platform-independent-x86_64.AppImage
 ```
 
+## 🔀 Çevrimdışı Çeviri Modeli
+
+Çevrimdışı çeviri, `ooeoeo/opus-mt-tc-big-en-tr-ct2-float16` modelini kullanır. Model bir kez indirilir ve internet olmadan çalışır.
+
+```bash
+# Bağımlılıkları kur
+pip install ctranslate2 sentencepiece huggingface_hub
+
+# Model dosyalarını indir (yaklaşık 472 MB)
+hf download ooeoeo/opus-mt-tc-big-en-tr-ct2-float16 \
+  --local-dir ~/.kelimeogren-offline-models/opus-en-tr-ct2
+
+# Model dizinini ayarla
+export KELIMEOGREN_OFFLINE_MODEL="$HOME/.kelimeogren-offline-models/opus-en-tr-ct2"
+```
+
+Model dizininde şu dosyalar bulunmalıdır: `model.bin`, `config.json`, `shared_vocabulary.json`, `source.spm`, `target.spm`.
+
+`KELIMEOGREN_OFFLINE_MODEL` değişkenini kalıcı yapmak için satırı `~/.bashrc` dosyasına ekleyin. Testler bu değişken ayarlı değilse atlanır.
+
 ## 🧪 Test Çalıştırma
 
 ```bash
