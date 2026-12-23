@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import threading
 
 
 class OfflineTranslator:
@@ -71,6 +72,7 @@ class OfflineTranslator:
         self.eos_token = "</s>"
         self.auto_add_source_eos = False
         self._cache = {}
+        self._cache_lock = threading.Lock()
         self._load()
 
     def _load(self):
@@ -108,8 +110,10 @@ class OfflineTranslator:
 
     def translate(self, text):
         key = text.strip()
-        if key in self._cache:
-            return self._cache[key]
+        with self._cache_lock:
+            cached = self._cache.get(key)
+        if cached is not None:
+            return cached
         tokens = self.encode(text)
         if not tokens:
             raise ValueError("Translation input is empty.")
@@ -118,7 +122,8 @@ class OfflineTranslator:
             raise RuntimeError("Offline translation returned no result.")
         output_tokens = results[0].hypotheses[0]
         result = self.decode(output_tokens)
-        self._cache[key] = result
+        with self._cache_lock:
+            self._cache[key] = result
         return result
 
     def translate_batch(self, texts):
@@ -126,4 +131,5 @@ class OfflineTranslator:
 
     def clear_cache(self):
         """Çeviri önbelleğini temizler."""
-        self._cache.clear()
+        with self._cache_lock:
+            self._cache.clear()
