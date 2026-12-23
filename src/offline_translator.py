@@ -17,7 +17,7 @@ class OfflineTranslator:
     )
     REQUIRED_MODULES = ("ctranslate2", "sentencepiece")
     DEFAULT_MODEL_PATH = os.path.join(
-        "~", ".kelimeogren-offline-models", "opus-en-tr-ct2"
+        os.path.expanduser("~"), ".kelimeogren-offline-models", "opus-en-tr-ct2"
     )
 
     @classmethod
@@ -70,6 +70,7 @@ class OfflineTranslator:
         self.target_spm = None
         self.eos_token = "</s>"
         self.auto_add_source_eos = False
+        self._cache = {}
         self._load()
 
     def _load(self):
@@ -106,6 +107,9 @@ class OfflineTranslator:
         return self.target_spm.decode(tokens)
 
     def translate(self, text):
+        key = text.strip()
+        if key in self._cache:
+            return self._cache[key]
         tokens = self.encode(text)
         if not tokens:
             raise ValueError("Translation input is empty.")
@@ -113,7 +117,13 @@ class OfflineTranslator:
         if not results or not results[0].hypotheses:
             raise RuntimeError("Offline translation returned no result.")
         output_tokens = results[0].hypotheses[0]
-        return self.decode(output_tokens)
+        result = self.decode(output_tokens)
+        self._cache[key] = result
+        return result
 
     def translate_batch(self, texts):
         return [self.translate(text) for text in texts]
+
+    def clear_cache(self):
+        """Çeviri önbelleğini temizler."""
+        self._cache.clear()

@@ -12336,24 +12336,26 @@ class MainApp:
         input_scroll = tk.Scrollbar(input_frame, command=input_text.yview)
         input_scroll.pack(side=tk.RIGHT, fill=tk.Y)
         input_text.config(yscrollcommand=input_scroll.set)
-        output_label = tk.Label(
-            win,
-            text="Model yükleniyor..." if translator is None else "Çeviri sonucu burada görünür.",
-            wraplength=500,
-            justify="left",
-            bg="#f8f9fa",
-        )
-        output_label.pack(pady=10)
+        output_text = tk.Text(win, width=60, height=5, font=("Arial", 11), wrap="word", bg="#f8f9fa", relief="flat")
+        output_text.pack(pady=10, padx=10)
+        output_text.insert("1.0", "Model yükleniyor..." if translator is None else "Çeviri sonucu burada görünür.")
+        output_text.config(state=tk.DISABLED)
+
+        def set_output(text):
+            output_text.config(state=tk.NORMAL)
+            output_text.delete("1.0", tk.END)
+            output_text.insert("1.0", text)
+            output_text.config(state=tk.DISABLED)
 
         def show_result(text):
             if not window_open():
                 return
-            output_label.config(text=text)
+            set_output(text)
             translate_button.config(state=tk.NORMAL)
 
         def on_model_ready():
             if window_open():
-                output_label.config(text="Çeviri sonucu burada görünür.")
+                set_output("Çeviri sonucu burada görünür.")
                 translate_button.config(state=tk.NORMAL)
 
         def on_load_error(message):
@@ -12367,7 +12369,7 @@ class MainApp:
             if not text or translator is None:
                 return
             translate_button.config(state=tk.DISABLED)
-            output_label.config(text="Çeviriliyor...")
+            set_output("Çeviriliyor...")
 
             def worker():
                 try:
@@ -12379,8 +12381,10 @@ class MainApp:
 
             threading.Thread(target=worker, daemon=True).start()
 
+        button_row = tk.Frame(win, bg="#f8f9fa")
+        button_row.pack(pady=10)
         translate_button = tk.Button(
-            win,
+            button_row,
             text="Çevir",
             command=do_translate,
             font=("Arial", 11),
@@ -12388,7 +12392,26 @@ class MainApp:
             fg="white",
             state=tk.NORMAL if translator is not None else tk.DISABLED,
         )
-        translate_button.pack(pady=10)
+        translate_button.pack(side=tk.LEFT, padx=5)
+
+        def copy_result():
+            try:
+                text = output_text.get("1.0", tk.END).strip()
+                self.root.clipboard_clear()
+                self.root.clipboard_append(text)
+            except tk.TclError:
+                pass
+
+        tk.Button(
+            button_row,
+            text="Kopyala",
+            command=copy_result,
+            font=("Arial", 11),
+            bg="#2980b9",
+            fg="white",
+            padx=10,
+            pady=2,
+        ).pack(side=tk.LEFT, padx=5)
 
         if translator is None:
             def load_model():
@@ -12899,10 +12922,26 @@ class MainApp:
         ).pack(anchor="w", pady=(0, 5))
         tr_text = tk.Text(frame, font=("Arial", 11), wrap="word", height=4, bg="#e8f6f3", relief="flat")
         tr_text.pack(fill="x", pady=(0, 15))
+
+        button_row = tk.Frame(frame, bg="#f8f9fa")
+        button_row.pack(pady=(10, 0))
+
+        def copy_translation():
+            try:
+                text = tr_text.get("1.0", tk.END).strip()
+                self.root.clipboard_clear()
+                self.root.clipboard_append(text)
+            except tk.TclError:
+                pass
+
         tk.Button(
-            frame, text="Kapat", command=win.destroy, font=("Arial", 11),
+            button_row, text="Kopyala", command=copy_translation, font=("Arial", 11),
+            bg="#2980b9", fg="white", padx=20, pady=5,
+        ).pack(side=tk.LEFT, padx=5)
+        tk.Button(
+            button_row, text="Kapat", command=win.destroy, font=("Arial", 11),
             bg="#e74c3c", fg="white", padx=20, pady=5,
-        ).pack(pady=(10, 0))
+        ).pack(side=tk.LEFT, padx=5)
 
         def show_result(result=None, error=None):
             try:
@@ -12912,8 +12951,10 @@ class MainApp:
                     text="Çevrimdışı çeviri başarısız oldu." if error
                     else "AI sağlayıcısı yok. Çevrimdışı model kullanıldı."
                 )
+                tr_text.config(state=tk.NORMAL)
+                tr_text.delete("1.0", tk.END)
                 tr_text.insert("1.0", f"Hata: {error}" if error else (result or ""))
-                tr_text.config(state="disabled")
+                tr_text.config(state=tk.DISABLED)
             except tk.TclError:
                 pass
 
