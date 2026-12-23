@@ -12320,8 +12320,13 @@ class MainApp:
                 pass
 
         tk.Label(win, text="İngilizce Metin:", font=("Arial", 12, "bold"), bg="#f8f9fa").pack(pady=10)
-        input_entry = tk.Entry(win, width=60, font=("Arial", 11))
-        input_entry.pack(pady=5)
+        input_frame = tk.Frame(win, bg="#f8f9fa")
+        input_frame.pack(pady=5)
+        input_text = tk.Text(input_frame, width=60, height=4, font=("Arial", 11), wrap="word")
+        input_text.pack(side=tk.LEFT)
+        input_scroll = tk.Scrollbar(input_frame, command=input_text.yview)
+        input_scroll.pack(side=tk.RIGHT, fill=tk.Y)
+        input_text.config(yscrollcommand=input_scroll.set)
         output_label = tk.Label(
             win,
             text="Model yükleniyor..." if translator is None else "Çeviri sonucu burada görünür.",
@@ -12349,7 +12354,7 @@ class MainApp:
             messagebox.showerror("Hata", f"Çevrimdışı çeviri modeli bulunamadı:\n{message}")
 
         def do_translate():
-            text = input_entry.get().strip()
+            text = input_text.get("1.0", tk.END).strip()
             if not text or translator is None:
                 return
             translate_button.config(state=tk.DISABLED)
