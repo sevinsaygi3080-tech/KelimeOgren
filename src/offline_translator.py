@@ -6,7 +6,13 @@ import os
 class OfflineTranslator:
     """Loads a CTranslate2 OPUS-MT model and translates English text to Turkish."""
 
-    REQUIRED_FILES = ("model.bin", "source.spm", "target.spm")
+    REQUIRED_FILES = (
+        "model.bin",
+        "config.json",
+        "shared_vocabulary.json",
+        "source.spm",
+        "target.spm",
+    )
 
     def __init__(self, model_path=None):
         if model_path is None:
@@ -16,6 +22,7 @@ class OfflineTranslator:
                 "Offline model path is not set. "
                 "Set KELIMEOGREN_OFFLINE_MODEL to the model directory."
             )
+        model_path = os.fspath(model_path)
         if not os.path.isdir(model_path):
             raise FileNotFoundError(f"Offline model directory not found: {model_path}")
 
@@ -46,9 +53,12 @@ class OfflineTranslator:
         self.target_spm.load(os.path.join(self.model_path, "target.spm"))
 
     def encode(self, text):
-        if not text or not text.strip():
+        if not text:
             return []
-        return self.source_spm.encode(text)
+        text = text.strip()
+        if not text:
+            return []
+        return self.source_spm.encode(text, out_type=str)
 
     def decode(self, tokens):
         return self.target_spm.decode(tokens)
@@ -58,6 +68,8 @@ class OfflineTranslator:
         if not tokens:
             raise ValueError("Translation input is empty.")
         results = self.translator.translate_batch([tokens])
+        if not results or not results[0].hypotheses:
+            raise RuntimeError("Offline translation returned no result.")
         output_tokens = results[0].hypotheses[0]
         return self.decode(output_tokens)
 
