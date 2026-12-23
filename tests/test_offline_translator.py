@@ -7,7 +7,7 @@ import sys
 import tempfile
 import threading
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
@@ -33,6 +33,45 @@ class TestOfflineTranslator(unittest.TestCase):
     def test_translate_hello_world(self):
         result = self.translator.translate("Hello world.")
         self.assertEqual(result.strip(), "Merhaba dünya.")
+
+
+class TestOfflineTranslatorErrors(unittest.TestCase):
+    """Eksik paket/model hataları testleri (model gerekmez)."""
+
+    def test_missing_packages_error_message(self):
+        with patch.object(
+            OfflineTranslator, "missing_modules", return_value=["ctranslate2", "sentencepiece"]
+        ):
+            with self.assertRaises(RuntimeError) as ctx:
+                OfflineTranslator(persist_cache=False)
+        message = str(ctx.exception)
+        self.assertIn("Gerekli çevrimdışı çeviri paketleri eksik", message)
+        self.assertIn("ctranslate2, sentencepiece", message)
+        self.assertIn("pip install ctranslate2 sentencepiece", message)
+
+    def test_missing_model_folder_error_message(self):
+        with tempfile.TemporaryDirectory(prefix="offline-missing-model-") as tmp_dir:
+            missing_path = os.path.join(tmp_dir, "yok")
+            with patch.object(OfflineTranslator, "missing_modules", return_value=[]):
+                with self.assertRaises(FileNotFoundError) as ctx:
+                    OfflineTranslator(missing_path, persist_cache=False)
+        message = str(ctx.exception)
+        self.assertIn("Çevrimdışı model klasörü bulunamadı", message)
+        self.assertIn(missing_path, message)
+
+    def test_missing_model_files_error_message(self):
+        with tempfile.TemporaryDirectory(prefix="offline-incomplete-model-") as tmp_dir:
+            with open(os.path.join(tmp_dir, "model.bin"), "w", encoding="utf-8") as f:
+                f.write("x")
+            with patch.object(OfflineTranslator, "missing_modules", return_value=[]):
+                with self.assertRaises(FileNotFoundError) as ctx:
+                    OfflineTranslator(tmp_dir, persist_cache=False)
+            message = str(ctx.exception)
+            self.assertIn("eksik dosyalar var", message)
+            self.assertIn("config.json", message)
+            self.assertIn("source.spm", message)
+            self.assertIn(tmp_dir, message)
+            self.assertNotIn("model.bin", message)
 
 
 class TestOfflineTranslatorCache(unittest.TestCase):

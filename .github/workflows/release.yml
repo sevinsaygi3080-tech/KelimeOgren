@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Testleri çalıştır ve AppImage oluştur
+        run: ./docker_build.sh
+
+      - name: SHA-256 dosyasını oluştur
+        run: |
+          sha256sum KelimeOgren-v101-platform-independent-x86_64.AppImage \
+            > KelimeOgren-v101.sha256
+
+      - name: GitHub release oluştur ve varlıkları yükle
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              KelimeOgren-v101-platform-independent-x86_64.AppImage \
+              KelimeOgren-v101.sha256 \
+              --clobber
+          else
+            gh release create "$TAG" \
+              KelimeOgren-v101-platform-independent-x86_64.AppImage \
+              KelimeOgren-v101.sha256 \
+              --title "$TAG" \
+              --generate-notes
+          fi

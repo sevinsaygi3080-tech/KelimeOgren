@@ -98,8 +98,35 @@ NVIDIA NIM, OpenAI uyumlu `https://integrate.api.nvidia.com/v1` endpoint'i üzer
 ./docker_build.sh
 
 # Sonuç
-KelimeOgren-v101-platform-independent-x86_64.AppImage  (≈202 MB)
+KelimeOgren-v101-platform-independent-x86_64.AppImage  (≈227 MB)
 ```
+
+### Otomatik Sürüm
+
+`v*` biçiminde bir etiket push edildiğinde GitHub Actions testleri çalıştırır,
+AppImage ve SHA-256 dosyasını oluşturur ve GitHub release'e yükler:
+
+```bash
+git tag v1.0.2
+git push origin v1.0.2
+```
+
+### AppImage İndirme ve Doğrulama
+
+v1.0.1 sürümünün dosyaları GitHub release sayfasındadır:
+
+- `KelimeOgren-v101-platform-independent-x86_64.AppImage`
+- `KelimeOgren-v101.sha256`
+
+SHA-256 dosyasını ve AppImage'ı aynı klasöre indirin. Ardından özeti doğrulayın:
+
+```bash
+chmod +x KelimeOgren-v101-platform-independent-x86_64.AppImage
+sha256sum -c KelimeOgren-v101.sha256
+```
+
+Beklenen SHA-256:
+`64c40e0b46e813fed82f5d908b05fadbb632fdef5608d2199c398e945c3cec28`
 
 ### AppImage Çalıştırma
 
@@ -129,7 +156,7 @@ export KELIMEOGREN_OFFLINE_MODEL="$HOME/.kelimeogren-offline-models/opus-en-tr-c
 
 Model dizininde şu dosyalar bulunmalıdır: `model.bin`, `config.json`, `shared_vocabulary.json`, `source.spm`, `target.spm`.
 
-`KELIMEOGREN_OFFLINE_MODEL` değişkenini kalıcı yapmak için satırı `~/.bashrc` dosyasına ekleyin. Testler bu değişken ayarlı değilse atlanır.
+`KELIMEOGREN_OFFLINE_MODEL` değişkenini kalıcı yapmak için satırı `~/.bashrc` dosyasına ekleyin. Çeviri testi model klasörü veya gerekli paketler yoksa atlanır.
 
 ## 🧪 Test Çalıştırma
 
