@@ -51,6 +51,8 @@ RUN pip install --no-cache-dir \
         wordfreq>=3.0.0 \
         ollama>=0.1.0 \
         spacy>=3.8.0 \
+        ctranslate2>=4.0.0 \
+        sentencepiece>=0.2.0 \
         nltk>=3.9.0 \
         pytest>=8.0.0 \
         pytest-cov>=5.0.0
