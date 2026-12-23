@@ -12352,7 +12352,7 @@ class MainApp:
             self._offline_translation_window = None
             if window_open():
                 win.destroy()
-            messagebox.showerror("Hata", f"Çevrimdışı çeviri modeli bulunamadı:\n{message}")
+            messagebox.showerror("Çevrimdışı Çeviri Hatası", f"Çevrimdışı çeviri başlatılamadı:\n{message}")
 
         def do_translate():
             text = input_text.get("1.0", tk.END).strip()

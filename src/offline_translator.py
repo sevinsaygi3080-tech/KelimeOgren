@@ -1,5 +1,6 @@
 """Offline English-to-Turkish translation with a local CTranslate2 OPUS-MT model."""
 
+import importlib.util
 import json
 import os
 
@@ -14,18 +15,43 @@ class OfflineTranslator:
         "source.spm",
         "target.spm",
     )
+    REQUIRED_MODULES = ("ctranslate2", "sentencepiece")
+    DEFAULT_MODEL_PATH = os.path.join(
+        "~", ".kelimeogren-offline-models", "opus-en-tr-ct2"
+    )
+
+    @classmethod
+    def resolve_model_path(cls, model_path=None):
+        """Model yolunu belirler: verilen yol, ortam değişkeni veya varsayılan klasör."""
+        if model_path is None:
+            model_path = os.environ.get("KELIMEOGREN_OFFLINE_MODEL", "").strip()
+        if not model_path:
+            model_path = cls.DEFAULT_MODEL_PATH
+        return os.path.expanduser(os.fspath(model_path))
+
+    @classmethod
+    def missing_modules(cls):
+        """Eksik Python paketlerini döndürür."""
+        return [
+            name for name in cls.REQUIRED_MODULES
+            if importlib.util.find_spec(name) is None
+        ]
 
     def __init__(self, model_path=None):
-        if model_path is None:
-            model_path = os.environ.get("KELIMEOGREN_OFFLINE_MODEL")
-        if not model_path:
+        missing_modules = self.missing_modules()
+        if missing_modules:
             raise RuntimeError(
-                "Offline model path is not set. "
-                "Set KELIMEOGREN_OFFLINE_MODEL to the model directory."
+                "Gerekli çevrimdışı çeviri paketleri eksik: "
+                f"{', '.join(missing_modules)}.\n"
+                "Kurulum için şu komutu çalıştırın:\n"
+                f"pip install {' '.join(missing_modules)}"
             )
-        model_path = os.fspath(model_path)
+
+        model_path = self.resolve_model_path(model_path)
         if not os.path.isdir(model_path):
-            raise FileNotFoundError(f"Offline model directory not found: {model_path}")
+            raise FileNotFoundError(
+                f"Çevrimdışı model klasörü bulunamadı: {model_path}"
+            )
 
         missing = [
             name
@@ -34,7 +60,8 @@ class OfflineTranslator:
         ]
         if missing:
             raise FileNotFoundError(
-                f"Offline model files missing: {', '.join(missing)}"
+                "Çevrimdışı model klasöründe eksik dosyalar var: "
+                f"{', '.join(missing)}\nKlasör: {model_path}"
             )
 
         self.model_path = model_path
