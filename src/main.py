@@ -12301,18 +12301,13 @@ class MainApp:
                     return
             except tk.TclError:
                 pass
-        self._offline_translation_window = None
 
+        self._offline_translation_window = None
         win = tk.Toplevel(self.root)
         self._offline_translation_window = win
         win.title("Çevrimdışı Çeviri")
         win.configure(bg="#f8f9fa")
-
-        def on_close():
-            self._offline_translation_window = None
-            win.destroy()
-
-        win.protocol("WM_DELETE_WINDOW", on_close)
+        win.protocol("WM_DELETE_WINDOW", lambda: (setattr(self, "_offline_translation_window", None), win.destroy()))
 
         def window_open():
             try:
@@ -12336,10 +12331,9 @@ class MainApp:
         input_text.config(yscrollcommand=input_scroll.set)
         if initial_text:
             input_text.insert("1.0", initial_text)
+
         output_text = tk.Text(win, width=60, height=5, font=("Arial", 11), wrap="word", bg="#f8f9fa", relief="flat")
         output_text.pack(pady=10, padx=10)
-        output_text.insert("1.0", "Çeviri sonucu burada görünür.")
-        output_text.config(state=tk.DISABLED)
 
         def set_output(text):
             output_text.config(state=tk.NORMAL)
@@ -12347,15 +12341,17 @@ class MainApp:
             output_text.insert("1.0", text)
             output_text.config(state=tk.DISABLED)
 
-        def show_result(text):
-            if not window_open():
-                return
-            set_output(text)
-            translate_button.config(state=tk.NORMAL)
+        ready_text = "Çeviri sonucu burada görünür."
+        loading_text = "Model yükleniyor..."
+        model_ready = self._offline_translator is not None
+        set_output(ready_text if model_ready else loading_text)
 
         def do_translate():
             text = input_text.get("1.0", tk.END).strip()
             if not text:
+                return
+            if self._offline_translator is None:
+                set_output(loading_text)
                 return
             translate_button.config(state=tk.DISABLED)
             set_output("Çeviriliyor...")
@@ -12370,40 +12366,58 @@ class MainApp:
 
             threading.Thread(target=worker, daemon=True).start()
 
+        def show_result(text):
+            if not window_open():
+                return
+            set_output(text)
+            translate_button.config(state=tk.NORMAL)
+
         button_row = tk.Frame(win, bg="#f8f9fa")
         button_row.pack(pady=10)
         translate_button = tk.Button(
-            button_row,
-            text="Çevir",
-            command=do_translate,
-            font=("Arial", 11),
-            bg="#3498db",
-            fg="white",
-            state=tk.NORMAL,
+            button_row, text="Çevir", command=do_translate,
+            font=("Arial", 11), bg="#3498db", fg="white",
+            state=(tk.NORMAL if model_ready else tk.DISABLED),
         )
         translate_button.pack(side=tk.LEFT, padx=5)
 
         def copy_result():
             try:
-                text = output_text.get("1.0", tk.END).strip()
                 self.root.clipboard_clear()
-                self.root.clipboard_append(text)
+                self.root.clipboard_append(output_text.get("1.0", tk.END).strip())
             except tk.TclError:
                 pass
 
-        tk.Button(
-            button_row,
-            text="Kopyala",
-            command=copy_result,
-            font=("Arial", 11),
-            bg="#2980b9",
-            fg="white",
-            padx=10,
-            pady=2,
-        ).pack(side=tk.LEFT, padx=5)
+        tk.Button(button_row, text="Kopyala", command=copy_result, font=("Arial", 11),
+                  bg="#2980b9", fg="white", padx=10, pady=2).pack(side=tk.LEFT, padx=5)
 
-        if initial_text:
-            win.after(100, do_translate)
+        if model_ready:
+            if initial_text:
+                win.after(100, do_translate)
+            return
+
+        def load_model():
+            try:
+                self._get_offline_translator()
+            except Exception as exc:
+                schedule(lambda msg=str(exc): on_load_error(msg))
+                return
+            schedule(on_loaded)
+
+        def on_loaded():
+            if not window_open():
+                return
+            translate_button.config(state=tk.NORMAL)
+            set_output(ready_text)
+            if initial_text:
+                win.after(100, do_translate)
+
+        def on_load_error(msg):
+            if not window_open():
+                return
+            set_output(f"Hata: {msg}")
+
+        threading.Thread(target=load_model, daemon=True).start()
 
     def load_file(self):
         file_path = filedialog.askopenfilename(
