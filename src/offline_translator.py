@@ -1,5 +1,6 @@
 """Offline English-to-Turkish translation with a local CTranslate2 OPUS-MT model."""
 
+import json
 import os
 
 
@@ -40,13 +41,24 @@ class OfflineTranslator:
         self.translator = None
         self.source_spm = None
         self.target_spm = None
+        self.eos_token = "</s>"
+        self.auto_add_source_eos = False
         self._load()
 
     def _load(self):
         import ctranslate2
         import sentencepiece as sp
 
-        self.translator = ctranslate2.Translator(self.model_path, device="cpu")
+        with open(
+            os.path.join(self.model_path, "config.json"), encoding="utf-8"
+        ) as config_file:
+            config = json.load(config_file)
+        self.eos_token = config.get("eos_token", "</s>")
+        self.auto_add_source_eos = bool(config.get("add_source_eos", False))
+
+        self.translator = ctranslate2.Translator(
+            self.model_path, device="cpu", compute_type="int8"
+        )
         self.source_spm = sp.SentencePieceProcessor()
         self.source_spm.load(os.path.join(self.model_path, "source.spm"))
         self.target_spm = sp.SentencePieceProcessor()
@@ -58,7 +70,10 @@ class OfflineTranslator:
         text = text.strip()
         if not text:
             return []
-        return self.source_spm.encode(text, out_type=str)
+        tokens = self.source_spm.encode(text, out_type=str)
+        if self.eos_token and not self.auto_add_source_eos:
+            tokens.append(self.eos_token)
+        return tokens
 
     def decode(self, tokens):
         return self.target_spm.decode(tokens)
