@@ -10865,6 +10865,7 @@ class MainApp:
         self.entries = []
         self._offline_translator = None
         self._offline_translation_window = None
+        self._offline_translator_lock = threading.Lock()
         self.explanation_viewer = WordExplanationViewer(self.root, data_loader=self.data_loader)
         self.explanation_viewer.set_ai_assistant(self.data_loader.ai_assistant)
         self.last_file_path = self.load_last_file_path()
@@ -12385,11 +12386,13 @@ class MainApp:
             def load_model():
                 nonlocal translator
                 try:
-                    translator = OfflineTranslator()
+                    with self._offline_translator_lock:
+                        if self._offline_translator is None:
+                            self._offline_translator = OfflineTranslator()
+                        translator = self._offline_translator
                 except Exception as exc:
                     schedule(lambda msg=str(exc): on_load_error(msg))
                     return
-                self._offline_translator = translator
                 schedule(on_model_ready)
 
             threading.Thread(target=load_model, daemon=True).start()
@@ -12864,6 +12867,85 @@ class MainApp:
             font=("Arial", 11), bg="#e74c3c", fg="white", padx=20, pady=5,
         ).pack(side=tk.LEFT, padx=5)
 
+    def _translate_sentence_offline(self, sentence):
+        """AI sağlayıcısı yokken cümleyi çevrimdışı modelle çevirir."""
+        loading = tk.Toplevel(self.root)
+        loading.title("Çevrimdışı Çeviri")
+        loading.geometry("350x120")
+        loading.configure(bg="#f8f9fa")
+        status_label = tk.Label(
+            loading, text="Model yükleniyor...", font=("Arial", 11), bg="#f8f9fa"
+        )
+        status_label.pack(expand=True, pady=20)
+        loading.update()
+
+        def set_status(text):
+            try:
+                if loading.winfo_exists():
+                    status_label.config(text=text)
+            except tk.TclError:
+                pass
+
+        def finish(result=None, error=None):
+            try:
+                if loading.winfo_exists():
+                    loading.destroy()
+            except tk.TclError:
+                pass
+            if error:
+                messagebox.showerror("Hata", f"Çevrimdışı çeviri başarısız oldu: {error}")
+                return
+            self._show_offline_translation(sentence, result)
+
+        def worker():
+            try:
+                with self._offline_translator_lock:
+                    if self._offline_translator is None:
+                        self._offline_translator = OfflineTranslator()
+                    translator = self._offline_translator
+                self.root.after(0, lambda: set_status("Çeviriliyor..."))
+                result = translator.translate(sentence)
+            except Exception as exc:
+                self.root.after(0, lambda msg=str(exc): finish(error=msg))
+                return
+            self.root.after(0, lambda res=result: finish(result=res))
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _show_offline_translation(self, sentence, translation):
+        """Çevrimdışı çeviri sonucunu gösterir."""
+        win = tk.Toplevel(self.root)
+        win.title("Çevrimdışı Çeviri")
+        win.geometry("650x380")
+        win.configure(bg="#f8f9fa")
+        frame = tk.Frame(win, bg="#f8f9fa", padx=20, pady=20)
+        frame.pack(fill="both", expand=True)
+        tk.Label(
+            frame,
+            text="AI sağlayıcısı yok. Çevrimdışı model kullanıldı.",
+            font=("Arial", 10), fg="#7f8c8d", bg="#f8f9fa",
+        ).pack(anchor="w", pady=(0, 10))
+        tk.Label(
+            frame, text="İngilizce Cümle:", font=("Arial", 12, "bold"),
+            fg="#2c3e50", bg="#f8f9fa",
+        ).pack(anchor="w", pady=(0, 5))
+        orig_text = tk.Text(frame, font=("Arial", 11), wrap="word", height=4, bg="#f8f9fa", relief="flat")
+        orig_text.pack(fill="x", pady=(0, 15))
+        orig_text.insert("1.0", sentence)
+        orig_text.config(state="disabled")
+        tk.Label(
+            frame, text="Türkçe Çeviri:", font=("Arial", 12, "bold"),
+            fg="#27ae60", bg="#f8f9fa",
+        ).pack(anchor="w", pady=(0, 5))
+        tr_text = tk.Text(frame, font=("Arial", 11), wrap="word", height=4, bg="#e8f6f3", relief="flat")
+        tr_text.pack(fill="x", pady=(0, 15))
+        tr_text.insert("1.0", translation or "")
+        tr_text.config(state="disabled")
+        tk.Button(
+            frame, text="Kapat", command=win.destroy, font=("Arial", 11),
+            bg="#e74c3c", fg="white", padx=20, pady=5,
+        ).pack(pady=(10, 0))
+
     def open_sentence_analysis(self):
         """Cümle analizi penceresi - AI'ye gönderir"""
         sentence_window = tk.Toplevel(self.root)
@@ -12905,11 +12987,9 @@ class MainApp:
                     sentence_window.destroy()
                     self.show_saved_sentence_analysis(saved)
                 else:
-                    messagebox.showwarning(
-                        "Uyarı",
-                        "AI kapalı (çevrimdışı) ve bu cümle için kayıtlı analiz yok.\n"
-                        "Yeni analiz için API key gerekli!",
-                    )
+                    # Kayıtlı analiz yoksa çevrimdışı model ile çevir
+                    sentence_window.destroy()
+                    self._translate_sentence_offline(sentence)
                 return
             
             sentence_window.destroy()
