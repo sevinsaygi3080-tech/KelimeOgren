@@ -126,9 +126,6 @@ class OfflineTranslator:
             self._cache[key] = result
         return result
 
-    def translate_batch(self, texts):
-        return [self.translate(text) for text in texts]
-
     def clear_cache(self):
         """Çeviri önbelleğini temizler."""
         with self._cache_lock:
