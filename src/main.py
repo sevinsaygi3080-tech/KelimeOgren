@@ -12284,11 +12284,10 @@ class MainApp:
 
     def _get_offline_translator(self):
         """Çevrimdışı çeviriciyi bir kez yükler ve önbellekten döndürür."""
-        if self._offline_translator is None:
-            with self._offline_translator_lock:
-                if self._offline_translator is None:
-                    self._offline_translator = OfflineTranslator()
-        return self._offline_translator
+        with self._offline_translator_lock:
+            if self._offline_translator is None:
+                self._offline_translator = OfflineTranslator()
+            return self._offline_translator
 
     def open_offline_translation(self, initial_text=None):
         """Çevrimdışı OPUS-MT modeliyle İngilizce metni Türkçeye çevirir."""
@@ -12348,10 +12347,7 @@ class MainApp:
 
         def do_translate():
             text = input_text.get("1.0", tk.END).strip()
-            if not text:
-                return
-            if self._offline_translator is None:
-                set_output(loading_text)
+            if not text or self._offline_translator is None:
                 return
             translate_button.config(state=tk.DISABLED)
             set_output("Çeviriliyor...")
@@ -12360,9 +12356,9 @@ class MainApp:
                 try:
                     result = self._get_offline_translator().translate(text)
                 except Exception as exc:
-                    schedule(lambda msg=str(exc): show_result(f"Hata: {msg}"))
+                    schedule(lambda m=str(exc): show_result(f"Hata: {m}"))
                     return
-                schedule(lambda res=result: show_result(res))
+                schedule(lambda r=result: show_result(r))
 
             threading.Thread(target=worker, daemon=True).start()
 
@@ -12391,9 +12387,12 @@ class MainApp:
         tk.Button(button_row, text="Kopyala", command=copy_result, font=("Arial", 11),
                   bg="#2980b9", fg="white", padx=10, pady=2).pack(side=tk.LEFT, padx=5)
 
-        if model_ready:
+        def auto_translate():
             if initial_text:
                 win.after(100, do_translate)
+
+        if model_ready:
+            auto_translate()
             return
 
         def load_model():
@@ -12409,8 +12408,7 @@ class MainApp:
                 return
             translate_button.config(state=tk.NORMAL)
             set_output(ready_text)
-            if initial_text:
-                win.after(100, do_translate)
+            auto_translate()
 
         def on_load_error(msg):
             if not window_open():

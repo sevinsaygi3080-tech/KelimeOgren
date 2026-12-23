@@ -78,7 +78,8 @@ class OfflineTranslator:
             self.MAX_CACHE_ENTRIES if max_cache_entries is None else max_cache_entries
         )
         self._load()
-        self._load_disk_cache()
+        if self._cache_path:
+            self._load_disk_cache()
 
     def _load(self):
         import ctranslate2
@@ -114,9 +115,10 @@ class OfflineTranslator:
         if not isinstance(bucket, dict):
             return
         with self._cache_lock:
-            for key, value in bucket.items():
-                if isinstance(key, str) and isinstance(value, str):
-                    self._cache[key] = value
+            self._cache.update(
+                {k: v for k, v in bucket.items()
+                 if isinstance(k, str) and isinstance(v, str)}
+            )
             self._trim_cache_unlocked()
 
     def _save_disk_cache(self):
@@ -136,11 +138,10 @@ class OfflineTranslator:
                     json.dump(data, f, ensure_ascii=False)
                 os.replace(tmp_path, self._cache_path)
             finally:
-                if os.path.exists(tmp_path):
-                    try:
-                        os.remove(tmp_path)
-                    except OSError:
-                        pass
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
         except OSError:
             pass
 
@@ -167,10 +168,10 @@ class OfflineTranslator:
     def translate(self, text):
         key = (text or "").strip()
         with self._cache_lock:
-            cached = self._cache.get(key)
-            if cached is not None:
-                self._cache[key] = self._cache.pop(key)
-                return cached
+            if key in self._cache:
+                value = self._cache.pop(key)
+                self._cache[key] = value
+                return value
 
         tokens = self.encode(key)
         if not tokens:
