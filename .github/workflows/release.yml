@@ -15,12 +15,19 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Testleri çalıştır ve AppImage oluştur
-        run: ./docker_build.sh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          VERSION="${VERSION//./}"
+          APPIMAGE_NAME="KelimeOgren-v${VERSION}-platform-independent-x86_64.AppImage"
+          SHA_NAME="KelimeOgren-v${VERSION}.sha256"
+          echo "APPIMAGE_NAME=${APPIMAGE_NAME}" >> "$GITHUB_ENV"
+          echo "SHA_NAME=${SHA_NAME}" >> "$GITHUB_ENV"
+          APPIMAGE_NAME="${APPIMAGE_NAME}" ./docker_build.sh
 
       - name: SHA-256 dosyasını oluştur
-        run: |
-          sha256sum KelimeOgren-v101-platform-independent-x86_64.AppImage \
-            > KelimeOgren-v101.sha256
+        run: sha256sum "$APPIMAGE_NAME" > "$SHA_NAME"
 
       - name: GitHub release oluştur ve varlıkları yükle
         env:
@@ -28,14 +35,9 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" \
-              KelimeOgren-v101-platform-independent-x86_64.AppImage \
-              KelimeOgren-v101.sha256 \
-              --clobber
+            gh release upload "$TAG" "$APPIMAGE_NAME" "$SHA_NAME" --clobber
           else
-            gh release create "$TAG" \
-              KelimeOgren-v101-platform-independent-x86_64.AppImage \
-              KelimeOgren-v101.sha256 \
+            gh release create "$TAG" "$APPIMAGE_NAME" "$SHA_NAME" \
               --title "$TAG" \
               --generate-notes
           fi

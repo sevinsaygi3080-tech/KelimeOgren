@@ -3,12 +3,18 @@
 # Testleri calistirir, bagimliliklari AppDir'e kurar, AppImage uretir ve yerel diske yazar.
 #
 # Kullanim: ./docker_build.sh
+# Dosya adi icin en yakin git etiketi kullanilir; APPIMAGE_NAME ile degistirilebilir.
 
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUTPUT_DIR="${APP_DIR}"
-APPIMAGE_NAME="KelimeOgren-v101-platform-independent-x86_64.AppImage"
+if [ -z "${APPIMAGE_NAME:-}" ]; then
+    TAG="$(git -C "${APP_DIR}" describe --tags --abbrev=0 2>/dev/null || echo v0)"
+    VERSION="${TAG#v}"
+    VERSION="${VERSION//./}"
+    APPIMAGE_NAME="KelimeOgren-v${VERSION}-platform-independent-x86_64.AppImage"
+fi
 IMAGE_NAME="kelimeogren-build:py313"
 
 echo "=========================================="

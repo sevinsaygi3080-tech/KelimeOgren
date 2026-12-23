@@ -97,7 +97,7 @@ NVIDIA NIM, OpenAI uyumlu `https://integrate.api.nvidia.com/v1` endpoint'i üzer
 # Docker ile (temiz, tutarlı ortam)
 ./docker_build.sh
 
-# Sonuç
+# Sonuç (dosya adı etiketten gelir; ör. v1.0.1)
 KelimeOgren-v101-platform-independent-x86_64.AppImage  (≈227 MB)
 ```
 
@@ -110,6 +110,10 @@ AppImage ve SHA-256 dosyasını oluşturur ve GitHub release'e yükler:
 git tag v1.0.2
 git push origin v1.0.2
 ```
+
+Dosya adları etiketteki sürümden üretilir: `v1.0.2` etiketi
+`KelimeOgren-v102-platform-independent-x86_64.AppImage` ve
+`KelimeOgren-v102.sha256` dosyalarını oluşturur.
 
 ### AppImage İndirme ve Doğrulama
 
