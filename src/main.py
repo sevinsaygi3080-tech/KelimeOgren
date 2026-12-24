@@ -40,7 +40,6 @@ from .dictionary import (
     WordExplanationViewer,
 )
 from .flashcards import DifficultySelection, FlashcardMode
-from .logic import build_personalization_report, first_entry_text, has_ai_client
 from .ui import AdvancedFeaturesWindow, MainApp, build_paragraph_context_ui
 
 __all__ = [
@@ -54,9 +53,6 @@ __all__ = [
     "EnhancedTableViewer",
     "ErrorAnalyzer",
     "FlashcardMode",
-    "build_personalization_report",
-    "first_entry_text",
-    "has_ai_client",
     "LearningStats",
     "MainApp",
     "PersonalizationEngine",

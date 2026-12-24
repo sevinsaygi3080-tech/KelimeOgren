@@ -13,7 +13,10 @@ import os
 # Tests dizinini path'e ekle
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from ai_format_engine import AIFormatEngine
+try:
+    from ai_format_engine import AIFormatEngine
+except ImportError:
+    from src.ai_format_engine import AIFormatEngine
 
 
 class TestAIFormatEngine(unittest.TestCase):
