@@ -1,5 +1,12 @@
 import os
 import sys
+import tempfile
+
+# Testler proje verisini (data/user) değiştirmesin diye geçici veri dizini kullan.
+os.environ.setdefault(
+    "KELIMEOGREN_DATA_DIR",
+    tempfile.mkdtemp(prefix="kelimeogren-test-data-"),
+)
 
 # Test modüllerinin src/ altındaki modülleri bulabilmesi için.
 _SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
