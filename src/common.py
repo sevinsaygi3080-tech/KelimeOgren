@@ -53,6 +53,12 @@ def _zeyrek_analyze_word(word: str) -> list:
 if os.environ.get("KELIMEOGREN_DATA_DIR"):
     DATA_DIR = os.environ.get("KELIMEOGREN_DATA_DIR")
     USER_DIR = DATA_DIR  # AppImage'de user data doğrudan burada
+elif "pytest" in sys.modules or "unittest" in sys.modules:
+    # Test çalıştırmasında proje verisini değiştirmemek için geçici dizin kullan.
+    import tempfile
+
+    DATA_DIR = tempfile.mkdtemp(prefix="kelimeogren-test-data-")
+    USER_DIR = DATA_DIR
 else:
     # Normal çalıştırma - script dizininde data klasörü.
     # Kod src/ altından çalıştırılıyorsa proje kökündeki data klasörünü kullan.

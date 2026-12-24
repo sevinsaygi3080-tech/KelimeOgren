@@ -58,39 +58,12 @@ class WordEntry:
 
 _STATS_RESERVED_KEYS = frozenset({'_streak', '_last_study_date', 'session_words'})
 
-class PersonalizationEngine:
-    """Offline ML: öğrenme istatistiklerinden her kelime için başarı oranı
-    (correct/total) hesaplar ve en düşük başarı oranı önce sıralar."""
+# PersonalizationEngine mantığı src/logic.py'de tutulur; geriye dönük uyumluluk için yeniden dışa aktarılır.
+try:
+    from .logic import PersonalizationEngine  # noqa: F401
+except ImportError:
+    from logic import PersonalizationEngine  # noqa: F401
 
-    def __init__(self, stats: dict):
-        self.stats = stats if isinstance(stats, dict) else {}
-
-    def score(self, word: str) -> Optional[float]:
-        if not isinstance(word, str):
-            return None
-        data = self.stats.get(word.lower().strip())
-        if not isinstance(data, dict):
-            return None
-        try:
-            total = int(data.get("total", 0) or 0)
-            correct = int(data.get("correct", 0) or 0)
-        except (TypeError, ValueError):
-            return None
-        if total <= 0:
-            return None
-        return round(correct / total, 2)
-
-    def rank(self, words) -> list:
-        with_data = []
-        without_data = []
-        for word in words:
-            score = self.score(word)
-            if score is None:
-                without_data.append(word)
-            else:
-                with_data.append((score, word))
-        with_data.sort(key=lambda item: item[0])
-        return [word for _, word in with_data] + without_data
 
 class BackupManager:
     """Kullanıcı verilerinin (kelime dosyaları, istatistikler, açıklamalar)

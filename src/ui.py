@@ -21,7 +21,6 @@ from .common import _make_scoped_scroll, data_path, logger
 from .data_loader import (
     BackupManager,
     LearningStats,
-    PersonalizationEngine,
     WordDataLoader,
 )
 from .dictionary import (
@@ -31,6 +30,7 @@ from .dictionary import (
     WordExplanationViewer,
 )
 from .flashcards import DifficultySelection
+from .logic import build_personalization_report, first_entry_text, has_ai_client
 from .offline_translator import OfflineTranslator
 
 def build_paragraph_context_ui(parent, ai_assistant, window):
@@ -1691,29 +1691,15 @@ class MainApp:
             messagebox.showwarning("Uyarı", "Önce bir dosya yükleyin.")
             return
         stats = getattr(getattr(self, "learning_stats", None), "stats", None) or {}
-        engine = PersonalizationEngine(stats)
-        words = [entry.english for entry in self.entries if hasattr(entry, "english")]
-        ranked = engine.rank(words)
-        lines = ["🎯 ML Kişiselleştirme (offline, öğrenme istatistiklerinden)"]
-        if not ranked:
-            lines.append("İstatistik bulunamadı; sıralama yok.")
-        for word in ranked:
-            score = engine.score(word)
-            if score is None:
-                lines.append(f"- {word} (veri yok)")
-            else:
-                lines.append(f"- {word} (başarı: {score:.0%})")
-        messagebox.showinfo("ML Kişiselleştirme", "\n".join(lines))
+        report = build_personalization_report(self.entries, stats)
+        messagebox.showinfo("ML Kişiselleştirme", report)
 
     def speak_first_entry(self):
         """İlk yüklenen kelimenin anlamını sistem TTS ile okur."""
         if not self.entries:
             messagebox.showwarning("Uyarı", "Önce bir dosya yükleyin.")
             return
-        entry = self.entries[0]
-        text = getattr(entry, "turkish", "") or ""
-        if not text:
-            text = getattr(entry, "english", "") or ""
+        text = first_entry_text(self.entries)
         if not text:
             return
         tts = TTSManager()
@@ -1974,12 +1960,7 @@ class MainApp:
     def _has_ai_client(self) -> bool:
         """En az bir AI sağlayıcısı hazır mı?"""
         ai = getattr(self.data_loader, "ai_assistant", None)
-        if not ai:
-            return False
-        has_provider = getattr(ai, "has_available_provider", None)
-        if callable(has_provider):
-            return has_provider()
-        return bool(ai.cohere_client or ai.ollama_client or ai.groq_client or ai.nim_client)
+        return has_ai_client(ai)
 
     def open_ai_features(self):
         if not self.entries:
