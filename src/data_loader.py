@@ -58,13 +58,6 @@ class WordEntry:
 
 _STATS_RESERVED_KEYS = frozenset({'_streak', '_last_study_date', 'session_words'})
 
-# PersonalizationEngine mantığı src/logic.py'de tutulur; geriye dönük uyumluluk için yeniden dışa aktarılır.
-try:
-    from .logic import PersonalizationEngine  # noqa: F401
-except ImportError:
-    from logic import PersonalizationEngine  # noqa: F401
-
-
 class BackupManager:
     """Kullanıcı verilerinin (kelime dosyaları, istatistikler, açıklamalar)
     sıkıştırılmış yedeğini alır ve geri yükler. API anahtarları yedeğe girmez."""

@@ -28,10 +28,10 @@ from .data_loader import (
     BackupManager,
     CacheManager,
     LearningStats,
-    PersonalizationEngine,
     WordDataLoader,
     WordEntry,
 )
+from .logic import PersonalizationEngine
 from .dictionary import (
     DictionaryGenerator,
     EnhancedTableViewer,
