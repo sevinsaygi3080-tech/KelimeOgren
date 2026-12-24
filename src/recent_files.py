@@ -13,14 +13,13 @@ class RecentFilesMixin:
             if os.path.exists(data_path("recent_files.txt")):
                 with open(data_path("recent_files.txt"), 'r', encoding='utf-8') as f:
                     recent_files = [line.strip() for line in f if line.strip()]
-            if file_path in recent_files:
-                recent_files.remove(file_path)
+            recent_files = [path for path in recent_files if path != file_path]
             recent_files.insert(0, file_path)
             recent_files = recent_files[:5]
             with open(data_path("recent_files.txt"), 'w', encoding='utf-8') as f:
                 for path in recent_files:
                     f.write(path + '\n')
-        except (OSError, PermissionError, FileNotFoundError) as e:
+        except OSError as e:
             logger.warning(f"Hata: {e}")
 
     def get_recent_files(self) -> list:
@@ -29,7 +28,7 @@ class RecentFilesMixin:
             if os.path.exists(data_path("recent_files.txt")):
                 with open(data_path("recent_files.txt"), 'r', encoding='utf-8') as f:
                     return [line.strip() for line in f if line.strip() and os.path.exists(line.strip())]
-        except (OSError, PermissionError, FileNotFoundError) as e:
+        except OSError as e:
             logger.warning(f"Hata: {e}")
         return []
 
@@ -50,5 +49,5 @@ class RecentFilesMixin:
             # Kaldırılan dosya "son açılan" ise otomatik yükleme kaydını da temizle
             if getattr(self, 'last_file_path', None) == file_path:
                 self.last_file_path = None
-        except (OSError, PermissionError, FileNotFoundError) as e:
+        except OSError as e:
             logger.warning(f"Son dosya listeden kaldırılamadı: {e}")
