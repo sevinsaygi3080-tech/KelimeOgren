@@ -23,44 +23,6 @@ class AIFormatEngine:
     - Metin formatlı veriler
     """
     
-    def __init__(self):
-        """AI Format Engine'i başlatır."""
-        self._tomllib = None
-        self._init_tomllib()
-
-    def _init_tomllib(self) -> None:
-        """TOML okuyucusunu hazırlar."""
-        try:
-            import tomllib
-        except ImportError:
-            try:
-                import tomli as tomllib
-            except ImportError:
-                logger.warning("TOML okuyucu yok - sadece regex bazlı parsing kullanılacak")
-                return
-        self._tomllib = tomllib
-    
-    def parse_toml(self, text: str) -> Dict[str, Any]:
-        """
-        Metni TOML olarak ayrıştırır.
-        
-        Args:
-            text: TOML formatında metin
-            
-        Returns:
-            Ayrıştırılmış veri sözlüğü
-        """
-        if not text or self._tomllib is None:
-            return {}
-        
-        try:
-            # Markdown fence'leri temizle
-            clean_text = re.sub(r"```[a-z]*\n?", "", text).strip()
-            return self._tomllib.loads(clean_text)
-        except Exception as e:
-            logger.debug(f"TOML ayrıştırma hatası: {e}")
-            return {}
-
     @staticmethod
     def _extract_field(block: str, field: str) -> str:
         """Bir { } bloğundaki alan değerini döndürür."""
@@ -213,13 +175,4 @@ class AIFormatEngine:
         return len(text.strip()) >= 10
 
 
-# Modül düzeyinde örnek
-_engine_instance = None
 
-
-def get_format_engine() -> AIFormatEngine:
-    """Global AIFormatEngine örneğini döndürür (singleton)."""
-    global _engine_instance
-    if _engine_instance is None:
-        _engine_instance = AIFormatEngine()
-    return _engine_instance

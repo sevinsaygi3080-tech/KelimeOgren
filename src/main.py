@@ -1685,19 +1685,6 @@ class CacheManager:
             logger.error(f"Cache okunamadı: {e}")
             return {}
 
-    def _backup_corrupt_cache(self) -> None:
-        """Bozuk cache dosyasını yedekle."""
-        try:
-            backup = self.cache_file + f".corrupt_{int(time.time())}"
-            import shutil
-            shutil.copy2(self.cache_file, backup)
-            logger.info(f"Bozuk cache yedeklendi: {backup}")
-        except OSError:
-            pass
-
-    def load_cache(self) -> dict:
-        """Geriye dönük uyumluluk alias'ı. Yeni kod _load_from_disk kullanmalı."""
-        return self.cache
 
     def save_cache(self) -> None:
         """Önbelleği dosyaya kaydeder (atomik write)."""
@@ -1729,9 +1716,6 @@ class CacheManager:
         with self._lock:
             return self.cache.get(key)
 
-    def get_key(self, key: str) -> Optional[Any]:
-        """get() için alias - API tutarsızlığı için"""
-        return self.get(key)
 
     def set(self, key: str, value: Any):
         """Bir anahtar-değer çiftini önbelleğe ekler ve dirty flag ayarlar."""
@@ -3653,11 +3637,6 @@ temperature = 0.3
                 logger.error(f"NIM API hatası: {e}")
             raise
 
-    def is_proper_noun(self, word, sentence) -> bool:
-        prompt = f"""Cümle: '{sentence}'
-'{word}' kelimesi bir özel isim mi (kişi, yer, kuruluş adı)? Sadece 'evet' veya 'hayır' yanıtla."""
-        response = self.make_request(prompt, max_tokens=64, temperature=0.1)
-        return response and 'evet' in response.lower()
 
     def generate_example_sentences(self, word, count=3) -> str:
         """✅ GÜNCELLENDİ v99: max_tokens 2048 → 300"""
@@ -3687,14 +3666,6 @@ Zıt anlamlılar: kelime4, kelime5"""
         response = self.make_request(prompt, max_tokens=512, temperature=0.3, system=SYSTEM_PROMPT)
         return response or "Eş/zıt anlamlılar bulunamadı."
 
-    def analyze_learning_pattern(self, words, performance_data) -> str:
-        """✅ GÜNCELLENDİ v99: max_tokens 2048 → 512 + SYSTEM_PROMPT"""
-        prompt = f"""Kullanıcının kelime öğrenme performansını analiz et:
-        Öğrenilen kelimeler: {', '.join(words[:10])}
-        Performans verisi: {str(performance_data)}
-        Bu kullanıcı için öğrenme önerileri ve zorlandığı kelime türlerini tespit et."""
-        response = self.make_request(prompt, max_tokens=1024, system=SYSTEM_PROMPT)
-        return response or "Performans analizi mevcut değil."
 
     def generate_quiz_questions(self, words_list, difficulty="medium") -> str:
         """✅ GÜNCELLENDİ v99: Türkçe prompt + SYSTEM_PROMPT + optimize max_tokens"""
@@ -3868,9 +3839,6 @@ Genel Tavsiyeler:
         # Sınırla
         return str(max(1, min(10, difficulty)))
 
-    def generate_sentence_analysis(self, sentence) -> str:
-        """@deprecated: generate_enhanced_sentence_analysis kullanın"""
-        return self.generate_enhanced_sentence_analysis(sentence)
 
     def translate_paragraph_with_context(self, paragraph: str) -> str:
         """Paragraftaki kelimelerin cümle bağlamına göre Türkçe anlamlarını parantez içinde yazar.
@@ -4468,113 +4436,6 @@ class WordDataLoader:
         self.last_content_hash = None
         # STATS-FIX: LearningStats WordDataLoader'dan kaldırıldı - sadece KelimeOgrenApp'de kullanılır
 
-    def add_cefr_zeyrek_to_existing_toml(self, filename="kelimeler.toml") -> bool:
-        """Mevcut TOML dosyasındaki kelimelere CEFR seviyesi ve zeyrek dil ayrımı ekler"""
-        try:
-            filepath = data_path(filename)
-            if not os.path.exists(filepath):
-                logger.error(f"❌ Dosya bulunamadı: {filepath}")
-                return False
-            
-            with open(filepath, 'r', encoding='utf-8') as f:
-                content = f.read()
-            
-            lines = content.split('\n')
-            output_lines = []
-            current_word = None
-            
-            for i, line in enumerate(lines):
-                output_lines.append(line)
-                
-                # Kelime başlangıcını tespit et
-                if re.match(r'\[\[.*\.words\]\]', line):
-                    current_word = None
-                elif 'word = ' in line and current_word is None:
-                    # Kelimeyi çıkar
-                    match = re.search(r'word\s*=\s*"([^"]+)"', line)
-                    if match:
-                        current_word = match.group(1)
-
-                        already_has_fields = False
-                        for j in range(i + 1, min(i + 25, len(lines))):
-                            nxt = lines[j]
-                            if re.match(r'\[\[.*\.words\]\]', nxt) or 'word = ' in nxt:
-                                break
-                            if 'seviye = ' in nxt or 'zeyrek = ' in nxt:
-                                already_has_fields = True
-                                break
-                        
-                        # CEFR seviyesi hesapla
-                        cefr_level = "?"
-                        if WORDFREQ_AVAILABLE:
-                            try:
-                                score = zipf_frequency(current_word.lower(), 'en')
-                                if score >= 5.5: cefr_level = "A1"
-                                elif score >= 4.5: cefr_level = "A2"
-                                elif score >= 3.5: cefr_level = "B1"
-                                elif score >= 2.5: cefr_level = "B2"
-                                elif score >= 1.5: cefr_level = "C1"
-                                else: cefr_level = "C2"
-                            except (ImportError, ValueError, TypeError) as e:
-                                logger.debug(f"CEFR hesaplama hatası: {e}")
-
-                        # Zeyrek dil tespiti (Türkçe mi?)
-                        zeyrek_result = "false"
-                        analyzer = _get_zeyrek_analyzer()
-                        if analyzer:
-                            try:
-                                analysis = analyzer.analyze(current_word)
-                                # Daha doğru kontrol: Analiz sonucunun gerçekten Türkçe olduğunu doğrula
-                                if analysis and len(analysis) > 0:
-                                    # İlk analiz sonucunun kökünü kontrol et
-                                    first_parse_list = analysis[0]
-                                    if not first_parse_list:
-                                        continue
-                                    first_analysis = first_parse_list[0]
-                                    # ZEYREK Türkçe kelimeler için anlamlı morfolojik analiz döner
-                                    # İngilizce kelimeler için genellikle boş veya anlamsız sonuç döner
-                                    if hasattr(first_analysis, 'lemma') and first_analysis.lemma:
-                                        # Kök ve ekleri kontrol et - Türkçe karakterler içermeli
-                                        root = first_analysis.lemma
-                                        # Türkçe karakter kontrolü (ç, ğ, ı, ö, ş, ü)
-                                        turkish_chars = set('çğıöşüÇĞİÖŞÜ')
-                                        if any(char in turkish_chars for char in root.lower()):
-                                            zeyrek_result = "true"
-                                            logger.debug(f"✅ ZEYREK Türkçe tespiti: {current_word} -> {root}")
-                            except (AttributeError, TypeError, IndexError) as e:
-                                logger.debug(f"Zeyrek analiz hatası: {e}")
-
-                        # Seviye ve zeyrek alanlarını ekle
-                        if not already_has_fields:
-                            output_lines.append(f'seviye = "{cefr_level}"')
-                            output_lines.append(f'zeyrek = "{zeyrek_result}"')
-                        current_word = None  # İşlendi, sıfırla
-            
-            # Yedek oluştur
-            backup_path = filepath + '.backup'
-            with open(backup_path, 'w', encoding='utf-8') as f:
-                f.write(content)
-            logger.info(f"✅ Yedek oluşturuldu: {backup_path}")
-            
-            # Çıktıyı atomik olarak yaz
-            import tempfile
-            fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(filepath), suffix='.tmp')
-            try:
-                with os.fdopen(fd, 'w', encoding='utf-8') as f:
-                    f.write('\n'.join(output_lines))
-                os.replace(tmp_path, filepath)
-                logger.info(f"✅ TOML dosyası güncellendi: {filepath}")
-                return True
-            except (OSError, PermissionError, IOError) as e:
-                import contextlib
-                with contextlib.suppress(OSError):
-                    os.unlink(tmp_path)
-                raise
-        except (OSError, PermissionError, IOError, tomli.TOMLDecodeError) as e:
-            logger.error(f"❌ TOML dosyası güncellenemedi: {e}")
-            import traceback
-            logger.error(traceback.format_exc())
-            return False
 
     def get_enhanced_phonetic_pronunciation(self, word) -> str:
         """Gelişmiş fonetik telaffuz sistemi"""
@@ -4761,9 +4622,6 @@ class WordDataLoader:
             'context': context
         }
 
-    def test_enhanced_pronunciation(self) -> None:
-        """Gelişmiş telaffuz sistemini test et - DEVRE DIŞI (production'da kaldırıldı)"""
-        pass
 
     def set_api_key(self, api_key, provider=None) -> bool:
         """API key'i ayarla ve api_keys.toml'a kaydet.
@@ -5329,44 +5187,6 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
                 logger.error(f"Sık kelimeler yüklenemedi: {e}")
         return set()
 
-    def save_common_words_to_file(self, common_words) -> None:
-        file_path = data_path("common_words.txt")
-        existing = self.load_common_words_from_file()
-        updated = existing | {w.lower() for w in common_words}
-        with open(file_path, 'w', encoding='utf-8') as f:
-            f.write("# Bu dosya AI ile tespit edilen sık kullanılan kelimeleri içerir.\n")
-            for word in sorted(updated):
-                f.write(word + '\n')
-        logger.info(f"Sık kelimeler kaydedildi: {file_path} ({len(updated)} adet)")
-
-    def detect_common_words_with_ai(self, word_list, sample_size=20) -> set:
-        if not self.ai_assistant or not self.ai_assistant.has_available_provider():
-            logger.warning("AI kullanılamıyor: API key yok.")
-            return set()
-        filtered_words = [
-            w for w in word_list
-            if len(w) > 2 and w.isalpha() and w.lower() not in self.COMMON_WORDS
-        ]
-        if len(filtered_words) < 3:
-            return set()
-        sample = random.sample(filtered_words, min(sample_size, len(filtered_words)))
-        prompt = f"""
-        Aşağıdaki kelimelerin hangileri İngilizce'de çok sık kullanılan (yüksek frekanslı) kelimelerdir?
-        Sadece o kelimelerin ismini yaz, her birini yeni satırda, başka hiçbir açıklama ekleme.
-        Liste:
-        {', '.join(sample)}
-        """
-        response = self.ai_assistant.make_request(prompt, max_tokens=256, temperature=0.1)
-        detected = set()
-        if response:
-            lines = response.strip().split('\n')
-            for line in lines:
-                word = re.sub(r'^[-*•\s]+', '', line).strip().lower()
-                word = re.sub(r'[^a-z]', '', word)
-                if len(word) > 1 and word in [w.lower() for w in sample]:
-                    detected.add(word)
-            logger.info(f"AI ile tespit edilen sık kelimeler: {detected}")
-        return detected
 
     def _is_valid_kelime_toml_format(self, file_path: str) -> bool:
         """
@@ -6142,19 +5962,6 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
 
         return parsed
 
-    def process_sentence_analysis_result(self, sentence, analysis_result, provider="unknown") -> str:
-        """Cümle analizi sonucunu işle ve kaydet"""
-        try:
-            # Analizi otomatik kaydet (tek kayıt mekanizması)
-            success = self.save_sentence_analysis_to_toml(sentence, analysis_result, provider=provider)
-            if success:
-                logger.info("✅ Cümle analizi başarıyla kaydedildi")
-            else:
-                logger.warning("⚠️ Cümle analizi dosyaya kaydedilemedi")
-            return analysis_result
-        except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
-            logger.error(f"❌ Cümle analizi işlenemedi: {e}")
-            return f"Hata: Cümle analizi işlenemedi: {str(e)}"
 
     def save_ai_content_auto(self, word, content, content_type="general") -> None:
         """AI içeriğini sessizce otomatik kaydet - TOML formatında (düzyazı, markdown yok)"""
@@ -6207,25 +6014,6 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
             logger.error(f"AI içeriği kaydedilemedi: {e}")
             return False
 
-    def debug_cohere_parsing(self, content) -> None:
-        """Cohere parsing sorunlarını debug et"""
-        logger.debug("=== COHERE PARSING DEBUG ===")
-        
-        # Cümle çıkarımı
-        sentence = self.extract_english_sentence_universal(content)
-        logger.debug(f"Cümle bulundu: {sentence}")
-        
-        # Kelime çiftleri
-        word_pairs = self.extract_word_pairs_universal_enhanced(content)
-        logger.debug(f"Kelime çiftleri bulundu: {len(word_pairs)}")
-        for pair in word_pairs:
-            logger.debug(f"  - {pair['english']} = {pair['turkish']}")
-        
-        # Ham tablo verisi
-        table_matches = re.findall(r'\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|', content)
-        logger.debug(f"Ham tablo satırları: {len(table_matches)}")
-        for match in table_matches[:5]:  # İlk 5 satırı göster
-            logger.debug(f"  - {match}")
 
     def _is_header_or_separator_row(self, english: str, turkish: str, sentence: str) -> bool:
         """Header ve separator satırlarını tespit eder"""
@@ -6423,45 +6211,6 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
             logger.error(f"Kelimeler.toml parse hatası: {e}", exc_info=True)
             return []
 
-    def get_sentence_analysis_from_file(self, sentence: str) -> str:
-        """kelimeler.toml'den cümle analizini yeniden oluşturur.
-
-        Eski kod `analysis_result` anahtarını arıyordu — bu alan hiç yazılmıyor.
-        Yeni kod kaydedilen gerçek alanlardan metni yeniden inşa eder.
-        """
-        if not sentence:
-            return ""
-
-        search_norm = re.sub(r'\s+', ' ', sentence.strip().lower())
-
-        try:
-            filepath = data_path("kelimeler.toml")
-            if not os.path.exists(filepath):
-                return ""
-
-            data = self._load_toml_safe(filepath)
-            if not data:
-                return ""
-
-            logger.info(f"🔍 TOML'da {len(data)} entry aranıyor...")
-
-            for key, value in data.items():
-                if not isinstance(value, dict):
-                    continue
-                stored = value.get('original_sentence', '')
-                if not stored:
-                    continue
-                stored_norm = re.sub(r'\s+', ' ', stored.strip().lower())
-
-                if stored_norm == search_norm:
-                    logger.info(f"✅ Analiz bulundu: key={key}")
-                    return self._reconstruct_analysis_text(value)
-
-        except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
-            logger.warning(f"kelimeler.toml okuma hatası: {e}")
-
-        logger.info(f"⚠️ Analiz bulunamadı: '{sentence[:50]}...'")
-        return ""
 
     def _load_toml_safe(self, filepath: str) -> Optional[dict]:
         """TOML dosyasını yükler — tomllib (stdlib) → toml (3. parti) sırası.
@@ -6630,101 +6379,6 @@ class WordExplanationViewer:
     def set_ai_assistant(self, ai_assistant) -> None:
         self.ai_assistant = ai_assistant
 
-    def load_explanations_file(self) -> None:
-        file_path = filedialog.askopenfilename(
-            title="Kelime Açıklamaları Dosyasını Seçin",
-            filetypes=[("TOML files", "*.toml")])
-        if not file_path:
-            return False
-        return self.load_explanations_from_path(file_path)
-
-    def load_explanations_from_path(self, file_path) -> None:
-        if not file_path or not os.path.isfile(file_path):
-            return False
-        try:
-            with open(file_path, 'r', encoding='utf-8') as file:
-                content = file.read()
-            self.explanations = self.parse_explanations(content)
-            messagebox.showinfo("Başarılı", f"{len(self.explanations)} kelime açıklaması yüklendi!\n({os.path.basename(file_path)})")
-            return True
-        except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
-            messagebox.showerror("Hata", f"Açıklama dosyası okunurken hata oluştu: {e}")
-            return False
-
-    def parse_explanations(self, content) -> dict:
-        explanations = {}
-        word_pattern = re.compile(
-            r'''word\s*=\s*"([^"]+)"''',
-            re.IGNORECASE | re.DOTALL)
-        KNOWN_HEADERS = [
-            'Görsel İlişkilendirme',
-            'Açıklama',
-            'Eş Anlamlılar',
-            'Zıt Anlamlılar',
-            'Örnek Cümleler',
-            'Kullanıldığı Bağlamlar',
-            'Tohum Anlamı',
-        ]
-        header_pattern = '|'.join(re.escape(h) for h in KNOWN_HEADERS)
-        
-        for m in word_pattern.finditer(content):
-            word_raw = m.group(1).strip()
-            # Find content after word= line
-            start_idx = m.end()
-            next_word_match = word_pattern.search(content, start_idx)
-            if next_word_match:
-                block = content[start_idx:next_word_match.start()].strip()
-            else:
-                block = content[start_idx:].strip()
-            word = re.sub(r'[^\w\s]', '', word_raw).strip().lower()
-            word = word.split()[0] if word else ''
-            explanation_text = block
-            parts = re.split(rf'({header_pattern}):', block.strip(), flags=re.IGNORECASE)
-            sections = {}
-            i = 0
-            while i < len(parts):
-                part = parts[i].strip()
-                matched_header = None
-                for header in KNOWN_HEADERS:
-                    if part.lower() == header.lower():
-                        matched_header = header
-                        break
-                if matched_header and i + 1 < len(parts):
-                    sections[matched_header] = parts[i + 1].strip()
-                    i += 2
-                else:
-                    i += 1
-            parts_list = []
-            if sections.get('Görsel İlişkilendirme'):
-                parts_list.append("Görsel İlişkilendirme:\n" + sections['Görsel İlişkilendirme'])
-            if sections.get('Açıklama'):
-                parts_list.append("Açıklama:\n" + sections['Açıklama'])
-            explanation_text = "\n".join(parts_list) if parts_list else block.strip()
-            explanation_text = re.sub(r'\n{3,}', '\n', explanation_text)
-            explanation_text = explanation_text.strip()
-            if explanation_text and word:
-                explanations[word] = explanation_text
-        if not explanations:
-            alt_pattern = re.compile(r'word\s*=\s*"([^"]+)"', re.DOTALL | re.IGNORECASE)
-            alt_matches = list(alt_pattern.finditer(content))
-            for i, m in enumerate(alt_matches):
-                word = m.group(1).strip().lower()
-                word = re.sub(r'[^\w\s]', '', word).strip()
-                word = word.split()[0] if word else ''
-                # Find content after word= line
-                start_idx = m.end()
-                next_word_match = alt_matches[i + 1] if i + 1 < len(alt_matches) else None
-                if next_word_match:
-                    block = content[start_idx:next_word_match.start()].strip()
-                else:
-                    block = content[start_idx:].strip()
-                if len(block) > 10 and word:
-                    explanations[word] = block
-        normalized = {}
-        for k, v in explanations.items():
-            nk = ' '.join(k.split()).lower()
-            normalized[nk] = v.strip()
-        return normalized
 
     def clean_explanation_text(self, text) -> str:
         if not text:
@@ -6892,9 +6546,6 @@ class WordExplanationViewer:
             logger.error(f"❌ Birleşik açıklama kaydedilemedi: {e}")
             return False
 
-    def generate_explanations(self, word, local_content, ai_content) -> str:
-        """Yerel ve AI açıklamalarını birleştirerek otomatik kaydet"""
-        return self.save_combined_explanations(word, local_content, ai_content)
 
     def show_ai_content_popup(self, word, sentence):
         """AI içeriğini popup pencerede göster"""
@@ -7362,27 +7013,6 @@ class WordExplanationViewer:
             logger.warning(f"Kayıtlı Zaman Gezgini analizi okunamadı ({word}): {e}")
             return None
 
-    def batch_generate_explanations(self, word_list, batch_size=10) -> dict:
-        if not self.ai_assistant or not self.ai_assistant.has_available_provider():
-            return {}
-        cache_file = "ai_explanations_cache.toml"
-        cache = self.load_explanations_cache(cache_file)
-        words_to_process = [word for word in word_list if word.lower() not in cache]
-        if not words_to_process:
-            return cache
-        results = {}
-        for i in range(0, len(words_to_process), batch_size):
-            batch = words_to_process[i:i+batch_size]
-            prompt = self.create_batch_prompt(batch)
-            response = self.ai_assistant.make_request(prompt, max_tokens=4096, temperature=0.3)
-            if response:
-                batch_results = self.parse_batch_response(response, batch)
-                results.update(batch_results)
-                cache.update(batch_results)
-                self.save_explanations_cache(cache, cache_file)
-            else:
-                logger.warning(f"Toplu istek başarısız: {batch}")
-        return cache
 
     def create_batch_prompt(self, word_list) -> str:
         """✅ GÜNCELLENDİ v99: prompts_v99 modülü kullanılıyor - TOML formatı"""
@@ -7512,46 +7142,6 @@ Kelimeler:"""
         except (OSError, PermissionError) as e:
             logger.error(f"Önbellek kaydedilemedi: {e}")
 
-    def save_ai_explanations_to_toml(self, word_list, filename) -> bool:
-        """AI açıklamalarını data/user klasörüne TOML formatında kaydet"""
-        if not self.ai_assistant or not self.ai_assistant.has_available_provider():
-            messagebox.showerror("Hata", "AI aktif değil. API key gerekli.")
-            return False
-        try:
-            # filename sadece dosya adıysa data/user yoluna ekle
-            if not os.path.dirname(filename):
-                filename = data_path(filename)
-            cache = self.batch_generate_explanations(word_list, batch_size=10)
-            with open(filename, 'w', encoding='utf-8') as f:
-                f.write("# AI Üretilmiş Kelime Açıklamaları\n")
-                f.write("# Format: TOML (duzyazi, markdown yok)\n")
-                f.write("#\n")
-                for i, word in enumerate(word_list, 1):
-                    explanation_data = cache.get(word.lower().strip(), None)
-                    if not explanation_data:
-                        continue
-                    f.write(f"[{word.upper()}]\n")
-                    if explanation_data.get("visual_hint"):
-                        f.write(f'visual_hint = {_toml_str(explanation_data["visual_hint"])}\n')
-                    if explanation_data.get("explanation"):
-                        f.write(f'explanation = {_toml_str(explanation_data["explanation"])}\n')
-                    synonyms = explanation_data.get("synonyms", "")
-                    antonyms = explanation_data.get("antonyms", "")
-                    if synonyms:
-                        f.write(f'synonyms = "{synonyms}"\n')
-                    if antonyms:
-                        f.write(f'antonyms = "{antonyms}"\n')
-                    if explanation_data.get("examples"):
-                        f.write("examples = [\n")
-                        for ex in explanation_data["examples"]:
-                            f.write(f'  "{ex}",\n')
-                        f.write("]\n")
-                    f.write(f"\n")
-            messagebox.showinfo("Başarılı", f"{len(word_list)} kelime için AI açıklama oluşturuldu ve kaydedildi:\n📄 {filename}")
-            return True
-        except (OSError, PermissionError) as e:
-            messagebox.showerror("Hata", f"Dosya kaydedilemedi: {str(e)}")
-            return False
 
     # ✅ GÜNCELLENDİ: show_core_meaning metodunda model bilgisi gösterimi
     def show_core_meaning(self, word):
@@ -7856,21 +7446,6 @@ class TableViewer:
         logger.warning("❌ TOML Türkçe çeviri bulunamadı")
         return "Çeviri bulunamadı"
     
-    def is_grammar_description(self, text) -> bool:
-        """Metnin gramer açıklaması olup olmadığını kontrol et"""
-        if not text:
-            return False
-        text_lower = text.lower()
-        # Gramer yapısı göstergeleri
-        grammar_indicators = [
-            'bağlaç', 'katılım', 'participial', 'yapısı', 'ana cümle',
-            'np +', 'vp +', 'pp +', 'modal +', 'passive',
-            'noun phrase', 'verb phrase', 'prep phrase',
-            'subject +', 'object +', 'complement +',
-            'sıralı cümle', 'bileşik cümle', 'alt cümle',
-            'aktif çatı', 'edilgen çatı', 'dönüşlü çatı'
-        ]
-        return any(indicator in text_lower for indicator in grammar_indicators)
 
     def looks_like_english(self, text: str) -> bool:
         """True → İngilizce, False → Türkçe.
@@ -8408,29 +7983,6 @@ class EnhancedTableViewer(TableViewer):
         module = sys.modules[__name__]
         return module.extract_chunks_from_analysis(ai_result)
     
-    def generate_chunks_from_table(self, table_data) -> list:
-        """Auto-generate chunks from sentence elements"""
-        chunks = []
-        if not table_data:
-            return chunks
-        subjects, verbs, objects = [], [], []
-        for row in table_data:
-            elem = row.get('element', '').lower()
-            word, meaning = row.get('word', ''), row.get('meaning', '')
-            if any(e in elem for e in ['özne', 'subject']):
-                subjects.append((word, meaning))
-            elif any(e in elem for e in ['yüklem', 'fiil', 'verb']):
-                verbs.append((word, meaning))
-            elif any(e in elem for e in ['nesne', 'object']):
-                objects.append((word, meaning))
-        if subjects:
-            chunks.append({'chunk': ' '.join([s[0] for s in subjects]), 'meaning': ' '.join([s[1] for s in subjects]), 'number': len(chunks) + 1})
-        if verbs:
-            chunks.append({'chunk': ' '.join([v[0] for v in verbs]), 'meaning': ' '.join([v[1] for v in verbs]), 'number': len(chunks) + 1})
-        if objects:
-            chunks.append({'chunk': ' '.join([o[0] for o in objects]), 'meaning': ' '.join([o[1] for o in objects]), 'number': len(chunks) + 1})
-        logger.info(f"Auto chunks: {len(chunks)}")
-        return chunks
     
     def create_grammar_view(self, parent_frame, grammar_data) -> None:
         """Dilbilgisi görünümü oluştur"""
@@ -9151,33 +8703,6 @@ class AdvancedFeaturesWindow:
             except Exception as e:
                 logger.error(f"❌ AI içeriği kaydedilemedi: {e}")
 
-class DataExporter:
-    def __init__(self, entries):
-        self.entries = entries
-    
-    def export_to_anki(self, filename) -> bool:
-        try:
-            with open(filename, 'w', newline='', encoding='utf-8') as csvfile:
-                writer = csv.writer(csvfile, delimiter=';')
-                writer.writerow(['Front', 'Back', 'Example'])
-                for entry in self.entries:
-                    writer.writerow([entry.english if hasattr(entry, 'english') else "",
-                                   entry.turkish if hasattr(entry, 'turkish') else "",
-                                   entry.sentence if hasattr(entry, 'sentence') else ""])
-            return True
-        except Exception as e:
-            logger.error(f"Anki export hatası: {e}")
-            return False
-    
-    def export_to_quizlet(self, filename) -> bool:
-        try:
-            with open(filename, 'w', encoding='utf-8') as f:
-                for entry in self.entries:
-                    f.write(f"{entry.english}\t{entry.turkish}\n")
-            return True
-        except Exception as e:
-            logger.error(f"Quizlet export hatası: {e}")
-            return False
 
 class DifficultySelection:
     def __init__(self, root, entries, explanation_viewer, data_loader):
@@ -10786,62 +10311,6 @@ class FlashcardMode:
         return response or "Görsel ipucu üretilemedi."
 
 # Modül düzeyi sabit — her [[]] başlığı altında tek anahtar grubu
-_DEMO_TOML = """\
-[demo_sentence]
-original_sentence = "The quick brown fox jumps over the lazy dog."
-type = "sentence_analysis"
-translation = "Hızlı kahverengi tilki tembel köpeğin üzerinden atlar."
-grammar_structure = "Subject + Verb + Object"
-grammar_tense = "Simple Present"
-grammar_voice = "Active"
-
-[[demo_sentence.words]]
-word = "quick"
-meaning = "hızlı"
-element = "sıfat"
-
-[[demo_sentence.words]]
-word = "brown"
-meaning = "kahverengi"
-element = "sıfat"
-
-[[demo_sentence.words]]
-word = "fox"
-meaning = "tilki"
-element = "özne"
-
-[[demo_sentence.words]]
-word = "jumps"
-meaning = "zıplar"
-element = "yüklem"
-
-[[demo_sentence.words]]
-word = "over"
-meaning = "üzerinden"
-element = "edat"
-
-[[demo_sentence.words]]
-word = "lazy"
-meaning = "tembel"
-element = "sıfat"
-
-[[demo_sentence.words]]
-word = "dog"
-meaning = "köpek"
-element = "nesne"
-
-[[demo_sentence.chunk]]
-text = "The quick brown fox"
-meaning = "Hızlı kahverengi tilki (özne grubu)"
-
-[[demo_sentence.chunk]]
-text = "jumps over"
-meaning = "Üzerinden zıplar (eylem grubu)"
-
-[[demo_sentence.chunk]]
-text = "the lazy dog"
-meaning = "Tembel köpek (nesne grubu)"
-"""
 
 class MainApp:
     def __init__(self):
@@ -11337,9 +10806,6 @@ class MainApp:
         tk.Button(btn_frame4, text="♻️ Yedekten Geri Yükle", command=self.show_restore_dialog,
                  font=("Arial", 10), bg="#2980b9", fg="white", width=22, height=1).pack(side=tk.LEFT, padx=5)
  
-    def test_universal_parser(self):
-        """Evrensel parser'ı test et - DEVRE DIŞI (production'da kaldırıldı)"""
-        pass
 
     def load_last_file(self):
         """Son kullanılan dosyayı yükle"""
@@ -11378,10 +10844,6 @@ class MainApp:
         tk.Button(stats_window, text="Kapat", command=stats_window.destroy,
                  font=("Arial", 11), bg="#e74c3c", fg="white").pack(pady=10)
 
-    def show_simple_stats(self):
-        """Basit istatistik penceresi"""
-        stats_text = self.learning_stats.get_stats_summary()
-        messagebox.showinfo("Öğrenme İstatistikleri", stats_text)
 
     def show_maintenance_mode(self):
         toml_path = data_path("kelimeler.toml")
@@ -11535,8 +10997,6 @@ class MainApp:
         tk.Button(button_frame, text="Seçilenleri Sil", command=delete_selected, bg="#e74c3c", fg="white").pack(side=tk.LEFT, padx=5)
         tk.Button(button_frame, text="Kapat", command=maintenance_window.destroy, bg="#95a5a6", fg="white").pack(side=tk.RIGHT, padx=5)
 
-    def _analyze_errors(self, errors, toml_path, window):
-        messagebox.showinfo("Hata Analizi", f"{len(errors)} hata bulundu")
 
     def show_dev_mode(self):
         w = tk.Toplevel(self.root)
@@ -12494,13 +11954,6 @@ class MainApp:
         self.learning_stats.set_current_toml_file(self.last_file_path)
         messagebox.showinfo("Başarılı", f"{len(self.entries)} kelime başarıyla yüklendi!")
 
-    def on_file_loaded_error(self):
-        self.file_status_label.config(text="❌ Dosya yüklenemedi", fg="#e74c3c")
-        messagebox.showerror("Hata", "Dosya yüklenirken hata oluştu!")
-
-    def on_file_loaded_exception(self, e):
-        self.file_status_label.config(text=f"❌ Hata: {str(e)}", fg="#e74c3c")
-        messagebox.showerror("Hata", f"Dosya yüklenirken beklenmeyen hata: {str(e)}")
 
     def auto_load_last_file(self):
         if self.last_file_path and os.path.exists(self.last_file_path):
@@ -12521,10 +11974,6 @@ class MainApp:
             else:
                 logger.info("ℹ️ Otomatik yüklemek için dosya bulunamadı")
 
-    def load_explanation_file(self):
-        success = self.explanation_viewer.load_explanations_file()
-        if success:
-            messagebox.showinfo("Başarılı", "Açıklama dosyası yüklendi!")
 
     def start_study(self):
         if not self.entries:
@@ -12533,32 +11982,6 @@ class MainApp:
         self.root.withdraw()
         DifficultySelection(self.root, self.entries, explanation_viewer=self.explanation_viewer, data_loader=self.data_loader)
 
-    def load_demo_data(self):
-        try:
-            import tempfile
-            from pathlib import Path
-
-            # Geçici dosyaya yaz — native TOML parser gerektirir gerçek dosya
-            tmp = Path(tempfile.gettempdir()) / "kelime_demo.toml"
-            tmp.write_text(_DEMO_TOML, encoding="utf-8")
-
-            self.data_loader.last_file_path = str(tmp)
-            self.entries = self.data_loader.parse_kelimeler_toml_native(str(tmp))
-
-            if not self.entries:
-                # Fallback: universal parser
-                self.entries = self.data_loader.parse_toml_content_universal(_DEMO_TOML)
-
-            self.file_status_label.config(
-                text=f"✅ Demo veriler yüklendi ({len(self.entries)} kelime)",
-                fg="#27ae60",
-            )
-            self.dict_button.config(state="normal")
-            self.ai_features_button.config(state="normal")
-            messagebox.showinfo("Başarılı", f"{len(self.entries)} demo kelime yüklendi!")
-
-        except Exception as e:
-            messagebox.showerror("Hata", f"Demo veriler yüklenemedi: {e}")
 
     def open_dictionary_generator(self):
         if not self.entries:
@@ -12566,57 +11989,6 @@ class MainApp:
             return
         DictionaryGenerator(self.root, self.data_loader).show_dictionary_window()
 
-    def show_export_options(self):
-        if not self.entries:
-            messagebox.showwarning("Uyarı", "Önce bir dosya yükleyin!")
-            return
-        
-        export_window = tk.Toplevel(self.root)
-        export_window.title("Export Seçenekleri")
-        export_window.geometry("400x300")
-        export_window.configure(bg="#f8f9fa")
-        
-        tk.Label(export_window, text="Dışa Aktarım Formatı Seçin", 
-                font=("Arial", 14, "bold"), bg="#f8f9fa").pack(pady=20)
-        
-        def export_anki():
-            file_path = filedialog.asksaveasfilename(
-                title="Anki CSV dosyasını kaydet",
-                defaultextension=".csv",
-                filetypes=[("CSV files", "*.csv")]
-            )
-            if file_path:
-                exporter = DataExporter(self.entries)
-                if exporter.export_to_anki(file_path):
-                    messagebox.showinfo("Başarılı", f"Anki CSV dosyası kaydedildi:\n{file_path}")
-                else:
-                    messagebox.showerror("Hata", "Anki CSV dosyası kaydedilemedi!")
-            export_window.destroy()
-        
-        def export_quizlet():
-            file_path = filedialog.asksaveasfilename(
-                title="Quizlet TXT dosyasını kaydet",
-                defaultextension=".txt",
-                filetypes=[("Text files", "*.txt")]
-            )
-            if file_path:
-                exporter = DataExporter(self.entries)
-                if exporter.export_to_quizlet(file_path):
-                    messagebox.showinfo("Başarılı", f"Quizlet TXT dosyası kaydedildi:\n{file_path}")
-                else:
-                    messagebox.showerror("Hata", "Quizlet TXT dosyası kaydedilemedi!")
-            export_window.destroy()
-        
-        tk.Button(export_window, text="Anki Formatı (CSV)", 
-                 command=export_anki, font=("Arial", 12),
-                 bg="#3498db", fg="white", width=20, height=2).pack(pady=10)
-        
-        tk.Button(export_window, text="Quizlet Formatı (TXT)", 
-                 command=export_quizlet, font=("Arial", 12),
-                 bg="#27ae60", fg="white", width=20, height=2).pack(pady=10)
-        
-        tk.Button(export_window, text="İptal", command=export_window.destroy,
-                 font=("Arial", 11), bg="#e74c3c", fg="white", width=15).pack(pady=10)
 
     def _has_ai_client(self) -> bool:
         """En az bir AI sağlayıcısı hazır mı?"""

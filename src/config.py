@@ -4,10 +4,8 @@ Sentence Analysis Configuration Manager
 Cümle Analizi Konfigürasyon Yöneticisi
 """
 
-import os
 import re
 import toml
-import tomli_w
 import logging
 from functools import cached_property
 from typing import Dict, List, Any
@@ -146,10 +144,6 @@ class SentenceAnalysisConfig:
         """Format işaretleyicilerini al"""
         return self.get('format_markers', {})
     
-    def get_section_headers(self) -> Dict[str, str]:
-        """Bölüm başlıklarını al"""
-        return self.get('section_headers', {})
-    
     def get_grammar_patterns(self) -> Dict[str, str]:
         """Dilbilgisi pattern'lerini al"""
         return self.get('grammar_patterns.structure', {})
@@ -157,26 +151,6 @@ class SentenceAnalysisConfig:
     def get_sentence_patterns(self) -> List[str]:
         """Cümle çıkarım pattern'lerini al"""
         return self.get('sentence_extraction.patterns', [])
-    
-    def get_chunk_pattern(self) -> str:
-        """Chunk bölüm pattern'ini al"""
-        return self.get('chunk_analysis.extraction.section_pattern', r'###\s*Chunk.*?Anal[iı]z[iı].*?(?=###|\Z)')
-    
-    def get_table_pattern(self) -> str:
-        """Tablo pattern'ini al"""
-        return self.get('table_extraction.patterns.table_row', r'\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|\s*([^|\n]+?)\s*\|')
-    
-    def get_skip_words(self) -> List[str]:
-        """Atlanacak kelimeleri al"""
-        return self.get('table_extraction.filters.skip_words.common_words', [])
-    
-    def get_skip_punctuation(self) -> List[str]:
-        """Atlanacak noktalama işaretlerini al"""
-        return self.get('table_extraction.filters.skip_punctuation.chars', [])
-    
-    def get_validation_rules(self) -> Dict[str, int]:
-        """Doğrulama kurallarını al"""
-        return self.get('table_extraction.filters.validation', {})
     
     def get_translation_patterns(self) -> List[str]:
         """Çeviri pattern'lerini al"""
@@ -227,64 +201,6 @@ class SentenceAnalysisConfig:
             if isinstance(pattern, str)
         ]
     
-    def get_ui_settings(self) -> Dict[str, Any]:
-        """UI ayarlarını al"""
-        return self.get('ui_settings', {})
-    
-    def get_window_settings(self) -> Dict[str, Any]:
-        """Pencere ayarlarını al"""
-        return self.get('ui_settings.window', {
-            'title': 'Cümle Analizi ve Kelime Tablosu',
-            'geometry': '1000x700',
-            'bg_color': '#f8f9fa'
-        })
-    
-    def get_table_settings(self) -> Dict[str, Any]:
-        """Tablo ayarlarını al"""
-        return self.get('ui_settings.table', {
-            'columns': ['Kelime', 'Bağlamdaki Anlamı', 'Cümle Öğesi', 'Türkçe Karşılığı'],
-            'column_widths': [100, 300, 150, 120],
-            'min_widths': [80, 200, 100, 80]
-        })
-    
-    def get_display_settings(self) -> Dict[str, Any]:
-        """Görüntüleme ayarlarını al"""
-        return self.get('display_settings', {})
-    
-    def get_ai_settings(self) -> Dict[str, Any]:
-        """AI ayarlarını al"""
-        return self.get('ai_integration', {})
-    
-    def reload_config(self) -> None:
-        """Konfigürasyonu yeniden yükle"""
-        self.load_config()
-    
-    def save_config(self) -> bool:
-        """Konfigürasyonu kaydet"""
-        try:
-            self.config_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.config_file, 'wb') as f:
-                tomli_w.dump(self.config, f)
-            logger.info(f"Konfigürasyon kaydedildi: {self.config_file}")
-            return True
-        except Exception as e:
-            logger.error(f"Konfigürasyon kaydedilirken hata: {e}")
-            return False
-    
-    def update_config(self, key: str, value: Any) -> None:
-        """Konfigürasyon değerini güncelle"""
-        keys = key.split('.')
-        config = self.config
-        
-        for k in keys[:-1]:
-            if k not in config:
-                config[k] = {}
-            config = config[k]
-        
-        config[keys[-1]] = value
-
-        self._clear_compiled_cache()
-    
     def validate_config(self) -> List[str]:
         """Konfigürasyonu doğrula ve hataları listele"""
         errors = []
@@ -320,13 +236,7 @@ def get_config(config_file: str = "data/system/sentence_analysis_config.toml") -
     requested = Path(config_file)
     if _config_instance is None or _config_instance.config_file != requested:
         _config_instance = SentenceAnalysisConfig(config_file)
-    return _config_instance
-
-def reload_config() -> None:
-    """Global konfigürasyonu yeniden yükle"""
-    global _config_instance
-    if _config_instance is not None:
-        _config_instance.reload_config()
+        return _config_instance
 
 if __name__ == "__main__":
     # Test the configuration
