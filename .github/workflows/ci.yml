@@ -27,5 +27,8 @@ jobs:
       - name: Kod kalitesi (ruff)
         run: ruff check src tests
 
+      - name: Giriş noktası import kontrolü
+        run: python -c "import src.main, src.ui, src.data_loader, src.backup_manager, src.cache_manager, src.learning_stats; print('import ok')"
+
       - name: Testler (sanal ekran)
         run: xvfb-run -a python -m pytest tests/ -q

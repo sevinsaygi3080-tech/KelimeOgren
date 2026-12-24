@@ -319,7 +319,17 @@ class MainApp:
         self.root.report_callback_exception = _tk_callback_exception
 
         self.root.title("Kelime Öğrenme Uygulaması")
+        # Açılışta pencere tam boyutta (maximize) açılsın; küçük pencerede bazı öğeler görünmüyor.
         self.root.geometry("600x700")
+        try:
+            self.root.state("zoomed")
+        except tk.TclError:
+            try:
+                self.root.attributes("-zoomed", True)
+            except tk.TclError:
+                sw = self.root.winfo_screenwidth()
+                sh = self.root.winfo_screenheight()
+                self.root.geometry(f"{sw}x{sh}+0+0")
         self.root.configure(bg="#e8f4fd")
         self.data_loader = WordDataLoader()
         self.entries = []
