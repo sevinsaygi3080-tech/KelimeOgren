@@ -146,8 +146,6 @@ pip install --no-cache-dir --target="${APPDIR}/usr/lib/site-packages" \
 # nltk veri (download klasorune ekle)
 if [ -d /usr/local/nltk_data ]; then
     cp -r /usr/local/nltk_data "${APPDIR}/usr/share/"
-elif [ -d /usr/local/lib/python3.13/site-packages/nltk_data ]; then
-    cp -r /usr/local/lib/python3.13/site-packages/nltk_data "${APPDIR}/usr/share/"
 fi
 
 # AppRun: CRITICAL - site-packages ve src dizinlerini PYTHONPATH'e ekle
@@ -173,22 +171,11 @@ exec python3 "${HERE}/usr/bin/kelime_ogren-v101.py" "$@"
 EOF
 chmod +x "${APPDIR}/AppRun"
 
-# Masaustu launcher'i (AppRun ile ayni ortam)
+# Masaustu launcher'i: ortami tek yerde tutmak icin AppRun'i cagirir
 cat > "${APPDIR}/usr/bin/kelimeogren-launcher" << 'EOF'
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-APP_ROOT="$(cd "${HERE}/../.." && pwd)"
-export PYTHONPATH="${APP_ROOT}/usr/lib/site-packages:${APP_ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}"
-
-# nltk verileri
-if [ -d "${APP_ROOT}/usr/share/nltk_data" ]; then
-    export NLTK_DATA="${APP_ROOT}/usr/share/nltk_data"
-fi
-
-export KELIMEOGREN_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/KelimeOgren/data/user"
-mkdir -p "${KELIMEOGREN_DATA_DIR}" "${KELIMEOGREN_DATA_DIR}/logs"
-export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}/KelimeOgren"
-exec python3 "${HERE}/kelime_ogren-v101.py" "$@"
+exec "${HERE}/../../AppRun" "$@"
 EOF
 chmod +x "${APPDIR}/usr/bin/kelimeogren-launcher"
 

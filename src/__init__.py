@@ -4,7 +4,7 @@ Kelime Öğren - AI destekli kelime öğrenme uygulaması
 Bu paket, İngilizce kelime öğrenimi için AI destekli bir Tkinter tabanlı uygulamadır.
 
 Usage:
-    python -m kelimeogren  # Paket olarak çalıştır
+    python -m src  # Paket olarak çalıştır
 
 Or
 

@@ -7,15 +7,11 @@ Cümle Analizi Konfigürasyon Yöneticisi
 import os
 import re
 import toml
+import tomli_w
 import logging
 from functools import cached_property
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any
 from pathlib import Path
-
-try:
-    import tomli_w
-except ImportError:
-    tomli_w = None
 
 logger = logging.getLogger(__name__)
 
@@ -202,10 +198,7 @@ class SentenceAnalysisConfig:
                 r'Türkçe Çeviri:\s*\*\*"([^"]+)"\*\*'
             ]
         
-        # Ensure we return a list
-        if isinstance(patterns, dict):
-            return patterns.get('simple_patterns', [])
-        return patterns if isinstance(patterns, list) else []
+        return patterns
 
     @cached_property
     def compiled_grammar_patterns(self) -> Dict[str, "re.Pattern"]:
@@ -270,12 +263,8 @@ class SentenceAnalysisConfig:
         """Konfigürasyonu kaydet"""
         try:
             self.config_file.parent.mkdir(parents=True, exist_ok=True)
-            if tomli_w is not None:
-                with open(self.config_file, 'wb') as f:
-                    tomli_w.dump(self.config, f)
-            else:
-                with open(self.config_file, 'w', encoding='utf-8') as f:
-                    toml.dump(self.config, f)
+            with open(self.config_file, 'wb') as f:
+                tomli_w.dump(self.config, f)
             logger.info(f"Konfigürasyon kaydedildi: {self.config_file}")
             return True
         except Exception as e:
@@ -328,7 +317,8 @@ _config_instance = None
 def get_config(config_file: str = "data/system/sentence_analysis_config.toml") -> SentenceAnalysisConfig:
     """Global konfigürasyon örneğini al"""
     global _config_instance
-    if _config_instance is None or _config_instance.config_file.name != config_file:
+    requested = Path(config_file)
+    if _config_instance is None or _config_instance.config_file != requested:
         _config_instance = SentenceAnalysisConfig(config_file)
     return _config_instance
 

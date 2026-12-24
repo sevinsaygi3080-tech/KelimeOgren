@@ -50,7 +50,10 @@ pip install -r requirements.txt
 
 ```bash
 # Paket olarak
-python -m kelimeogren
+python -m src
+
+# Kurulu komut (pip install -e . sonrası)
+kelimeogren
 
 # Veya doğrudan
 python src/main.py

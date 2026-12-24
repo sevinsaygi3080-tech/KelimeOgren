@@ -2,10 +2,15 @@
 """
 Kelime Öğren - Paket olarak çalıştırma entry point'i
 
-Bu dosya, 'python -m kelimeogren' komutu ile paket olarak çalıştırmak için gerekli.
+Bu dosya, 'python -m src' komutu ile paket olarak çalıştırmak için gerekli.
 """
 
-from .main import main
+from .main import MainApp
+
+
+def main():
+    MainApp().run()
+
 
 if __name__ == "__main__":
     main()

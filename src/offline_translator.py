@@ -27,18 +27,25 @@ class OfflineTranslator:
     MAX_CACHE_ENTRIES = 1000
 
     @classmethod
+    def _resolve_path(cls, value, env_var, default):
+        """Verilen yol, ortam değişkeni veya varsayılan yolu genişletir."""
+        if value is None:
+            value = os.environ.get(env_var, "").strip()
+        return os.path.expanduser(os.fspath(value or default))
+
+    @classmethod
     def resolve_model_path(cls, model_path=None):
         """Model yolunu belirler: verilen yol, ortam değişkeni veya varsayılan klasör."""
-        if model_path is None:
-            model_path = os.environ.get("KELIMEOGREN_OFFLINE_MODEL", "").strip()
-        return os.path.expanduser(os.fspath(model_path or cls.DEFAULT_MODEL_PATH))
+        return cls._resolve_path(
+            model_path, "KELIMEOGREN_OFFLINE_MODEL", cls.DEFAULT_MODEL_PATH
+        )
 
     @classmethod
     def resolve_cache_path(cls, cache_path=None):
         """Önbellek dosyasının yolunu belirler."""
-        if cache_path is None:
-            cache_path = os.environ.get("KELIMEOGREN_OFFLINE_CACHE", "").strip()
-        return os.path.expanduser(os.fspath(cache_path or cls.DEFAULT_CACHE_PATH))
+        return cls._resolve_path(
+            cache_path, "KELIMEOGREN_OFFLINE_CACHE", cls.DEFAULT_CACHE_PATH
+        )
 
     @classmethod
     def missing_modules(cls):
@@ -167,6 +174,8 @@ class OfflineTranslator:
 
     def translate(self, text):
         key = (text or "").strip()
+        if not key:
+            raise ValueError("Translation input is empty.")
         with self._cache_lock:
             if key in self._cache:
                 value = self._cache.pop(key)

@@ -8,7 +8,7 @@ işleyerek uygulama içinde kullanılabilecek veri yapılarını oluşturur.
 
 import re
 import logging
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any
 
 logger = logging.getLogger(__name__)
 
@@ -26,22 +26,19 @@ class AIFormatEngine:
     def __init__(self):
         """AI Format Engine'i başlatır."""
         self._tomllib = None
-        self._tomllib_available = False
         self._init_tomllib()
-    
+
     def _init_tomllib(self) -> None:
         """TOML okuyucusunu hazırlar."""
         try:
             import tomllib
-            self._tomllib = tomllib
-            self._tomllib_available = True
         except ImportError:
             try:
-                import tomli
-                self._tomllib = tomli
-                self._tomllib_available = True
+                import tomli as tomllib
             except ImportError:
                 logger.warning("TOML okuyucu yok - sadece regex bazlı parsing kullanılacak")
+                return
+        self._tomllib = tomllib
     
     def parse_toml(self, text: str) -> Dict[str, Any]:
         """
@@ -53,17 +50,37 @@ class AIFormatEngine:
         Returns:
             Ayrıştırılmış veri sözlüğü
         """
-        if not text or not self._tomllib_available:
+        if not text or self._tomllib is None:
             return {}
         
         try:
             # Markdown fence'leri temizle
             clean_text = re.sub(r"```[a-z]*\n?", "", text).strip()
-            data = self._tomllib.loads(clean_text)
-            return data
+            return self._tomllib.loads(clean_text)
         except Exception as e:
             logger.debug(f"TOML ayrıştırma hatası: {e}")
             return {}
+
+    @staticmethod
+    def _extract_field(block: str, field: str) -> str:
+        """Bir { } bloğundaki alan değerini döndürür."""
+        match = re.search(rf'{field}\s*=\s*"([^"]+)"', block)
+        return match.group(1).strip() if match else ''
+
+    def _parse_objects(self, analysis_text: str, array_pattern: str,
+                       required: tuple, optional: tuple) -> List[Dict[str, str]]:
+        """TOML'deki array içindeki { } bloklarını alan adlarıyla çıkarır."""
+        if not analysis_text:
+            return []
+        match = re.search(rf'{array_pattern}\s*=\s*\[(.*?)\]', analysis_text, re.DOTALL)
+        if not match:
+            return []
+        items = []
+        for block in re.findall(r'\{([^}]+)\}', match.group(1), re.DOTALL):
+            item = {field: self._extract_field(block, field) for field in required + optional}
+            if all(item[field] for field in required):
+                items.append(item)
+        return items
     
     def parse_words_from_analysis(self, analysis_text: str) -> List[Dict[str, Any]]:
         """
@@ -75,37 +92,11 @@ class AIFormatEngine:
         Returns:
             words listesi: [{'word': str, 'meaning': str, 'element': str}, ...]
         """
-        words = []
-        
         if not analysis_text:
-            return words
-        
-        # TOML formatından words çıkar
-        words_match = re.search(r'words\s*=\s*\[(.*?)\]', analysis_text, re.DOTALL)
-        if words_match:
-            array_content = words_match.group(1)
-            
-            # Her { } bloğunu ayrı yakala
-            obj_blocks = re.findall(r'\{([^}]+)\}', array_content, re.DOTALL)
-            for block in obj_blocks:
-                try:
-                    word_match = re.search(r'word\s*=\s*"([^"]+)"', block)
-                    meaning_match = re.search(r'meaning\s*=\s*"([^"]+)"', block)
-                    element_match = re.search(r'element\s*=\s*"([^"]+)"', block)
-                    
-                    if word_match and meaning_match:
-                        words.append({
-                            'word': word_match.group(1).strip(),
-                            'meaning': meaning_match.group(1).strip(),
-                            'element': element_match.group(1).strip() if element_match else ''
-                        })
-                except Exception:
-                    continue
-        
-        # Eski format desteği (eğer gerekirse)
+            return []
+        words = self._parse_objects(analysis_text, 'words', ('word', 'meaning'), ('element',))
         if not words:
             words = self._parse_words_legacy(analysis_text)
-        
         return words
     
     def _parse_words_legacy(self, text: str) -> List[Dict[str, Any]]:
@@ -137,33 +128,7 @@ class AIFormatEngine:
         Returns:
             chunks listesi: [{'text': str, 'meaning': str, 'type': str}, ...]
         """
-        chunks = []
-        
-        if not analysis_text:
-            return chunks
-        
-        # TOML formatından chunks çıkar
-        chunks_match = re.search(r'chunks\s*=\s*\[(.*?)\]', analysis_text, re.DOTALL)
-        if chunks_match:
-            array_content = chunks_match.group(1)
-            
-            obj_blocks = re.findall(r'\{([^}]+)\}', array_content, re.DOTALL)
-            for block in obj_blocks:
-                try:
-                    text_match = re.search(r'text\s*=\s*"([^"]+)"', block)
-                    meaning_match = re.search(r'meaning\s*=\s*"([^"]+)"', block)
-                    type_match = re.search(r'type\s*=\s*"([^"]+)"', block)
-                    
-                    if text_match and meaning_match:
-                        chunks.append({
-                            'text': text_match.group(1).strip(),
-                            'meaning': meaning_match.group(1).strip(),
-                            'type': type_match.group(1).strip() if type_match else ''
-                        })
-                except Exception:
-                    continue
-        
-        return chunks
+        return self._parse_objects(analysis_text, 'chunks', ('text', 'meaning'), ('type',))
     
     def parse_grammar_from_analysis(self, analysis_text: str) -> Dict[str, str]:
         """
@@ -188,17 +153,8 @@ class AIFormatEngine:
         grammar_match = re.search(r'\[grammar\](.*?)(?=\[|\Z)', analysis_text, re.DOTALL)
         if grammar_match:
             grammar_text = grammar_match.group(1)
-            
-            structure_match = re.search(r'structure\s*=\s*"([^"]+)"', grammar_text)
-            tense_match = re.search(r'tense\s*=\s*"([^"]+)"', grammar_text)
-            voice_match = re.search(r'voice\s*=\s*"([^"]+)"', grammar_text)
-            
-            if structure_match:
-                grammar['structure'] = structure_match.group(1).strip()
-            if tense_match:
-                grammar['tense'] = tense_match.group(1).strip()
-            if voice_match:
-                grammar['voice'] = voice_match.group(1).strip()
+            for key in grammar:
+                grammar[key] = self._extract_field(grammar_text, key)
         
         return grammar
     
@@ -217,15 +173,10 @@ class AIFormatEngine:
         
         # TOML formatından turkish çeviri çıkar
         translation_match = re.search(
-            r'\[translation\](.*?)(?=\[|\Z)', 
-            analysis_text, re.DOTALL
+            r'\[translation\](.*?)(?=\[|\Z)', analysis_text, re.DOTALL
         )
         if translation_match:
-            tr_text = translation_match.group(1)
-            turkish_match = re.search(r'turkish\s*=\s*"([^"]+)"', tr_text)
-            if turkish_match:
-                return turkish_match.group(1).strip()
-        
+            return self._extract_field(translation_match.group(1), 'turkish')
         return ""
     
     def parse_sentence_elements(self, analysis_text: str) -> List[Dict[str, str]]:
@@ -238,35 +189,12 @@ class AIFormatEngine:
         Returns:
             List of sentence elements
         """
-        elements = []
-        
-        if not analysis_text:
-            return elements
-        
-        # cümle_ogeleri veya cumle_ogeleri arama
-        elements_match = re.search(
-            r'(?:c[uü]mle_[oö][gğ]eleri)\s*=\s*\[(.*?)\]', 
-            analysis_text, re.DOTALL
+        return self._parse_objects(
+            analysis_text,
+            r'(?:c[uü]mle_[oö][gğ]eleri)',
+            ('text',),
+            ('type', 'function', 'translation'),
         )
-        if elements_match:
-            array_content = elements_match.group(1)
-            obj_blocks = re.findall(r'\{([^}]+)\}', array_content, re.DOTALL)
-            
-            for block in obj_blocks:
-                text_match = re.search(r'text\s*=\s*"([^"]+)"', block)
-                type_match = re.search(r'type\s*=\s*"([^"]+)"', block)
-                func_match = re.search(r'function\s*=\s*"([^"]+)"', block)
-                tr_match = re.search(r'translation\s*=\s*"([^"]+)"', block)
-                
-                if text_match:
-                    elements.append({
-                        'text': text_match.group(1).strip(),
-                        'type': type_match.group(1).strip() if type_match else '',
-                        'function': func_match.group(1).strip() if func_match else '',
-                        'translation': tr_match.group(1).strip() if tr_match else ''
-                    })
-        
-        return elements
     
     def validate_and_clean(self, text: str) -> bool:
         """
@@ -281,21 +209,12 @@ class AIFormatEngine:
         if not text:
             return False
         
-        # Boşluk ve boş satırları temizle
-        cleaned = text.strip()
-        if not cleaned:
-            return False
-        
-        # Minimum uzunluk kontrolü
-        if len(cleaned) < 10:
-            return False
-        
-        return True
+        # Boşlukları temizle ve minimum uzunluğu kontrol et
+        return len(text.strip()) >= 10
 
 
 # Modül düzeyinde örnek
 _engine_instance = None
-_engine_lock = None
 
 
 def get_format_engine() -> AIFormatEngine:
