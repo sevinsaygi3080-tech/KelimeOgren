@@ -96,7 +96,7 @@ class TestShowPersonalization(unittest.TestCase):
 
     def test_warns_without_entries(self):
         dummy = types.SimpleNamespace(entries=[])
-        with mock.patch("main.messagebox") as messagebox:
+        with mock.patch("src.ui.messagebox") as messagebox:
             self.module.MainApp.show_personalization(dummy)
         messagebox.showwarning.assert_called_once()
 
@@ -106,7 +106,7 @@ class TestShowPersonalization(unittest.TestCase):
             entries=[entry],
             learning_stats=types.SimpleNamespace(stats={"bank": {"correct": 1, "total": 2}}),
         )
-        with mock.patch("main.messagebox") as messagebox:
+        with mock.patch("src.ui.messagebox") as messagebox:
             self.module.MainApp.show_personalization(dummy)
         args = messagebox.showinfo.call_args[0]
         text = args[1]

@@ -103,7 +103,7 @@ class TestSpeakFirstEntry(unittest.TestCase):
 
     def test_speak_first_entry_warns_without_entries(self):
         dummy = types.SimpleNamespace(entries=[])
-        with mock.patch("main.messagebox") as messagebox:
+        with mock.patch("src.ui.messagebox") as messagebox:
             self.module.MainApp.speak_first_entry(dummy)
         messagebox.showwarning.assert_called_once()
 

@@ -8,7 +8,6 @@ Bu test dosyası, sentence analysis işlevlerini test eder.
 import unittest
 import sys
 import os
-import tempfile
 import hashlib
 
 # Tests dizinini path'e ekle

@@ -192,7 +192,7 @@ class TestOllamaRetiredModelMigration(unittest.TestCase):
 
     def test_ollama_default_template_model(self):
         source = None
-        with open(os.path.join(ROOT, "src", "main.py"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "src", "ai_providers.py"), encoding="utf-8") as f:
             source = f.read()
         self.assertIn('model = "glm-5.3-flash:cloud"', source)
         self.assertNotIn('model = "cogito-2.1:671b-cloud"', source)

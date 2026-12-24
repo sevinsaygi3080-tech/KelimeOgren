@@ -8,17 +8,21 @@ ve doğrudan çalıştırma için ince bir başlatıcıdır.
 import os
 import sys
 
-_ROOT = os.path.dirname(os.path.abspath(__file__))
-_SRC = os.path.join(_ROOT, "src")
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
+_HERE = os.path.dirname(os.path.abspath(__file__))
+# Kaynak ağacında src/ bu dosyanın yanındadır; AppImage'da iki seviye yukarıdadır.
+if os.path.isfile(os.path.join(_HERE, "src", "__init__.py")):
+    _ROOT = _HERE
+else:
+    _ROOT = os.path.dirname(os.path.dirname(_HERE))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 # Doğrudan çalıştırıldığında kullanıcı verisi proje kökündeki data/user altında kalsın
 if not os.environ.get("KELIMEOGREN_DATA_DIR"):
     os.environ["KELIMEOGREN_DATA_DIR"] = os.path.join(_ROOT, "data", "user")
 
-from main import *  # noqa: E402,F401,F403
-from main import MainApp  # noqa: E402
+from src.main import *
+from src.main import MainApp
 
 if __name__ == "__main__":
     app = MainApp()

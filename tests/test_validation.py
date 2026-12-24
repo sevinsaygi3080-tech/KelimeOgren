@@ -69,7 +69,6 @@ class TestGrammarValidation(unittest.TestCase):
         """Geçersiz grammar yapısı testi."""
         structure = "Unknown"
         tense = ""
-        voice = "Bilinmiyor"
         
         errors = []
         if structure in ["Unknown", "", "Bilinmiyor"]:
@@ -138,8 +137,6 @@ class TestFormatConsistency(unittest.TestCase):
     
     def test_toml_structure(self):
         """TOML yapısının tutarlılığı."""
-        import re
-        
         response = VALID_TOML_RESPONSE
         
         # Başlıklar var mı?

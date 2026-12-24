@@ -31,7 +31,7 @@ echo ""
 #    icinde sorunsuz import edilebiliyor.
 # ---------------------------------------------------------------------------
 echo "[1/3] Docker imaji olusturuluyor..."
-docker build -t "${IMAGE_NAME}" - << 'DOCKERFILE'
+docker build -t "${IMAGE_NAME}" -f - "${APP_DIR}" << 'DOCKERFILE'
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -42,43 +42,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         tk8.6 xvfb xauth \
     && rm -rf /var/lib/apt/lists/*
 
-# Test + build icin tum paketler (konteyner geneli).
-# Not: `docker build -` ile context olmadigi icin COPY kullanilamiyor,
-# paketler burada acikca listeleniyor (requirements.txt ile ayni).
-RUN pip install --no-cache-dir \
-        tenacity>=8.2.0 \
-        groq>=0.11.0 \
-        openai>=1.0.0 \
-        cohere>=5.0.0 \
-        requests>=2.31.0 \
-        toml>=0.10.2 \
-        tomli-w>=1.0 \
-        zeyrek>=0.1.0 \
-        wordfreq>=3.0.0 \
-        ollama>=0.1.0 \
-        spacy>=3.8.0 \
-        ctranslate2>=4.0.0 \
-        sentencepiece>=0.2.0 \
-        nltk>=3.9.0 \
-        pytest>=8.0.0 \
-        pytest-cov>=5.0.0
-
-# spaCy modeli (spacy 3.8.x ile uyumlu sürüm)
-RUN pip install --no-cache-dir \
-    https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
-
-# nltk tokenizer veri (opsiyonel; indirilemezse build devam eder)
-# chmod: konteyner kullanıcısı bu dosyaları okuyabilsin (nltk 0600 oluşturuyor)
-RUN mkdir -p /usr/local/nltk_data \
-    && (python3 -m nltk.downloader -d /usr/local/nltk_data punkt || true) \
-    && chmod -R a+rX /usr/local/nltk_data
+# Proje dosyalari ve bagimliliklar (tek liste: requirements.txt)
+WORKDIR /app
+COPY pyproject.toml requirements.txt README.md ./
+COPY src ./src
+RUN pip install --no-cache-dir -e ".[dev]"
 
 # appimagetool
 RUN wget -q -O /usr/local/bin/appimagetool \
     https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage \
     && chmod +x /usr/local/bin/appimagetool
-
-WORKDIR /app
 DOCKERFILE
 
 echo "OK: Docker imaji hazir"
@@ -136,31 +109,16 @@ if [ -d /app/data/system ]; then
 fi
 
 # Calisma zamanı bagimliliklari: surumden bagimsiz tek dizine kur.
-# (pytest/pytest-cov calisma zamaninda gerekli degil)
-grep -vE '^(#|pytest)' /app/requirements.txt > /tmp/runtime-requirements.txt
 pip install --no-cache-dir --target="${APPDIR}/usr/lib/site-packages" \
-    -r /tmp/runtime-requirements.txt
-pip install --no-cache-dir --target="${APPDIR}/usr/lib/site-packages" \
-    https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+    -r /app/requirements.txt
 
-# nltk veri (download klasorune ekle)
-if [ -d /usr/local/nltk_data ]; then
-    cp -r /usr/local/nltk_data "${APPDIR}/usr/share/"
-fi
-
-# AppRun: CRITICAL - site-packages ve src dizinlerini PYTHONPATH'e ekle
-# nltk veri klasörünü de NLTK_DATA ortam degiskenine ekle
+# AppRun
 cat > "${APPDIR}/AppRun" << 'EOF'
 #!/bin/bash
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Paketlenmis bagimliliklar + kaynak kod
-export PYTHONPATH="${HERE}/usr/lib/site-packages:${HERE}/src${PYTHONPATH:+:${PYTHONPATH}}"
-
-# nltk verileri (wordfreq gerektirir)
-if [ -d "${HERE}/usr/share/nltk_data" ]; then
-    export NLTK_DATA="${HERE}/usr/share/nltk_data"
-fi
+# Paketlenmis bagimliliklar
+export PYTHONPATH="${HERE}/usr/lib/site-packages${PYTHONPATH:+:${PYTHONPATH}}"
 
 # Kullanici veri dizinleri (AppImage salt-okunur mount alanina yazmasin diye)
 export KELIMEOGREN_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/KelimeOgren/data/user"
@@ -179,8 +137,8 @@ exec "${HERE}/../../AppRun" "$@"
 EOF
 chmod +x "${APPDIR}/usr/bin/kelimeogren-launcher"
 
-# Izinleri duzelt: nltk zip'leri 0600 geliyor, AppImage'i baska kullanici
-# calistirinca "Permission denied" olmamasi icin herkese okunur yap.
+# Izinleri duzelt: AppImage'i baska kullanici calistirinca izin hatasi olmamasi icin
+# herkese okunur yap.
 chmod -R a+rX "${APPDIR}"
 
 echo "--- AppImage paketleniyor ---"

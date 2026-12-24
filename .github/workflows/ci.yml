@@ -22,12 +22,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends tk8.6 xvfb xauth
 
       - name: Python bağımlılıkları
-        run: |
-          python -m pip install --upgrade pip
-          grep -vE '^(#|pytest)' requirements.txt > /tmp/runtime-requirements.txt
-          pip install -r /tmp/runtime-requirements.txt
-          pip install pytest pytest-cov
-          pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+        run: pip install -e ".[dev]"
+
+      - name: Kod kalitesi (ruff)
+        run: ruff check src tests
 
       - name: Testler (sanal ekran)
         run: xvfb-run -a python -m pytest tests/ -q

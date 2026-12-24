@@ -150,8 +150,8 @@ xvfb-run -a ./KelimeOgren-v101-platform-independent-x86_64.AppImage
 Çevrimdışı çeviri, `ooeoeo/opus-mt-tc-big-en-tr-ct2-float16` modelini kullanır. Model bir kez indirilir ve internet olmadan çalışır.
 
 ```bash
-# Bağımlılıkları kur
-pip install ctranslate2 sentencepiece huggingface_hub
+# Çeviri paketleri requirements.txt kurulumuyla gelir; modeli indirmek için:
+pip install huggingface_hub
 
 # Model dosyalarını indir (yaklaşık 472 MB)
 hf download ooeoeo/opus-mt-tc-big-en-tr-ct2-float16 \
