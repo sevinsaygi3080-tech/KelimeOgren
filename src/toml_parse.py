@@ -1,6 +1,7 @@
 """Kelime Öğren - TOML ayrıştırma ve onarım yardımcıları (mixin)."""
 
 import re
+import shutil
 import time
 from typing import List, Optional
 
@@ -14,7 +15,7 @@ from .models import WordEntry
 
 
 class TomlParsingMixin:
-    def parse_toml_content_universal(self, content) -> dict:
+    def parse_toml_content_universal(self, content) -> list:
         """GÜNCELLENMİŞ: Hem Groq hem Cohere formatlarını doğru şekilde işler"""
         entries = []
         
@@ -53,22 +54,13 @@ class TomlParsingMixin:
                 turkish_translation = "Çeviri mevcut değil"
                 
             # EVRENSEL kelime çiftleri ayrıştırıcı
-            # Tam section'ı table_html olarak sakla (inline panel için)
-            full_section_html = section
-            # DÜZELTME 4: [chunks] sadece [words]'dan sonra geliyorsa kes
-            words_start = re.search(r'\[words\]', section, re.IGNORECASE)
-            chunk_cut = re.search(r'\[chunks\]', section, re.IGNORECASE)
-
-            if chunk_cut:
-                if words_start is None:
-                    section = section[:chunk_cut.start()]
-                elif chunk_cut.start() > words_start.start():
-                    section = section[:chunk_cut.start()]
-                else:
-                    logger.warning("⚠️ [chunks] bölümü [words]'dan önce — kesim atlandı")
-            word_pairs = self.extract_word_pairs_universal_enhanced(section)
             # table_html: kelime+chunk tablosunu içeren ham metin (inline panel)
-            table_html = full_section_html
+            table_html = section
+            # [chunks] bölümünden sonrasını kes
+            chunk_cut = re.search(r'\[chunks\]', section, re.IGNORECASE)
+            if chunk_cut:
+                section = section[:chunk_cut.start()]
+            word_pairs = self.extract_word_pairs_universal_enhanced(section)
             
             for word_pair in word_pairs:
                 # HATA 30 DÜZELTMESİ: Chunk phrase'lerini atla (boşluk içeren kelimeler)
@@ -113,9 +105,7 @@ class TomlParsingMixin:
             # Filtreleme
             english_clean = re.sub(r'[^\w\s]', '', english_raw).strip()
             
-            if (len(english_clean) < 2 or 
-                english_clean.lower() in skip_words or
-                english_clean.lower() in ['kelime', 'word']):
+            if len(english_clean) < 2 or english_clean.lower() in skip_words:
                 continue
                 
             # Türkçe anlamı temizle
@@ -272,42 +262,6 @@ class TomlParsingMixin:
             logger.error(f"Dosya format kontrol hatası ({file_path}): {e}")
             return False
 
-    # Noktalama işaretleri ve Türkçe karşılıkları
-    PUNCTUATION_MEANINGS = {
-        '.': 'nokta (cümle sonu)',
-        ',': 'virgül (ara ifade)',
-        '!': 'ünlem işareti',
-        '?': 'soru işareti',
-        ';': 'noktalı virgül',
-        ':': 'iki nokta üst üste',
-        "'": 'kesme işareti / apostrof',
-        '"': 'tırnak işareti',
-        '-': 'tire / kısa çizgi',
-        '_': 'alt tire / alt çizgi',
-        '/': 'bölü işareti / slash',
-        '\\': 'ters bölü / backslash',
-        '(': 'sol parantez / açma',
-        ')': 'sağ parantez / kapama',
-        '[': 'sol köşeli parantez',
-        ']': 'sağ köşeli parantez',
-        '{': 'süslü parantez açma',
-        '}': 'süslü parantez kapama',
-        '<': 'küçüktür işareti',
-        '>': 'büyüktür işareti',
-        '@': 'et işareti / kuyruklu a',
-        '#': 'diyez / kare işareti',
-        '$': 'dolar işareti',
-        '%': 'yüzde işareti',
-        '&': 've işareti / ampersand',
-        '*': 'yıldız işareti',
-        '+': 'artı işareti',
-        '=': 'eşittir işareti',
-        '|': 'dikey çizgi / pipe',
-        '~': 'tilde işareti',
-        '`': 'ters kesme işareti',
-        '^': 'düzeltme işareti / caret',
-    }
-
     def _is_header_or_separator_row(self, english: str, turkish: str, sentence: str) -> bool:
         """Header ve separator satırlarını tespit eder"""
         
@@ -344,13 +298,9 @@ class TomlParsingMixin:
         """kelimeler.toml için native TOML okuyucu - toml.dump() formatı (array of tables)"""
         entries = []
         try:
-            try:
-                import tomllib
-            except ImportError:
-                import tomli as tomllib
             logger.info(f"📂 TOML okunuyor: {filepath}")
             with open(filepath, 'rb') as f:
-                data = tomllib.load(f)
+                data = tomli.load(f)
             logger.info(f"📊 TOML anahtar sayısı: {len(data)}")
 
             # Filtrelenen kelimeleri yükle (global_filtered.toml'dan)
@@ -428,9 +378,7 @@ class TomlParsingMixin:
 
             logger.info(f"✅ TOML'dan {len(entries)} kelime yüklendi")
         except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
-            logger.error(f"❌ TOML okuma hatası: {e}")
-            import traceback
-            logger.error(traceback.format_exc())
+            logger.error(f"❌ TOML okuma hatası: {e}", exc_info=True)
         return entries
 
     def parse_kelimeler_toml_table(self, content: str) -> List[WordEntry]:
@@ -551,81 +499,9 @@ class TomlParsingMixin:
             self._repair_toml_file(filepath)
 
         return None
-
-    def _reconstruct_analysis_text(self, entry: dict) -> str:
-        """Kaydedilmiş TOML entry sözlüğünden AI formatına benzer düz metin oluşturur.
-
-        Bu metin EnhancedTableViewer tarafından parse edilir;
-        mevcut parser'larla uyumlu TOML çıktısı üretir.
-        """
-        lines: list[str] = []
-
-        # HATA-O10: Tek tanım ve \ kaçışı
-        def _q(s: object) -> str:
-            return str(s).replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n')
-
-        sentence = entry.get('original_sentence', '')
-        if sentence:
-            lines.append(f'original_sentence = "{sentence}"')
-            lines.append('')
-
-        # [words] bölümü
-        lines.append('[words]')
-        for w in entry.get('words', []):
-            if not isinstance(w, dict):
-                continue
-            word    = w.get('word',    '').replace('"', '\\"')
-            meaning = w.get('meaning', '').replace('"', '\\"')
-            element = w.get('element', '').replace('"', '\\"')
-            lines.append(
-                f'  {{ word = "{word}", meaning = "{meaning}",'
-                f' element = "{element}" }}'
-            )
-        lines.append('')
-
-        # [grammar] bölümü
-        lines.append('[grammar]')
-        lines.append(f'structure = "{entry.get("grammar_structure", "")}"')
-        lines.append(f'tense     = "{entry.get("grammar_tense",     "")}"')
-        lines.append(f'voice     = "{entry.get("grammar_voice",     "")}"')
-        lines.append('')
-
-        # [translation] bölümü
-        # entry.get('translation') bir string veya dict olabilir
-        tr = entry.get('translation', '')
-        if isinstance(tr, dict):
-            tr = tr.get('turkish', '')
-        lines.append('[translation]')
-        lines.append(f'turkish = "{_q(tr)}"')
-        lines.append('')
-
-        # [cümle_öğeleri] bölümü
-        lines.append('[cümle_öğeleri]')
-        lines.append('cümle_öğeleri = [')
-        for co in entry.get('cumle_ogeleri', []):
-            # DÜZELTME 3: lines.append() tek argüman alır; çok satırlı string birleştir
-            lines.append(
-                f'  {{ text = "{_q(co.get("text",""))}",'
-                f' type = "{_q(co.get("type",""))}",'
-                f' function = "{_q(co.get("function",""))}",'
-                f' translation = "{_q(co.get("translation",""))}" }},'
-            )
-        lines.append(']')
-        lines.append('')
-
-        # [chunks] bölümü
-        lines.append('[chunks]')
-        for ch in entry.get('chunk', []):
-            lines.append(
-                f'  {{ text = "{_q(ch.get("text", ch.get("chunk", "")))}", meaning = "{_q(ch.get("meaning",""))}" }},'
-            )
-
-        return '\n'.join(lines)
-
     def _repair_toml_file(self, filepath: str):
         """Bozuk TOML dosyasını yedekle ve yenisini oluştur"""
         try:
-            import shutil
             timestamp = time.strftime("%Y%m%d_%H%M%S")
             backup_path = filepath + f".bozuk_{timestamp}"
             shutil.copy2(filepath, backup_path)
@@ -639,6 +515,6 @@ class TomlParsingMixin:
             
             logger.info(f"✅ kelimeler.toml sıfırlandı")
 
-        except (OSError, PermissionError) as e:
+        except OSError as e:
             logger.error(f"TOML onarım hatası: {e}")
 

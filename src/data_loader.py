@@ -392,6 +392,43 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
         return set()
 
 
+    # Noktalama işaretleri ve Türkçe karşılıkları
+    PUNCTUATION_MEANINGS = {
+        '.': 'nokta (cümle sonu)',
+        ',': 'virgül (ara ifade)',
+        '!': 'ünlem işareti',
+        '?': 'soru işareti',
+        ';': 'noktalı virgül',
+        ':': 'iki nokta üst üste',
+        "'": 'kesme işareti / apostrof',
+        '"': 'tırnak işareti',
+        '-': 'tire / kısa çizgi',
+        '_': 'alt tire / alt çizgi',
+        '/': 'bölü işareti / slash',
+        '\\': 'ters bölü / backslash',
+        '(': 'sol parantez / açma',
+        ')': 'sağ parantez / kapama',
+        '[': 'sol köşeli parantez',
+        ']': 'sağ köşeli parantez',
+        '{': 'süslü parantez açma',
+        '}': 'süslü parantez kapama',
+        '<': 'küçüktür işareti',
+        '>': 'büyüktür işareti',
+        '@': 'et işareti / kuyruklu a',
+        '#': 'diyez / kare işareti',
+        '$': 'dolar işareti',
+        '%': 'yüzde işareti',
+        '&': 've işareti / ampersand',
+        '*': 'yıldız işareti',
+        '+': 'artı işareti',
+        '=': 'eşittir işareti',
+        '|': 'dikey çizgi / pipe',
+        '~': 'tilde işareti',
+        '`': 'ters kesme işareti',
+        '^': 'düzeltme işareti / caret',
+    }
+
+
     def _is_valid_word_entry(self, word_text: str) -> bool:
         """
         Kelime tablosuna eklenebilecek geçerli bir kelime mi?
