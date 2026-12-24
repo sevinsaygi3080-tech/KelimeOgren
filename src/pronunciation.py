@@ -54,6 +54,10 @@ class PronunciationMixin:
             pronunciation = pronunciation.replace(eng, phon)
         return f"/{pronunciation}/"
 
+    def generate_approximate_pronunciation(self, word) -> str:
+        """Yaklaşık telaffuz oluştur - advanced kullan"""
+        return self.advanced_approximate_pronunciation(word)
+
     def get_phonetic_pronunciation(self, word, context="") -> str:
         """Gelişmiş fonetik telaffuz (mevcut fonksiyonun güncellenmiş hali)"""
         word_lower = word.lower().strip()

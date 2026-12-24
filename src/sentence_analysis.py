@@ -32,12 +32,8 @@ class SentenceAnalysisMixin:
             filepath = data_path(filename)
             if not os.path.exists(filepath):
                 return None
-            try:
-                import tomllib
-            except ImportError:
-                import tomli as tomllib
             with open(filepath, "rb") as f:
-                data = tomllib.load(f)
+                data = tomli.load(f)
             return data if isinstance(data, dict) else None
         except Exception as e:
             logger.warning(f"Kayıtlı cümle analizi okunamadı: {e}")

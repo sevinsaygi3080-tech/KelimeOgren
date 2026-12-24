@@ -31,6 +31,7 @@ from .analysis import (
 )
 from .models import WordEntry
 from .pronunciation import PronunciationMixin
+from .recent_files import RecentFilesMixin
 from .sentence_analysis import SentenceAnalysisMixin
 from .common import (
     data_path,
@@ -41,7 +42,7 @@ _STATS_RESERVED_KEYS = frozenset({'_streak', '_last_study_date', 'session_words'
 
 
 
-class WordDataLoader(PronunciationMixin, SentenceAnalysisMixin):
+class WordDataLoader(PronunciationMixin, RecentFilesMixin, SentenceAnalysisMixin):
     def __init__(self):
         self.entries = []
         self.last_file_path = None
@@ -128,10 +129,6 @@ class WordDataLoader(PronunciationMixin, SentenceAnalysisMixin):
             for noun in sorted(self.DEFAULT_PROPER_NOUNS):
                 f.write(noun + '\n')
         logger.info(f"Proper nouns kaydedildi: {file_path} ({len(self.DEFAULT_PROPER_NOUNS)} adet)")
-
-    def generate_approximate_pronunciation(self, word) -> str:
-        """Yaklaşık telaffuz oluştur - advanced kullan"""
-        return self.advanced_approximate_pronunciation(word)
 
     def get_file_hash(self, file_path) -> str:
         hasher = hashlib.blake2b(digest_size=32)
@@ -285,53 +282,6 @@ class WordDataLoader(PronunciationMixin, SentenceAnalysisMixin):
 
         threading.Thread(target=load_in_background, daemon=True).start()
         return True  # Async — gerçek sonuç on_complete callback ile gelir
-
-    def save_recent_file(self, file_path) -> None:
-        """Son kullanılan dosyayı kaydet"""
-        try:
-            recent_files = []
-            if os.path.exists(data_path("recent_files.txt")):
-                with open(data_path("recent_files.txt"), 'r', encoding='utf-8') as f:
-                    recent_files = [line.strip() for line in f if line.strip()]
-            if file_path in recent_files:
-                recent_files.remove(file_path)
-            recent_files.insert(0, file_path)
-            recent_files = recent_files[:5]
-            with open(data_path("recent_files.txt"), 'w', encoding='utf-8') as f:
-                for path in recent_files:
-                    f.write(path + '\n')
-        except (OSError, PermissionError, FileNotFoundError) as e:
-            logger.warning(f"Hata: {e}")
-
-    def get_recent_files(self) -> list:
-        """Son kullanılan dosyaları getir"""
-        try:
-            if os.path.exists(data_path("recent_files.txt")):
-                with open(data_path("recent_files.txt"), 'r', encoding='utf-8') as f:
-                    return [line.strip() for line in f if line.strip() and os.path.exists(line.strip())]
-        except (OSError, PermissionError, FileNotFoundError) as e:
-            logger.warning(f"Hata: {e}")
-        return []
-
-    def remove_recent_file(self, file_path) -> None:
-        """Son kullanılan dosyalar listesinden bir dosyayı kaldırır."""
-        try:
-            recent_path = data_path("recent_files.txt")
-            if not os.path.exists(recent_path):
-                return
-            with open(recent_path, 'r', encoding='utf-8') as f:
-                recent_files = [line.strip() for line in f if line.strip()]
-            if file_path not in recent_files:
-                return
-            recent_files = [p for p in recent_files if p != file_path]
-            with open(recent_path, 'w', encoding='utf-8') as f:
-                for path in recent_files:
-                    f.write(path + '\n')
-            # Kaldırılan dosya "son açılan" ise otomatik yükleme kaydını da temizle
-            if getattr(self, 'last_file_path', None) == file_path:
-                self.last_file_path = None
-        except (OSError, PermissionError, FileNotFoundError) as e:
-            logger.warning(f"Son dosya listeden kaldırılamadı: {e}")
 
     def parse_toml_content_universal(self, content) -> dict:
         """GÜNCELLENMİŞ: Hem Groq hem Cohere formatlarını doğru şekilde işler"""
