@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Kelime Öğren - uygulama başlatıcısı.
 
-Asıl uygulama kodu `src/main.py` içindedir. Bu dosya geriye dönük uyumluluk
-ve doğrudan çalıştırma için ince bir başlatıcıdır.
+Bu dosya, doğrudan çalıştırma ve AppImage için ince bir başlatıcıdır.
 """
 
 import os
@@ -17,13 +16,67 @@ else:
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-# Doğrudan çalıştırıldığında kullanıcı verisi proje kökündeki data/user altında kalsın
+# Doğrudan çalıştırıldığında kullanıcı verisi proje kökündeki data/user altında kalsın.
 if not os.environ.get("KELIMEOGREN_DATA_DIR"):
     os.environ["KELIMEOGREN_DATA_DIR"] = os.path.join(_ROOT, "data", "user")
 
-from src.main import *
-from src.main import MainApp
+from src.main import (
+    AIAssistant,
+    AdvancedFeaturesWindow,
+    AnalysisValidator,
+    BackupManager,
+    CacheManager,
+    DictionaryGenerator,
+    DifficultySelection,
+    EnhancedTableViewer,
+    ErrorAnalyzer,
+    FlashcardMode,
+    LearningStats,
+    MainApp,
+    PersonalizationEngine,
+    SpacyHelper,
+    TTSManager,
+    TableViewer,
+    WordDataLoader,
+    WordEntry,
+    WordExplanationViewer,
+    build_analysis_html,
+    build_paragraph_context_ui,
+    data_path,
+    extract_chunks_from_analysis,
+    extract_sentence_elements_from_analysis,
+    logger,
+    setup_logger,
+)
+
+__all__ = [
+    "AIAssistant",
+    "AdvancedFeaturesWindow",
+    "AnalysisValidator",
+    "BackupManager",
+    "CacheManager",
+    "DictionaryGenerator",
+    "DifficultySelection",
+    "EnhancedTableViewer",
+    "ErrorAnalyzer",
+    "FlashcardMode",
+    "LearningStats",
+    "MainApp",
+    "PersonalizationEngine",
+    "SpacyHelper",
+    "TTSManager",
+    "TableViewer",
+    "WordDataLoader",
+    "WordEntry",
+    "WordExplanationViewer",
+    "build_analysis_html",
+    "build_paragraph_context_ui",
+    "data_path",
+    "extract_chunks_from_analysis",
+    "extract_sentence_elements_from_analysis",
+    "logger",
+    "setup_logger",
+]
 
 if __name__ == "__main__":
-    app = MainApp()
-    app.run()
+    MainApp().run()

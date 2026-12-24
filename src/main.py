@@ -9,9 +9,11 @@ import os
 import sys
 
 if __name__ == "__main__" and not __package__:
+    # Doğrudan 'python src/main.py' çalıştırması için proje kökünü ekle ve uygulamayı başlat.
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from src.__main__ import main
-    main()
+    from src.ui import MainApp
+
+    MainApp().run()
     raise SystemExit
 
 from .common import build_analysis_html, data_path, logger, setup_logger
@@ -71,8 +73,4 @@ __all__ = [
 
 
 if __name__ == "__main__":
-    app = MainApp()
-    # HATA 33 DÜZELTMESİ: Sadece debug/develop modunda parser testini başlat
-    # Production'da bu satır yoruma alınmalı veya kaldırılmalı
-    # app.auto_test_parsers()  # Parser testini başlat - SADECE DEBUG
-    app.run()
+    MainApp().run()
