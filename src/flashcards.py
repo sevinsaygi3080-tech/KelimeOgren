@@ -10,8 +10,9 @@ import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
 from .common import _make_scoped_scroll, _sentence_key, data_path, logger
-from .data_loader import LearningStats, WordDataLoader
-from .dictionary import WordExplanationViewer
+from .learning_stats import LearningStats
+from .data_loader import WordDataLoader
+from .explanation_viewer import WordExplanationViewer
 from .prompts_v99 import SYSTEM_PROMPT, build_visual_hint_prompt
 
 class DifficultySelection:

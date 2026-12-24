@@ -24,21 +24,16 @@ from .analysis import (
     extract_sentence_elements_from_analysis,
 )
 from .ai_providers import AIAssistant, ErrorAnalyzer
-from .data_loader import (
-    BackupManager,
-    CacheManager,
-    LearningStats,
-    WordDataLoader,
-    WordEntry,
-)
+from .backup_manager import BackupManager
+from .cache_manager import CacheManager
+from .tts import TTSManager
+from .learning_stats import LearningStats
+from .data_loader import WordDataLoader
+from .models import WordEntry
 from .logic import PersonalizationEngine
-from .dictionary import (
-    DictionaryGenerator,
-    EnhancedTableViewer,
-    TableViewer,
-    TTSManager,
-    WordExplanationViewer,
-)
+from .dictionary import DictionaryGenerator
+from .explanation_viewer import WordExplanationViewer
+from .table_viewer import EnhancedTableViewer, TableViewer
 from .flashcards import DifficultySelection, FlashcardMode
 from .ui import AdvancedFeaturesWindow, MainApp, build_paragraph_context_ui
 

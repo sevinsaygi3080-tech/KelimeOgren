@@ -18,18 +18,14 @@ except ImportError:
 
 from .ai_providers import ErrorAnalyzer
 from .common import _make_scoped_scroll, data_path, logger
-from .data_loader import (
-    BackupManager,
-    LearningStats,
-    WordDataLoader,
-)
-from .dictionary import (
-    DictionaryGenerator,
-    EnhancedTableViewer,
-    TTSManager,
-    WordExplanationViewer,
-)
+from .backup_manager import BackupManager
+from .learning_stats import LearningStats
+from .data_loader import WordDataLoader
+from .dictionary import DictionaryGenerator
+from .explanation_viewer import WordExplanationViewer
+from .table_viewer import EnhancedTableViewer
 from .flashcards import DifficultySelection
+from .tts import TTSManager
 from .logic import build_personalization_report, first_entry_text, has_ai_client
 from .offline_translator import OfflineTranslator
 
@@ -320,16 +316,12 @@ class MainApp:
 
         self.root.title("Kelime Öğrenme Uygulaması")
         # Açılışta pencere tam boyutta (maximize) açılsın; küçük pencerede bazı öğeler görünmüyor.
-        self.root.geometry("600x700")
         try:
             self.root.state("zoomed")
         except tk.TclError:
-            try:
-                self.root.attributes("-zoomed", True)
-            except tk.TclError:
-                sw = self.root.winfo_screenwidth()
-                sh = self.root.winfo_screenheight()
-                self.root.geometry(f"{sw}x{sh}+0+0")
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            self.root.geometry(f"{sw}x{sh}+0+0")
         self.root.configure(bg="#e8f4fd")
         self.data_loader = WordDataLoader()
         self.entries = []

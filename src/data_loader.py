@@ -8,7 +8,6 @@ import re
 import threading
 import time
 import tkinter as tk
-from dataclasses import dataclass
 from tkinter import filedialog, messagebox
 from typing import List, Optional
 
@@ -32,6 +31,7 @@ from .analysis import (
     extract_chunks_from_analysis,
     extract_sentence_elements_from_analysis,
 )
+from .models import WordEntry
 from .common import (
     _sentence_analysis_lock,
     _sentence_key,
@@ -41,25 +41,9 @@ from .common import (
     logger,
 )
 
-@dataclass
-class WordEntry:
-    english: str
-    turkish: str
-    sentence: str
-    english_raw: Optional[str] = None
-    turkish_sentence: str = ""
-    hint: str = ""
-    table_html: str = ""
-    cefr_level: Optional[str] = None  # #3: CEFR seviyesi (A1, A2, B1, B2, C1, C2)
-    zeyrek_is_turkish: Optional[bool] = False  # Zeyrek dil tespiti (True=Türkçe, False=İngilizce)
-    language: str = "İngilizce→Türkçe"  # Dil etiketi (örn. "İngilizce→Türkçe")
-
 _STATS_RESERVED_KEYS = frozenset({'_streak', '_last_study_date', 'session_words'})
 
 
-from .backup_manager import BackupManager
-from .cache_manager import CacheManager
-from .learning_stats import LearningStats
 
 class WordDataLoader:
     def __init__(self):
@@ -2025,4 +2009,4 @@ Hayır: Kelime çalışmaya dahil edilmeye devam eder."""
         return False
 
 
-__all__ = ["BackupManager", "CacheManager", "LearningStats", "WordDataLoader", "WordEntry"]
+__all__ = ["WordDataLoader"]
