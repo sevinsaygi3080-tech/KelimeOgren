@@ -6,6 +6,11 @@ from .common import logger
 
 
 class ProviderModelManagementMixin:
+    # Sohbet dışı modeller (görsel/ses/embedding) otomatik seçilmez
+    NON_CHAT_MODEL_MARKERS = (
+        "whisper", "guard", "moderation", "embed", "tts", "speech", "audio",
+    )
+
     # Ollama Cloud'un emekliye ayırdığı modeller ve yerine geçen modeller.
     # Kaynak: API'nin 410 Gone yanıtları (örn. "cogito-2.1:671b was retired...").
     OLLAMA_RETIRED_MODEL_REPLACEMENTS = {
@@ -116,11 +121,6 @@ class ProviderModelManagementMixin:
                 ids.append(str(model_id))
         return ids
 
-    # Sohbet dışı modeller (görsel/ses/embedding) otomatik seçilmez
-    NON_CHAT_MODEL_MARKERS = (
-        "whisper", "guard", "moderation", "embed", "tts", "speech", "audio",
-    )
-
     @classmethod
     def _filter_chat_models(cls, model_ids: list) -> list:
         """Sadece sohbet (chat) için uygun model kimliklerini bırakır."""
@@ -198,10 +198,6 @@ class ProviderModelManagementMixin:
                 suggested = match.group(1).strip().rstrip(".,")
                 if suggested and suggested != self.ollama_model:
                     return suggested
-            retired = self._parse_retired_ollama_model(error_text)
-            replacement = self.OLLAMA_RETIRED_MODEL_REPLACEMENTS.get(retired)
-            if replacement:
-                return replacement
             return self._discover_ollama_model()
 
         if provider == "groq":
