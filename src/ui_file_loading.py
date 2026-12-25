@@ -103,3 +103,53 @@ class UiFileLoadingMixin:
                 logger.info(f"✅ Otomatik yükleme: {len(self.entries)} kelime")
             else:
                 logger.info("ℹ️ Otomatik yüklemek için dosya bulunamadı")
+
+
+    def _is_valid_kelime_toml_format(self, file_path: str) -> bool:
+        """
+        Dosya kelimeler.toml formatında mı kontrol et.
+
+        kelimeler.toml formatı:
+        - [s_...] section başlığı
+        - original_sentence alanı
+        - [meta] section opsiyonel (ilk section olabilir)
+        """
+        try:
+            # WordDataLoader'ın _load_toml_safe metodunu kullan
+            data = self.data_loader._load_toml_safe(file_path)
+            if data is None:
+                return False
+
+            # Boş dosya geçersiz
+            if not data:
+                return False
+
+            # İlk section başlığını kontrol et
+            first_key = list(data.keys())[0]
+
+            # Eğer ilk section [meta] ise, ikinci section'ı kontrol et
+            if first_key == 'meta':
+                if len(data) < 2:
+                    return False
+                # İkinci section'ı al
+                second_key = list(data.keys())[1]
+                check_key = second_key
+            else:
+                check_key = first_key
+
+            # kelimeler.toml formatı: [s_...] ile başlar
+            if check_key.startswith('s_'):
+                # original_sentence alanı var mı kontrol et
+                if 'original_sentence' in data[check_key]:
+                    return True
+            elif check_key.startswith('KELIME_'):
+                # AI açıklama formatını reddet
+                return False
+
+            # Diğer formatları reddet
+            return False
+
+        except Exception as e:
+            logger.warning(f"Dosya format kontrol hatası: {e}")
+            return False
+
