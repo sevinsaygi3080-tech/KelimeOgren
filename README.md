@@ -59,7 +59,7 @@ kelimeogren
 python src/main.py
 
 # AppImage kullan
-./KelimeOgren-v101-platform-independent-x86_64.AppImage
+./KelimeOgren-v103-platform-independent-x86_64.AppImage
 ```
 
 ## 🔑 API Anahtarları
@@ -100,8 +100,8 @@ NVIDIA NIM, OpenAI uyumlu `https://integrate.api.nvidia.com/v1` endpoint'i üzer
 # Docker ile (temiz, tutarlı ortam)
 ./docker_build.sh
 
-# Sonuç (dosya adı etiketten gelir; ör. v1.0.2)
-KelimeOgren-v101-platform-independent-x86_64.AppImage  (≈227 MB)
+# Sonuç (dosya adı etiketten gelir; ör. v1.0.3)
+KelimeOgren-v103-platform-independent-x86_64.AppImage  (≈194 MB)
 ```
 
 ### Otomatik Sürüm
@@ -110,39 +110,39 @@ KelimeOgren-v101-platform-independent-x86_64.AppImage  (≈227 MB)
 AppImage ve SHA-256 dosyasını oluşturur ve GitHub release'e yükler:
 
 ```bash
-git tag v1.0.2
-git push origin v1.0.2
+git tag v1.0.3
+git push origin v1.0.3
 ```
 
-Dosya adları etiketteki sürümden üretilir: `v1.0.2` etiketi
-`KelimeOgren-v102-platform-independent-x86_64.AppImage` ve
-`KelimeOgren-v102.sha256` dosyalarını oluşturur.
+Dosya adları etiketteki sürümden üretilir: `v1.0.3` etiketi
+`KelimeOgren-v103-platform-independent-x86_64.AppImage` ve
+`KelimeOgren-v103.sha256` dosyalarını oluşturur.
 
 ### AppImage İndirme ve Doğrulama
 
-v1.0.2 sürümünün dosyaları GitHub release sayfasındadır:
+v1.0.3 sürümünün dosyaları GitHub release sayfasındadır:
 
-- `KelimeOgren-v101-platform-independent-x86_64.AppImage`
-- `KelimeOgren-v101.sha256`
+- `KelimeOgren-v103-platform-independent-x86_64.AppImage`
+- `KelimeOgren-v103.sha256`
 
 SHA-256 dosyasını ve AppImage'ı aynı klasöre indirin. Ardından özeti doğrulayın:
 
 ```bash
-chmod +x KelimeOgren-v101-platform-independent-x86_64.AppImage
-sha256sum -c KelimeOgren-v101.sha256
+chmod +x KelimeOgren-v103-platform-independent-x86_64.AppImage
+sha256sum -c KelimeOgren-v103.sha256
 ```
 
 Beklenen SHA-256:
-`64c40e0b46e813fed82f5d908b05fadbb632fdef5608d2199c398e945c3cec28`
+`603f3ef8a1bd44c5b01f87c1b2320daf9baedc030b029279cfee6ff552d3d3ef`
 
 ### AppImage Çalıştırma
 
 ```bash
 # Doğrudan (GUI için X11 forwarding veya xvfb gerekir)
-xvfb-run -a ./KelimeOgren-v101-platform-independent-x86_64.AppImage
+xvfb-run -a ./KelimeOgren-v103-platform-independent-x86_64.AppImage
 
 # Ya da normal X11 ortamında
-./KelimeOgren-v101-platform-independent-x86_64.AppImage
+./KelimeOgren-v103-platform-independent-x86_64.AppImage
 ```
 
 ## 🔀 Çevrimdışı Çeviri Modeli
