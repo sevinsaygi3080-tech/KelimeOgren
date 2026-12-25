@@ -14,7 +14,7 @@ if _SRC not in sys.path:
     sys.path.insert(0, _SRC)
 
 
-# Tests package for Kelime Öğren v101
+# Tests package for Kelime Öğren v1.0.3
 # Test paketi - uygulamanın birim ve entegrasyon testlerini içerir
 
 __version__ = "1.0.0"
