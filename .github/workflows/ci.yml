@@ -2,9 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -32,3 +36,4 @@ jobs:
 
       - name: Testler (sanal ekran)
         run: xvfb-run -a python -m pytest tests/ -q
+"""
