@@ -176,5 +176,18 @@ class TestOfflineMode(unittest.TestCase):
         self.assertEqual(loader.format_saved_analysis(None), "")
 
 
+    def test_get_cached_explanation_returns_none_for_missing_cache(self):
+        viewer = self._new_viewer(self._new_assistant())
+        viewer.EXPLANATION_CACHE_FILE = "/tmp/kelimeogren-missing-cache.toml"
+        self.assertIsNone(viewer.get_cached_explanation("harvest"))
+
+    def test_get_cached_core_meaning_returns_none_for_invalid_file(self):
+        path = data_path("zaman_gezgini_analizleri.toml")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("not = [toml")
+        viewer = self._new_viewer(self._new_assistant())
+        self.assertIsNone(viewer.get_cached_core_meaning("bank"))
+
+
 if __name__ == "__main__":
     unittest.main()
