@@ -1,16 +1,16 @@
 # Kelime Öğrenme Uygulaması Bağımlılıkları (v1.0.3)
-tenacity>=8.2.0
-groq>=0.11.0
-openai>=1.0.0
-cohere>=5.0.0
-requests>=2.31.0
-toml>=0.10.2
-tomli>=2.0; python_version < "3.11"
-tomli-w>=1.0
-zeyrek>=0.1.0
-wordfreq>=3.0.0
-ollama>=0.1.0
-spacy>=3.8.0
-ctranslate2>=4.0.0
-sentencepiece>=0.2.0
+tenacity==9.2.1
+groq==1.7.0
+openai==3.76.1
+cohere==7.4.0
+requests==2.34.2
+toml==0.10.2
+tomli==2.0.1; python_version < "3.11"
+tomli-w==1.2.0
+zeyrek==1.1.0
+wordfreq==3.1.1
+ollama==0.6.5
+spacy==3.8.21
+ctranslate2==4.9.5
+sentencepiece==0.2.3
 en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
