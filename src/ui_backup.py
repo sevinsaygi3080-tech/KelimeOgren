@@ -6,7 +6,6 @@ import time
 import tkinter as tk
 from tkinter import messagebox
 
-from .backup_manager import BackupManager
 from .common import data_path, logger
 
 
@@ -173,8 +172,19 @@ class UiBackupMixin:
             font=("Arial", 9), bg="#f8f9fa", fg="#7f8c8d", justify="center",
         ).pack()
         listbox = tk.Listbox(win, font=("Arial", 10), height=10)
-        for name in backups:
-            listbox.insert(tk.END, name)
+        backup_infos = [self.backup_manager.get_backup_info(name) for name in backups]
+        for info in backup_infos:
+            label = info["name"]
+            details = []
+            if info["backup_time"]:
+                details.append(info["backup_time"])
+            if info["file_count"] is not None:
+                details.append(f"{info['file_count']} dosya")
+            if info["size_bytes"]:
+                details.append(f"{info['size_bytes'] // 1024} KB")
+            if details:
+                label += "  (" + ", ".join(details) + ")"
+            listbox.insert(tk.END, label)
         listbox.pack(fill="both", expand=True, padx=20, pady=10)
         listbox.selection_set(0)
 
@@ -194,6 +204,11 @@ class UiBackupMixin:
             if not messagebox.askyesno("Onay", f"'{name}' yedeği geri yüklensin mi?", parent=win):
                 return
             try:
+                # Geri yükleme öncesi mevcut durumu güvenli yedeğe al
+                try:
+                    self.auto_backup(reschedule=False)
+                except Exception as backup_error:
+                    logger.warning(f"Geri yükleme öncesi güvenlik yedeği alınamadı: {backup_error}")
                 result = self.backup_manager.restore_backup(name)
                 self.learning_stats.stats = self.learning_stats.load_stats()
                 word_file = result.get('word_file')
@@ -219,12 +234,3 @@ class UiBackupMixin:
         tk.Button(win, text="Kapat", command=win.destroy,
                  font=("Arial", 10), bg="#e74c3c", fg="white", padx=15, pady=4).pack(pady=5)
 
-    def _cleanup_old_backups(self, backup_dir: str, keep: int = 10):
-        """Eski yedekleri temizler (zip yedekleri ve eski toml özetleri)."""
-        try:
-            manager = BackupManager(user_dir=os.path.dirname(os.path.abspath(backup_dir)))
-            deleted = manager.cleanup_old_backups(keep=keep)
-            if deleted:
-                logger.info(f"Yedek temizliği: {deleted} eski yedek silindi, son {keep} korundu")
-        except Exception as e:
-            logger.error(f"Yedek temizliği beklenmeyen hata: {type(e).__name__}: {e}")

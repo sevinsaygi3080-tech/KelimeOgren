@@ -126,6 +126,17 @@ class TestBackupManager(unittest.TestCase):
         self.assertEqual(deleted, 2)
         self.assertEqual(self.manager.list_backups(), expected[:2])
 
+    def test_get_backup_info_reads_metadata(self):
+        backup_path = self.manager.create_backup(last_file=self.word_file, stats_summary="ozet")
+        info = self.manager.get_backup_info(os.path.basename(backup_path))
+        self.assertEqual(info["name"], os.path.basename(backup_path))
+        self.assertFalse(info["is_legacy"])
+        self.assertGreater(info["size_bytes"], 0)
+        self.assertIsInstance(info["file_count"], int)
+        self.assertGreater(info["file_count"], 0)
+        self.assertTrue(info["backup_time"])
+        self.assertEqual(info["last_file"], self.word_file)
+
 
 if __name__ == "__main__":
     unittest.main()

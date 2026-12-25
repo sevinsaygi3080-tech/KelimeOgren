@@ -89,6 +89,44 @@ class BackupManager:
         items.sort(reverse=True)
         return [name for _, name in items]
 
+    def get_backup_info(self, backup: str) -> dict:
+        """Yedek hakkında kısa bilgi döndürür (ad, tarih, dosya sayısı, boyut)."""
+        import zipfile
+
+        name = os.path.basename(backup)
+        path = backup if os.path.exists(backup) else os.path.join(self.backup_dir, name)
+        info = {
+            "name": name,
+            "path": path,
+            "size_bytes": 0,
+            "file_count": None,
+            "backup_time": "",
+            "last_file": "",
+            "is_legacy": name.lower().endswith(".toml"),
+        }
+        try:
+            info["size_bytes"] = os.path.getsize(path)
+        except OSError:
+            return info
+
+        if info["is_legacy"]:
+            return info
+
+        try:
+            with zipfile.ZipFile(path, "r") as zf:
+                try:
+                    meta = json.loads(zf.read(self.META_NAME))
+                except (KeyError, ValueError, TypeError):
+                    meta = {}
+                info["file_count"] = meta.get("file_count")
+                info["backup_time"] = str(meta.get("backup_time", ""))
+                info["last_file"] = str(meta.get("last_file", ""))
+                if info["file_count"] is None:
+                    info["file_count"] = sum(1 for i in zf.infolist() if not i.is_dir() and i.filename != self.META_NAME)
+        except (OSError, zipfile.BadZipFile):
+            pass
+        return info
+
     def _safe_rel(self, name: str):
         """Zip içi yolu güvenli biçimde doğrular; geçersizse None döner."""
         norm = name.replace('\\', '/')
