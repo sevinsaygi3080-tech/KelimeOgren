@@ -5,7 +5,7 @@ import time
 import requests
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
-from .ai_provider_clients import (
+from .provider_client_init import (
     COHERE_AVAILABLE,
     OLLAMA_LIB_AVAILABLE,
     cohere,

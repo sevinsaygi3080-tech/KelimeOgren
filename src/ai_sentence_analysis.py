@@ -4,7 +4,7 @@ import re
 
 import requests
 
-from .ai_provider_clients import OLLAMA_LIB_AVAILABLE
+from .provider_client_init import OLLAMA_LIB_AVAILABLE
 from .analysis import AnalysisValidator, _spacy_helper
 from .common import logger
 from .prompts_v99 import (
