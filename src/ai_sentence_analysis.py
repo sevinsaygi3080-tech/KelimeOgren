@@ -53,7 +53,7 @@ class AISentenceAnalysisMixin:
 
             if result.is_valid:
                 logger.info(f"✅ Geçerli yanıt (deneme {attempt + 1})")
-                return validator._apply_post_processing(response)
+                return response
 
             logger.warning(
                 f"⚠️ Deneme {attempt + 1}/{max_retries}:\n"

@@ -14,6 +14,15 @@ from .common import logger
 if SPACY_AVAILABLE:
     logger.info("✅ spaCy kütüphanesi yüklendi")
 
+_WORD_STRIP_CHARS = '.,!?;:"\'()[]{}'
+_FALLBACK_STOP_WORDS = frozenset({
+    'the', 'a', 'an', 'of', 'in', 'on', 'at', 'for', 'and', 'but', 'or',
+    'to', 'as', 'if', 'by', 'with', 'from', 'that', 'this', 'is', 'are',
+    'was', 'were', 'be', 'been', 'have', 'has', 'had', 'not', 'its',
+    'his', 'her', 'their', 'our', 'your', 'my', 'will', 'would',
+    'could', 'should', 'may', 'might', 'must', 'just', 'also',
+})
+
 
 class SpacyHelper:
     """
@@ -50,13 +59,11 @@ class SpacyHelper:
             if not SPACY_AVAILABLE:
                 return False
 
-            # Model öncelik sırası: küçükten büyüğe
-            models = [
+            for model_name in (
                 'en_core_web_sm',
                 'en_core_web_md',
                 'en_core_web_lg',
-            ]
-            for model_name in models:
+            ):
                 try:
                     self._nlp = spacy.load(model_name)
                     logger.info(f"✅ spaCy model yüklendi: {model_name}")
@@ -83,8 +90,9 @@ class SpacyHelper:
         if not self._ensure_loaded() or not word:
             return word.lower().strip()
 
+        normalized = word.lower().strip()
         try:
-            doc = self._nlp(word.lower().strip())
+            doc = self._nlp(normalized)
             if doc and len(doc) > 0:
                 lemma = doc[0].lemma_
                 if lemma and lemma != '-PRON-':
@@ -92,7 +100,7 @@ class SpacyHelper:
         except (AttributeError, IndexError, TypeError) as e:
             logger.debug(f"spaCy lemma hatası '{word}': {e}")
 
-        return word.lower().strip()
+        return normalized
 
     def get_pos(self, word: str, context: str = "") -> str:
         """
@@ -109,13 +117,9 @@ class SpacyHelper:
             if context:
                 for token in doc:
                     if token.text.lower() == word.lower():
-                        pos = token.pos_
-                        # POS etiketini temizle (sadece standart POS tag'leri)
-                        # spaCy: VERB, NOUN, ADJ, ADV, PROPN, DET, etc.
-                        return pos
-            else:
-                if len(doc) > 0:
-                    return doc[0].pos_
+                        return token.pos_
+            elif len(doc) > 0:
+                return doc[0].pos_
         except (AttributeError, IndexError, TypeError) as e:
             logger.debug(f"spaCy POS hatası '{word}': {e}")
 
@@ -136,15 +140,9 @@ class SpacyHelper:
             results = []
 
             for token in doc:
-                if token.is_punct:
+                if not token.is_alpha or token.is_stop:
                     continue
-                if token.is_stop:
-                    continue
-                if not token.is_alpha:
-                    continue
-                if token.pos_ not in content_pos:
-                    continue
-                if len(token.text) < 2:
+                if token.pos_ not in content_pos or len(token.text) < 2:
                     continue
 
                 results.append({
@@ -188,19 +186,13 @@ class SpacyHelper:
 
     def _fallback_content_words(self, sentence: str) -> list:
         """spaCy yoksa basit stopword filtresi."""
-        STOP = frozenset({
-            'the','a','an','of','in','on','at','for','and','but','or',
-            'to','as','if','by','with','from','that','this','is','are',
-            'was','were','be','been','have','has','had','not','its',
-            'his','her','their','our','your','my','will','would',
-            'could','should','may','might','must','just','also',
-        })
         results = []
         for word in sentence.split():
-            clean = word.strip('.,!?;:"\'()[]{}').lower()
-            if clean and clean not in STOP and len(clean) >= 2 and clean.isalpha():
+            original = word.strip(_WORD_STRIP_CHARS)
+            clean = original.lower()
+            if clean and clean not in _FALLBACK_STOP_WORDS and len(clean) >= 2 and clean.isalpha():
                 results.append({
-                    'original': word.strip('.,!?;:"\'()[]{}'),
+                    'original': original,
                     'lemma': clean,
                     'pos': 'UNKNOWN',
                 })

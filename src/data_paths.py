@@ -12,7 +12,7 @@ _sentence_analysis_lock = threading.Lock()
 # --- DATA KLASÖRÜ YAPILANDIRMASI ---
 # AppImage'den çalışırken KELIMEOGREN_DATA_DIR kullan, yoksa script dizini
 if os.environ.get("KELIMEOGREN_DATA_DIR"):
-    DATA_DIR = os.environ.get("KELIMEOGREN_DATA_DIR")
+    DATA_DIR = os.environ["KELIMEOGREN_DATA_DIR"]
     USER_DIR = DATA_DIR  # AppImage'de user data doğrudan burada
 else:
     # Normal çalıştırma - script dizininde data klasörü.
@@ -57,15 +57,11 @@ def _toml_str(value) -> str:
 def data_path(filename) -> str:
     """User dizinindeki bir dosyanın tam yolunu döndürür"""
     user_dir_real = os.path.realpath(USER_DIR)
-    # HATA-K4: Mutlak yol güvenlik kontrolü
-    if os.path.isabs(filename):
-        full = os.path.realpath(filename)
-        if not full.startswith(user_dir_real + os.sep) and full != user_dir_real:
-            raise ValueError(f"Güvenli olmayan mutlak yol: {filename}")
-        return full
-    full = os.path.realpath(os.path.join(USER_DIR, filename))
+    is_abs = os.path.isabs(filename)
+    full = os.path.realpath(filename if is_abs else os.path.join(USER_DIR, filename))
     if not full.startswith(user_dir_real + os.sep) and full != user_dir_real:
-        raise ValueError(f"Güvenli olmayan dosya yolu: {filename}")
+        kind = "mutlak yol" if is_abs else "dosya yolu"
+        raise ValueError(f"Güvenli olmayan {kind}: {filename}")
     return full
 
 
