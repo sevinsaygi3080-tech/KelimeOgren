@@ -178,7 +178,7 @@ class TestOfflineMode(unittest.TestCase):
 
     def test_get_cached_explanation_returns_none_for_missing_cache(self):
         viewer = self._new_viewer(self._new_assistant())
-        viewer.EXPLANATION_CACHE_FILE = "/tmp/kelimeogren-missing-cache.toml"
+        viewer.EXPLANATION_CACHE_FILE = "olmayan_onbellek.toml"
         self.assertIsNone(viewer.get_cached_explanation("harvest"))
 
     def test_get_cached_core_meaning_returns_none_for_invalid_file(self):
