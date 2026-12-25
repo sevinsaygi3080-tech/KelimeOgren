@@ -150,7 +150,7 @@ class BackupManager:
         try:
             with zipfile.ZipFile(path, 'r') as zf:
                 return zf.testzip() is None
-        except (OSError, zipfile.BadZipFile, EOFError):
+        except (OSError, zipfile.BadZipFile):
             return False
 
     def restore_backup(self, backup: str) -> dict:
@@ -161,10 +161,6 @@ class BackupManager:
 
         name = os.path.basename(backup)
         path = backup if os.path.exists(backup) else os.path.join(self.backup_dir, name)
-        if not os.path.isfile(path):
-            raise FileNotFoundError(f"Yedek bulunamadı: {name}")
-        if not path.lower().endswith('.zip'):
-            raise ValueError("Eski özet yedekleri (.toml) kelime verisi içermez; geri yüklenemez.")
         if not self.verify_backup(backup):
             raise ValueError(f"Yedek bozuk veya okunamıyor: {name}")
 
