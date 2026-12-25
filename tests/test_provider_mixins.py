@@ -100,14 +100,10 @@ class TestProviderModelManagementMixin(unittest.TestCase):
 
 
 class TestProviderClientInitMixin(unittest.TestCase):
-    def test_set_api_key_rejects_empty(self):
+    def test_set_api_key_rejects_invalid_input(self):
         assistant = object.__new__(AIAssistant)
         assistant.client_preference = "groq"
         self.assertFalse(ProviderClientInitMixin.set_api_key(assistant, "   ", "groq"))
-
-    def test_set_api_key_rejects_unknown_provider(self):
-        assistant = object.__new__(AIAssistant)
-        assistant.client_preference = "groq"
         self.assertFalse(ProviderClientInitMixin.set_api_key(assistant, "abc123456789012345678901234567890", "unknown"))
 
 

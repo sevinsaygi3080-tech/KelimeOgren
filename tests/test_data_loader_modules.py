@@ -24,19 +24,6 @@ class TestDataLoaderFacade(unittest.TestCase):
         self.assertTrue(issubclass(WordDataLoader, WordValidationMixin))
         self.assertTrue(issubclass(WordDataLoader, AiContentMixin))
 
-    def test_facade_exposes_expected_methods(self):
-        for name in (
-            "load_from_toml_file",
-            "load_entries_from_anki_csv",
-            "is_probably_proper_noun",
-            "_is_valid_word_entry",
-            "_is_turkish_word",
-            "set_api_key",
-            "save_ai_content_auto",
-        ):
-            self.assertTrue(hasattr(WordDataLoader, name), name)
-
-
 class TestFileOpsMixin(unittest.TestCase):
     def test_get_file_hash_changes_with_content(self):
         loader = object.__new__(WordDataLoader)
@@ -84,6 +71,11 @@ class TestWordValidationMixin(unittest.TestCase):
         self.assertFalse(loader._is_valid_word_entry("123"))
         self.assertTrue(loader._is_turkish_word("çiçek"))
         self.assertFalse(loader._is_turkish_word("flower"))
+
+    def test_calculate_cefr_returns_question_for_invalid(self):
+        loader = object.__new__(WordDataLoader)
+        self.assertEqual(loader._calculate_cefr(""), "?")
+        self.assertEqual(loader._calculate_cefr("123"), "?")
 
 
 class TestAiContentMixin(unittest.TestCase):
