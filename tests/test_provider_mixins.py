@@ -111,5 +111,12 @@ class TestProviderClientInitMixin(unittest.TestCase):
         self.assertFalse(ProviderClientInitMixin.set_api_key(assistant, "abc123456789012345678901234567890", "unknown"))
 
 
+class TestProviderFacadeInheritance(unittest.TestCase):
+    def test_ai_assistant_inherits_provider_mixins(self):
+        self.assertTrue(issubclass(AIAssistant, ProviderClientInitMixin))
+        self.assertTrue(issubclass(AIAssistant, ProviderModelManagementMixin))
+        self.assertTrue(issubclass(AIAssistant, ProviderRequestRoutingMixin))
+
+
 if __name__ == "__main__":
     unittest.main()
