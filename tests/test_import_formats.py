@@ -1,55 +1,16 @@
 #!/usr/bin/env python3
 """Anki CSV ve Quizlet TXT içe aktarma testleri."""
 
-import importlib.util
 import os
 import sys
 import tempfile
-import types
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src")
-if SRC not in sys.path:
-    sys.path.insert(0, SRC)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
-
-def _ensure_tenacity_stub():
-    if "tenacity" in sys.modules:
-        return
-    try:
-        import tenacity  # noqa: F401
-        return
-    except ImportError:
-        pass
-    stub = types.ModuleType("tenacity")
-    stub.retry = lambda *a, **k: (lambda func: func)
-    stub.stop_after_attempt = lambda *a, **k: None
-    stub.wait_exponential = lambda *a, **k: None
-    stub.retry_if_exception_type = lambda *a, **k: None
-    sys.modules["tenacity"] = stub
-
-
-def _load_app_module():
-    _ensure_tenacity_stub()
-    tmp_dir = tempfile.mkdtemp(prefix="kelimeogren-import-test-")
-    old_data_dir = os.environ.get("KELIMEOGREN_DATA_DIR")
-    os.environ["KELIMEOGREN_DATA_DIR"] = tmp_dir
-    try:
-        spec = importlib.util.spec_from_file_location(
-            "kelime_ogren_import_app",
-            os.path.join(ROOT, "kelime_ogren-v101.py"),
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-    except (ImportError, SystemExit):
-        return None
-    finally:
-        if old_data_dir is None:
-            os.environ.pop("KELIMEOGREN_DATA_DIR", None)
-        else:
-            os.environ["KELIMEOGREN_DATA_DIR"] = old_data_dir
+from src.data_loader import WordDataLoader
 
 
 ANIK_SAMPLE = "Front;Back;Example\nbank;banka;The bank was closed.\nrun;koşmak;They run fast.\n\n"
@@ -58,14 +19,8 @@ QUIZLET_SAMPLE = "bank\tbanka\nrun\tkoşmak\n"
 
 
 class TestImportFormats(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def setUp(self):
-        self.loader = object.__new__(self.module.WordDataLoader)
+        self.loader = object.__new__(WordDataLoader)
 
     def test_anki_csv_parses(self):
         path = os.path.join(tempfile.mkdtemp(prefix="kelimeogren-anki-"), "anki.csv")

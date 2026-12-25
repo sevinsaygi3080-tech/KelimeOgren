@@ -1,6 +1,0 @@
-# Kelime Öğrenme Uygulaması Bağımlılıkları
-tkinter
-tenacity>=8.0.0
-groq>=0.4.0
-cohere>=5.0.0
-requests>=2.30.0

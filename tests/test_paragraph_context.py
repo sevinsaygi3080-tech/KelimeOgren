@@ -7,18 +7,16 @@ Bu testler:
    parametrelerle gönderdiğini ve yanıtı döndürdüğünü doğrular.
 """
 
-import importlib.util
 import os
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src")
-if SRC not in sys.path:
-    sys.path.insert(0, SRC)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
-from prompts_v99 import build_paragraph_context_prompt
+from src.ai_providers import AIAssistant
+from src.prompts_v99 import build_paragraph_context_prompt
 
 
 class TestParagraphPrompt(unittest.TestCase):
@@ -43,43 +41,12 @@ class TestParagraphPrompt(unittest.TestCase):
         self.assertIn("PARAGRAF:\nHello world.", prompt)
 
 
-def _load_app_module():
-    """Ana uygulama modülünü izole veri diziniyle yükler.
-
-    Ağır/opsiyonel bağımlılıklar yoksa testler atlanır.
-    """
-    tmp_dir = tempfile.mkdtemp(prefix="kelimeogren-paragraph-test-")
-    old_data_dir = os.environ.get("KELIMEOGREN_DATA_DIR")
-    os.environ["KELIMEOGREN_DATA_DIR"] = tmp_dir
-    try:
-        spec = importlib.util.spec_from_file_location(
-            "kelime_ogren_paragraph_app",
-            os.path.join(ROOT, "kelime_ogren-v101.py"),
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-    except (ImportError, SystemExit):
-        return None
-    finally:
-        if old_data_dir is None:
-            os.environ.pop("KELIMEOGREN_DATA_DIR", None)
-        else:
-            os.environ["KELIMEOGREN_DATA_DIR"] = old_data_dir
-
-
 class TestParagraphAIMethod(unittest.TestCase):
     """AIAssistant.translate_paragraph_with_context davranış testleri."""
 
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def _new_assistant(self):
         # __init__ çalıştırmadan sadece metodu test et
-        return object.__new__(self.module.AIAssistant)
+        return object.__new__(AIAssistant)
 
     def test_sends_prompt_and_returns_response(self):
         assistant = self._new_assistant()

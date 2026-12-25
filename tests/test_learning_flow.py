@@ -1,69 +1,24 @@
 #!/usr/bin/env python3
 """Kart seçimi ve öğrenme istatistikleri akış testleri."""
 
-import importlib.util
 import os
 import sys
-import tempfile
 import time
-import types
 import unittest
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src")
-if SRC not in sys.path:
-    sys.path.insert(0, SRC)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
-
-def _ensure_tenacity_stub():
-    if "tenacity" in sys.modules:
-        return
-    try:
-        import tenacity  # noqa: F401
-        return
-    except ImportError:
-        pass
-    stub = types.ModuleType("tenacity")
-    stub.retry = lambda *a, **k: (lambda func: func)
-    stub.stop_after_attempt = lambda *a, **k: None
-    stub.wait_exponential = lambda *a, **k: None
-    stub.retry_if_exception_type = lambda *a, **k: None
-    sys.modules["tenacity"] = stub
-
-
-def _load_app_module():
-    _ensure_tenacity_stub()
-    tmp_dir = tempfile.mkdtemp(prefix="kelimeogren-learning-test-")
-    old_data_dir = os.environ.get("KELIMEOGREN_DATA_DIR")
-    os.environ["KELIMEOGREN_DATA_DIR"] = tmp_dir
-    try:
-        spec = importlib.util.spec_from_file_location(
-            "kelime_ogren_learning_app",
-            os.path.join(ROOT, "kelime_ogren-v101.py"),
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-    except (ImportError, SystemExit):
-        return None
-    finally:
-        if old_data_dir is None:
-            os.environ.pop("KELIMEOGREN_DATA_DIR", None)
-        else:
-            os.environ["KELIMEOGREN_DATA_DIR"] = old_data_dir
+from src.flashcards import FlashcardMode
+from src.learning_stats import LearningStats
 
 
 class TestLearningStats(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def setUp(self):
-        self.stats = self.module.LearningStats(current_toml_file=None)
+        self.stats = LearningStats(current_toml_file=None)
         self.stats.stats = {}
 
     def test_mastery_and_weak_words(self):
@@ -124,7 +79,7 @@ class TestLearningStats(unittest.TestCase):
 
     def test_stats_persist_and_reload(self):
         self.stats.update_word_progress("apple", True)
-        reloaded = self.module.LearningStats(current_toml_file=None)
+        reloaded = LearningStats(current_toml_file=None)
         self.assertIn("apple", reloaded.stats)
         self.assertEqual(reloaded.stats["apple"]["total"], 1)
         self.assertIn("_streak", reloaded.stats)
@@ -139,16 +94,10 @@ class TestLearningStats(unittest.TestCase):
 
 
 class TestCardSelection(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def setUp(self):
-        self.stats = self.module.LearningStats(current_toml_file=None)
+        self.stats = LearningStats(current_toml_file=None)
         self.stats.stats = {}
-        self.flashcard = object.__new__(self.module.FlashcardMode)
+        self.flashcard = object.__new__(FlashcardMode)
         self.flashcard.learning_stats = self.stats
         self.flashcard.mode = None
 

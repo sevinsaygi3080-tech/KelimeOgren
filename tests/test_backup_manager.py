@@ -1,66 +1,21 @@
 #!/usr/bin/env python3
 """Gerçek yedekleme ve geri yükleme testleri."""
 
-import importlib.util
 import json
 import os
 import sys
 import tempfile
-import types
 import unittest
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src")
-if SRC not in sys.path:
-    sys.path.insert(0, SRC)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
-
-def _ensure_tenacity_stub():
-    if "tenacity" in sys.modules:
-        return
-    try:
-        import tenacity  # noqa: F401
-        return
-    except ImportError:
-        pass
-    stub = types.ModuleType("tenacity")
-    stub.retry = lambda *a, **k: (lambda func: func)
-    stub.stop_after_attempt = lambda *a, **k: None
-    stub.wait_exponential = lambda *a, **k: None
-    stub.retry_if_exception_type = lambda *a, **k: None
-    sys.modules["tenacity"] = stub
-
-
-def _load_app_module():
-    _ensure_tenacity_stub()
-    tmp_dir = tempfile.mkdtemp(prefix="kelimeogren-backup-test-")
-    old_data_dir = os.environ.get("KELIMEOGREN_DATA_DIR")
-    os.environ["KELIMEOGREN_DATA_DIR"] = tmp_dir
-    try:
-        spec = importlib.util.spec_from_file_location(
-            "kelime_ogren_backup_app",
-            os.path.join(ROOT, "kelime_ogren-v101.py"),
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-    except (ImportError, SystemExit):
-        return None
-    finally:
-        if old_data_dir is None:
-            os.environ.pop("KELIMEOGREN_DATA_DIR", None)
-        else:
-            os.environ["KELIMEOGREN_DATA_DIR"] = old_data_dir
+from src.backup_manager import BackupManager
 
 
 class TestBackupManager(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def setUp(self):
         self.user_dir = tempfile.mkdtemp(prefix="kg-user-")
         self.addCleanup(lambda: __import__("shutil").rmtree(self.user_dir, ignore_errors=True))
@@ -78,7 +33,7 @@ class TestBackupManager(unittest.TestCase):
             f.write('eski = true\n')
         with open(os.path.join(self.user_dir, "logs", "app.log"), "w", encoding="utf-8") as f:
             f.write("log\n")
-        self.manager = self.module.BackupManager(user_dir=self.user_dir)
+        self.manager = BackupManager(user_dir=self.user_dir)
 
     def test_backup_contains_real_data_and_excludes_secrets(self):
         backup_path = self.manager.create_backup(last_file=self.word_file, stats_summary="ozet")

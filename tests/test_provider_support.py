@@ -4,48 +4,20 @@
 make_request'in sağlayıcı guardini ve get_core_meaning dağıtımını doğrular.
 """
 
-import importlib.util
 import os
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src")
-if SRC not in sys.path:
-    sys.path.insert(0, SRC)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
-
-def _load_app_module():
-    tmp_dir = tempfile.mkdtemp(prefix="kelimeogren-provider-test-")
-    old_data_dir = os.environ.get("KELIMEOGREN_DATA_DIR")
-    os.environ["KELIMEOGREN_DATA_DIR"] = tmp_dir
-    try:
-        spec = importlib.util.spec_from_file_location(
-            "kelime_ogren_provider_app",
-            os.path.join(ROOT, "kelime_ogren-v101.py"),
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-    except (ImportError, SystemExit):
-        return None
-    finally:
-        if old_data_dir is None:
-            os.environ.pop("KELIMEOGREN_DATA_DIR", None)
-        else:
-            os.environ["KELIMEOGREN_DATA_DIR"] = old_data_dir
+from src.ai_providers import AIAssistant
 
 
 class TestProviderRouting(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def _new_assistant(self, preference):
-        assistant = object.__new__(self.module.AIAssistant)
+        assistant = object.__new__(AIAssistant)
         assistant.client_preference = preference
         assistant.provider = preference
         assistant.max_tokens = 2048
@@ -109,14 +81,8 @@ class TestProviderRouting(unittest.TestCase):
 
 
 class TestOllamaRetiredModelMigration(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def _new_assistant(self):
-        assistant = object.__new__(self.module.AIAssistant)
+        assistant = object.__new__(AIAssistant)
         assistant.client_preference = "ollama"
         assistant.provider = "ollama"
         assistant.max_tokens = 2048
@@ -137,11 +103,11 @@ class TestOllamaRetiredModelMigration(unittest.TestCase):
         return assistant
 
     def test_parse_retired_model_from_error(self):
-        retired = self.module.AIAssistant._parse_retired_ollama_model(
+        retired = AIAssistant._parse_retired_ollama_model(
             "cogito-2.1:671b was retired on June 16, 2026."
         )
         self.assertEqual(retired, "cogito-2.1:671b")
-        retired2 = self.module.AIAssistant._parse_retired_ollama_model(
+        retired2 = AIAssistant._parse_retired_ollama_model(
             "some-model:9b was retired on January 1, 2030."
         )
         self.assertEqual(retired2, "some-model:9b")
@@ -201,14 +167,8 @@ class TestOllamaRetiredModelMigration(unittest.TestCase):
 class TestModelAutoRecovery(unittest.TestCase):
     """Model hatalarında otomatik model keşfi / değiştirme testleri."""
 
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def _new_assistant(self, preference):
-        assistant = object.__new__(self.module.AIAssistant)
+        assistant = object.__new__(AIAssistant)
         assistant.client_preference = preference
         assistant.provider = preference
         assistant.max_tokens = 2048
@@ -231,14 +191,14 @@ class TestModelAutoRecovery(unittest.TestCase):
     def test_is_model_error_detection(self):
         class E:
             status_code = 404
-        self.assertTrue(self.module.AIAssistant._is_model_error(E()))
-        self.assertTrue(self.module.AIAssistant._is_model_error(
+        self.assertTrue(AIAssistant._is_model_error(E()))
+        self.assertTrue(AIAssistant._is_model_error(
             Exception("The model `x` does not exist or you do not have access to it.")
         ))
-        self.assertTrue(self.module.AIAssistant._is_model_error(
+        self.assertTrue(AIAssistant._is_model_error(
             Exception("cogito-2.1:671b was retired on June 16, 2026.")
         ))
-        self.assertFalse(self.module.AIAssistant._is_model_error(Exception("rate limited")))
+        self.assertFalse(AIAssistant._is_model_error(Exception("rate limited")))
 
     def test_ollama_suggested_model_from_error(self):
         assistant = self._new_assistant("ollama")
@@ -331,23 +291,17 @@ class TestModelAutoRecovery(unittest.TestCase):
         self.assertEqual(assistant.nim_client.calls, ["meta/llama-3.1-8b-instruct", "meta/llama-3.3-70b-instruct"])
 
     def test_error_response_detector(self):
-        self.assertTrue(self.module.AIAssistant._is_ai_error_response("❌ Ollama client aktif değil."))
-        self.assertTrue(self.module.AIAssistant._is_ai_error_response("AI isteği zaman aşımı (GROQ): ..."))
-        self.assertFalse(self.module.AIAssistant._is_ai_error_response('[words]\nwords = []'))
-        self.assertFalse(self.module.AIAssistant._is_ai_error_response(None))
+        self.assertTrue(AIAssistant._is_ai_error_response("❌ Ollama client aktif değil."))
+        self.assertTrue(AIAssistant._is_ai_error_response("AI isteği zaman aşımı (GROQ): ..."))
+        self.assertFalse(AIAssistant._is_ai_error_response('[words]\nwords = []'))
+        self.assertFalse(AIAssistant._is_ai_error_response(None))
 
 
 class TestProviderRequestFallback(unittest.TestCase):
     """Aktif sağlayıcı yok/başarısızsa sonrakine geçiş testleri."""
 
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def _new_assistant(self, preference):
-        assistant = object.__new__(self.module.AIAssistant)
+        assistant = object.__new__(AIAssistant)
         assistant.client_preference = preference
         assistant.provider = preference
         assistant.max_tokens = 2048

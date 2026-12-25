@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """Çevrimdışı / önbellekli çalışma testleri."""
 
-import importlib.util
 import os
 import sys
-import tempfile
 import types
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src")
-if SRC not in sys.path:
-    sys.path.insert(0, SRC)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from src.ai_providers import AIAssistant
+from src.common import data_path
+from src.data_loader import WordDataLoader
+from src.explanation_viewer import WordExplanationViewer
+from src.flashcards import FlashcardMode
+from src.ui import MainApp
 
 try:
     import tomli_w  # noqa: F401
@@ -20,59 +24,15 @@ except ImportError:
     HAVE_TOMLI_W = False
 
 
-def _ensure_tenacity_stub():
-    if "tenacity" in sys.modules:
-        return
-    try:
-        import tenacity  # noqa: F401
-        return
-    except ImportError:
-        pass
-    stub = types.ModuleType("tenacity")
-    stub.retry = lambda *a, **k: (lambda func: func)
-    stub.stop_after_attempt = lambda *a, **k: None
-    stub.wait_exponential = lambda *a, **k: None
-    stub.retry_if_exception_type = lambda *a, **k: None
-    sys.modules["tenacity"] = stub
-
-
-def _load_app_module():
-    _ensure_tenacity_stub()
-    tmp_dir = tempfile.mkdtemp(prefix="kelimeogren-offline-test-")
-    old_data_dir = os.environ.get("KELIMEOGREN_DATA_DIR")
-    os.environ["KELIMEOGREN_DATA_DIR"] = tmp_dir
-    try:
-        spec = importlib.util.spec_from_file_location(
-            "kelime_ogren_offline_app",
-            os.path.join(ROOT, "kelime_ogren-v101.py"),
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-    except (ImportError, SystemExit):
-        return None
-    finally:
-        if old_data_dir is None:
-            os.environ.pop("KELIMEOGREN_DATA_DIR", None)
-        else:
-            os.environ["KELIMEOGREN_DATA_DIR"] = old_data_dir
-
-
 class TestOfflineMode(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def _new_assistant(self, **clients):
-        assistant = object.__new__(self.module.AIAssistant)
+        assistant = object.__new__(AIAssistant)
         for name in ("groq_client", "cohere_client", "ollama_client", "nim_client"):
             setattr(assistant, name, clients.get(name))
         return assistant
 
     def _new_viewer(self, assistant):
-        viewer = object.__new__(self.module.WordExplanationViewer)
+        viewer = object.__new__(WordExplanationViewer)
         viewer.ai_assistant = assistant
         viewer.explanations = {}
         return viewer
@@ -92,13 +52,13 @@ class TestOfflineMode(unittest.TestCase):
         dummy = types.SimpleNamespace(
             data_loader=types.SimpleNamespace(ai_assistant=available)
         )
-        self.assertTrue(self.module.MainApp._has_ai_client(dummy))
+        self.assertTrue(MainApp._has_ai_client(dummy))
 
         unavailable = self._new_assistant()
         dummy = types.SimpleNamespace(
             data_loader=types.SimpleNamespace(ai_assistant=unavailable)
         )
-        self.assertFalse(self.module.MainApp._has_ai_client(dummy))
+        self.assertFalse(MainApp._has_ai_client(dummy))
 
     # --- Bağlam açıklaması önbelleği ---
 
@@ -154,14 +114,14 @@ class TestOfflineMode(unittest.TestCase):
             "visual_hint": "Tarla resmi",
         })
         dummy = types.SimpleNamespace(explanation_viewer=viewer)
-        result = self.module.FlashcardMode.load_ai_enrichment(dummy, "harvest", "They harvest wheat.")
+        result = FlashcardMode.load_ai_enrichment(dummy, "harvest", "They harvest wheat.")
         self.assertEqual(result["explanation"], "Hasat etmek")
         self.assertEqual(result["visual_hint"], "Tarla resmi")
 
     # --- Zaman Gezgini kayıtlı analizi ---
 
     def test_get_cached_core_meaning_returns_latest(self):
-        path = self.module.data_path("zaman_gezgini_analizleri.toml")
+        path = data_path("zaman_gezgini_analizleri.toml")
         with open(path, "w", encoding="utf-8") as f:
             f.write('[BANK_1000]\ntimestamp = "2026-01-01 10:00:00"\ncontent = "eski analiz"\n\n')
             f.write('[BANK_2000]\ntimestamp = "2026-01-02 10:00:00"\ncontent = "yeni analiz"\n\n')
@@ -173,11 +133,11 @@ class TestOfflineMode(unittest.TestCase):
     # --- Kayıtlı cümle analizi (çevrimdışı) ---
 
     def _new_loader(self):
-        return object.__new__(self.module.WordDataLoader)
+        return object.__new__(WordDataLoader)
 
     def test_saved_sentence_analysis_found(self):
         loader = self._new_loader()
-        path = self.module.data_path("kelimeler.toml")
+        path = data_path("kelimeler.toml")
         with open(path, "w", encoding="utf-8") as f:
             f.write(
                 '[s_abc123]\n'
@@ -210,7 +170,7 @@ class TestOfflineMode(unittest.TestCase):
 
     def test_saved_sentence_analysis_handles_missing_file(self):
         loader = self._new_loader()
-        missing = self.module.data_path("does_not_exist.toml")
+        missing = data_path("does_not_exist.toml")
         self.assertIsNone(loader.get_saved_sentence_analysis("Any sentence.", filename="does_not_exist.toml"))
         self.assertFalse(os.path.exists(missing))
         self.assertEqual(loader.format_saved_analysis(None), "")

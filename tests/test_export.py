@@ -2,55 +2,17 @@
 """Cümle analizi dışa aktarma testleri (HTML ve Anki CSV)."""
 
 import csv
-import importlib.util
 import os
 import sys
 import tempfile
-import types
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "src")
-if SRC not in sys.path:
-    sys.path.insert(0, SRC)
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
-
-def _ensure_tenacity_stub():
-    if "tenacity" in sys.modules:
-        return
-    try:
-        import tenacity  # noqa: F401
-        return
-    except ImportError:
-        pass
-    stub = types.ModuleType("tenacity")
-    stub.retry = lambda *a, **k: (lambda func: func)
-    stub.stop_after_attempt = lambda *a, **k: None
-    stub.wait_exponential = lambda *a, **k: None
-    stub.retry_if_exception_type = lambda *a, **k: None
-    sys.modules["tenacity"] = stub
-
-
-def _load_app_module():
-    _ensure_tenacity_stub()
-    tmp_dir = tempfile.mkdtemp(prefix="kelimeogren-export-test-")
-    old_data_dir = os.environ.get("KELIMEOGREN_DATA_DIR")
-    os.environ["KELIMEOGREN_DATA_DIR"] = tmp_dir
-    try:
-        spec = importlib.util.spec_from_file_location(
-            "kelime_ogren_export_app",
-            os.path.join(ROOT, "kelime_ogren-v101.py"),
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-    except (ImportError, SystemExit):
-        return None
-    finally:
-        if old_data_dir is None:
-            os.environ.pop("KELIMEOGREN_DATA_DIR", None)
-        else:
-            os.environ["KELIMEOGREN_DATA_DIR"] = old_data_dir
+from src.common import build_analysis_html
+from src.data_loader import WordDataLoader
 
 
 SAMPLE_SAVED = {
@@ -66,22 +28,16 @@ SAMPLE_SAVED = {
 
 
 class TestExport(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.module = _load_app_module()
-        if cls.module is None:
-            raise unittest.SkipTest("Uygulama bağımlılıkları eksik")
-
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="kelimeogren-export-out-")
 
     def _new_loader(self):
-        return object.__new__(self.module.WordDataLoader)
+        return object.__new__(WordDataLoader)
 
     # --- build_analysis_html ---
 
     def test_html_contains_all_sections(self):
-        page = self.module.build_analysis_html(
+        page = build_analysis_html(
             "The bank was closed.",
             "Banka kapalıydı.",
             {"structure": "Subject + Verb", "tense": "Past Simple"},
@@ -101,7 +57,7 @@ class TestExport(unittest.TestCase):
         self.assertIn("Cümle Öğesi", page)
 
     def test_html_escapes_user_content(self):
-        page = self.module.build_analysis_html(
+        page = build_analysis_html(
             '<script>alert("x")</script> & "test"',
             "Çeviri <b>yok</b>",
             {},
@@ -113,14 +69,14 @@ class TestExport(unittest.TestCase):
         self.assertNotIn("<img src=x>", page)
 
     def test_html_omits_empty_sections(self):
-        page = self.module.build_analysis_html("Only sentence.", "", {}, [])
+        page = build_analysis_html("Only sentence.", "", {}, [])
         self.assertIn("Only sentence.", page)
         self.assertNotIn("Türkçe Çeviri", page)
         self.assertNotIn("Dilbilgisi", page)
         self.assertNotIn("Kelimeler", page)
 
     def test_html_accepts_turkish_grammar_labels_and_tuples(self):
-        page = self.module.build_analysis_html(
+        page = build_analysis_html(
             "Sentence.", "", {"Yapı": "SV", "Zaman": "Present"}, [("word", "kelime", "özne")],
         )
         self.assertIn("Yapı", page)

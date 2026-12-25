@@ -1,6 +1,7 @@
 """Kelime Öğren - Tkinter arayüzü ve ana uygulama."""
 
 import os
+import re
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
@@ -21,6 +22,46 @@ from .ui_file_loading import UiFileLoadingMixin
 from .ui_maintenance import UiMaintenanceMixin
 from .ui_offline import UiOfflineMixin
 from .ui_provider_settings import UiProviderSettingsMixin
+
+# Geliştirici kontrolleri src/ altındaki tüm Python dosyalarını tarar.
+_DEV_SCAN_DIR = os.path.dirname(os.path.abspath(__file__))
+_OPEN_CALL_RE = re.compile(r'(?<![\w.])open\(')
+
+
+def _dev_scan_files():
+    """src/*.py dosyalarının tam yollarını döndürür."""
+    return sorted(
+        os.path.join(_DEV_SCAN_DIR, name)
+        for name in os.listdir(_DEV_SCAN_DIR)
+        if name.endswith(".py")
+    )
+
+
+def _dev_read_source():
+    """src/*.py içeriklerini dosya adı başlıklarıyla birleştirir."""
+    parts = []
+    for path in _dev_scan_files():
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                parts.append(f"# {os.path.basename(path)}\n{f.read()}")
+        except OSError as exc:
+            parts.append(f"# {os.path.basename(path)} okunamadı: {exc}\n")
+    return "\n".join(parts)
+
+
+def _dev_read_lines():
+    """src/*.py satırlarını (dosya adı, satır no, satır) olarak döndürür."""
+    rows = []
+    for path in _dev_scan_files():
+        name = os.path.basename(path)
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                for i, line in enumerate(f, 1):
+                    rows.append((name, i, line))
+        except OSError:
+            continue
+    return rows
+
 
 class MainApp(
     UiBackupMixin,
@@ -430,8 +471,7 @@ class MainApp(
         self._append_result(window, "=" * 60, "header")
         
         try:
-            with open(__file__, 'r', encoding='utf-8') as f:
-                content = f.read()
+            content = _dev_read_source()
             
             # Potansiyel API key pattern'leri
             patterns = [
@@ -441,7 +481,6 @@ class MainApp(
                 r'Bearer\s+[a-zA-Z0-9]{32,}',
             ]
             
-            import re
             found = []
             for pattern in patterns:
                 matches = re.findall(pattern, content)
@@ -467,16 +506,13 @@ class MainApp(
         self._append_result(window, "=" * 60, "header")
         
         try:
-            with open(__file__, 'r', encoding='utf-8') as f:
-                lines = f.readlines()
-            
             # CacheManager sınıfını bul
             in_cache_manager = False
             in_lock_block = False
             lock_usage = []
             cache_access_unsafe = []
             
-            for i, line in enumerate(lines, 1):
+            for name, i, line in _dev_read_lines():
                 if 'class CacheManager' in line:
                     in_cache_manager = True
                 elif in_cache_manager and line.strip().startswith('class '):
@@ -487,7 +523,7 @@ class MainApp(
                     # Lock bloğu başlangıcı/sonu
                     if 'with self._lock' in line:
                         in_lock_block = True
-                        lock_usage.append((i, line.strip()))
+                        lock_usage.append((name, i, line.strip()))
                     elif in_lock_block and line.strip() == '':
                         continue
                     elif in_lock_block and (line.strip().startswith('def ') or line.strip().startswith('return')):
@@ -500,19 +536,19 @@ class MainApp(
                             pass
                         else:
                             # Lock dışı - güvensiz
-                            cache_access_unsafe.append((i, line.strip()))
+                            cache_access_unsafe.append((name, i, line.strip()))
             
             if lock_usage:
                 self._append_result(window, f"✅ Lock kullanımı: {len(lock_usage)} yerde", "success")
-                for line_num, line in lock_usage[:5]:
-                    self._append_result(window, f"   Satır {line_num}: {line[:60]}...", "info")
+                for name, line_num, line in lock_usage[:5]:
+                    self._append_result(window, f"   {name}:{line_num}: {line[:60]}...", "info")
             else:
                 self._append_result(window, "❌ Lock kullanımı bulunamadı!", "error")
             
             if cache_access_unsafe:
                 self._append_result(window, f"\n❌ Lock dışı cache erişimi: {len(cache_access_unsafe)} yerde", "error")
-                for line_num, line in cache_access_unsafe[:5]:
-                    self._append_result(window, f"   Satır {line_num}: {line[:60]}...", "error")
+                for name, line_num, line in cache_access_unsafe[:5]:
+                    self._append_result(window, f"   {name}:{line_num}: {line[:60]}...", "error")
                 self._append_result(window, "\n⚠️ ÇÖZÜM: Bu erişimleri lock bloğu içine alın", "warning")
             else:
                 self._append_result(window, "\n✅ Tüm cache erişimleri lock korumalı", "success")
@@ -527,8 +563,7 @@ class MainApp(
         self._append_result(window, "=" * 60, "header")
         
         try:
-            with open(__file__, 'r', encoding='utf-8') as f:
-                content = f.read()
+            content = _dev_read_source()
             
             count = content.count('except Exception')
             self._append_result(window, f"Toplam 'except Exception' kullanımı: {count}", "info")
@@ -555,8 +590,7 @@ class MainApp(
         self._append_result(window, "=" * 60, "header")
         
         try:
-            with open(__file__, 'r', encoding='utf-8') as f:
-                content = f.read()
+            content = _dev_read_source()
             
             # Rate limit error yakalama kontrolü
             has_too_many = 'TooManyRequestsError' in content or 'RateLimitError' in content
@@ -585,8 +619,7 @@ class MainApp(
         self._append_result(window, "=" * 60, "header")
         
         try:
-            with open(__file__, 'r', encoding='utf-8') as f:
-                content = f.read()
+            content = _dev_read_source()
             
             def_count = content.count('def ')
             hint_count = content.count('-> ')
@@ -618,25 +651,22 @@ class MainApp(
         self._append_result(window, "=" * 60, "header")
         
         try:
-            with open(__file__, 'r', encoding='utf-8') as f:
-                lines = f.readlines()
-            
             daemon_threads = []
             after_calls = []
             
-            for i, line in enumerate(lines, 1):
+            for name, i, line in _dev_read_lines():
                 if 'daemon=True' in line:
-                    daemon_threads.append((i, line.strip()))
+                    daemon_threads.append((name, i, line.strip()))
                 if '.after(0' in line or '.after(' in line:
-                    after_calls.append((i, line.strip()))
+                    after_calls.append((name, i, line.strip()))
             
             self._append_result(window, f"Daemon thread sayısı: {len(daemon_threads)}", "info")
             self._append_result(window, f".after() çağrısı sayısı: {len(after_calls)}", "info")
             
             if len(daemon_threads) > 0:
                 self._append_result(window, "\nDaemon thread'ler:", "info")
-                for line_num, line in daemon_threads[:5]:
-                    self._append_result(window, f"   Satır {line_num}: {line[:60]}...", "info")
+                for name, line_num, line in daemon_threads[:5]:
+                    self._append_result(window, f"   {name}:{line_num}: {line[:60]}...", "info")
             
             if len(after_calls) >= len(daemon_threads):
                 self._append_result(window, "\n✅ Thread'ler UI güncellemesi için .after() kullanıyor", "success")
@@ -654,23 +684,23 @@ class MainApp(
         self._append_result(window, "=" * 60, "header")
         
         try:
-            with open(__file__, 'r', encoding='utf-8') as f:
-                lines = f.readlines()
-            
             no_encoding = []
-            for i, line in enumerate(lines, 1):
+            for name, i, line in _dev_read_lines():
                 # open() çağrılarını kontrol et (binary mod hariç)
-                if 'open(' in line and 'encoding' not in line:
-                    # Binary mod kontrolü
-                    if "'rb'" not in line and '"rb"' not in line and "'wb'" not in line and '"wb"' not in line:
-                        # Yorum satırı kontrolü
-                        if not line.strip().startswith('#'):
-                            no_encoding.append((i, line.strip()))
+                if not _OPEN_CALL_RE.search(line) or 'encoding' in line:
+                    continue
+                # Binary mod kontrolü
+                if "'rb'" in line or '"rb"' in line or "'wb'" in line or '"wb"' in line:
+                    continue
+                # Yorum satırı kontrolü
+                if line.strip().startswith('#'):
+                    continue
+                no_encoding.append((name, i, line.strip()))
             
             if no_encoding:
                 self._append_result(window, f"❌ {len(no_encoding)} adet encoding'siz open() bulundu", "error")
-                for line_num, line in no_encoding[:5]:
-                    self._append_result(window, f"   Satır {line_num}: {line[:60]}...", "error")
+                for name, line_num, line in no_encoding[:5]:
+                    self._append_result(window, f"   {name}:{line_num}: {line[:60]}...", "error")
                 self._append_result(window, "\n⚠️ ÇÖZÜM: Tüm open() çağrılarına encoding='utf-8' ekleyin", "warning")
             else:
                 self._append_result(window, "✅ Tüm open() çağrılarında encoding belirtilmiş", "success")

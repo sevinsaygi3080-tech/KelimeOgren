@@ -11,7 +11,5 @@ squashfs-root/
 rq
 *.AppImage
 
-# Gizli kullanıcı verileri
-data/user/api_keys.toml
-data/user/backups/
-data/user/logs/
+# Kullanıcı verileri (çalışma ve test artıkları)
+data/user/
