@@ -29,6 +29,11 @@ jobs:
       - name: Python bağımlılıkları
         run: pip install -e ".[dev]"
 
+      - name: Bağımlılık güvenlik taraması
+        run: |
+          pip install pip-audit
+          pip-audit
+
       - name: Kod kalitesi (ruff)
         run: ruff check src tests
 
