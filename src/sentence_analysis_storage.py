@@ -1,0 +1,419 @@
+"""Kelime Öğren - kayıtlı cümle analizi yükleme, kaydetme ve silme (mixin)."""
+
+import os
+import re
+import time
+
+try:
+    import tomllib as tomli
+except ImportError:
+    import tomli
+
+from .analysis import (
+    _spacy_helper,
+    extract_chunks_from_analysis,
+    extract_sentence_elements_from_analysis,
+)
+from .common import (
+    _sentence_analysis_lock,
+    _sentence_key,
+    _toml_str,
+    data_path,
+    logger,
+)
+
+
+class SentenceAnalysisStorageMixin:
+    def _load_kelimeler_toml(self, filename="kelimeler.toml"):
+        """kelimeler.toml içeriğini sözlük olarak yükler (hata varsa None)."""
+        try:
+            filepath = data_path(filename)
+            if not os.path.exists(filepath):
+                return None
+            with open(filepath, "rb") as f:
+                data = tomli.load(f)
+            return data if isinstance(data, dict) else None
+        except Exception as e:
+            logger.warning(f"Kayıtlı cümle analizi okunamadı: {e}")
+            return None
+
+    def _saved_section_to_dict(self, key, section):
+        """TOML bölümünü geçmiş/görüntüleme için sözlüğe çevirir."""
+        return {
+            "key": key,
+            "sentence": section.get("original_sentence", ""),
+            "translation": section.get("translation", ""),
+            "grammar": {
+                "structure": section.get("grammar_structure", ""),
+                "tense": section.get("grammar_tense", ""),
+                "voice": section.get("grammar_voice", ""),
+            },
+            "words": section.get("words", []) if isinstance(section.get("words"), list) else [],
+            "timestamp": section.get("timestamp", ""),
+            "provider": section.get("ai_provider", ""),
+        }
+
+    def list_saved_sentence_analyses(self, filename="kelimeler.toml") -> list:
+        """Kayıtlı cümle analizlerini en yeniden eskiye sıralı listeler."""
+        data = self._load_kelimeler_toml(filename)
+        if not data:
+            return []
+        analyses = []
+        for key, value in data.items():
+            if not (isinstance(key, str) and key.startswith("s_")):
+                continue
+            sections = value if isinstance(value, list) else [value]
+            for section in sections:
+                if not isinstance(section, dict):
+                    continue
+                item = self._saved_section_to_dict(key, section)
+                item["word_count"] = len(item["words"])
+                analyses.append(item)
+        analyses.sort(key=lambda item: item.get("timestamp") or "", reverse=True)
+        return analyses
+
+    def get_saved_sentence_analysis_by_key(self, sentence_key, filename="kelimeler.toml"):
+        """Anahtarı verilen kayıtlı cümle analizini döndürür (yoksa None)."""
+        data = self._load_kelimeler_toml(filename)
+        if not data:
+            return None
+        value = data.get(sentence_key)
+        sections = value if isinstance(value, list) else [value]
+        for section in sections:
+            if isinstance(section, dict):
+                return self._saved_section_to_dict(sentence_key, section)
+        return None
+
+    def get_saved_sentence_analysis(self, sentence, filename="kelimeler.toml"):
+        """kelimeler.toml içinde bu cümleye ait kayıtlı analizi döndürür (yoksa None)."""
+        data = self._load_kelimeler_toml(filename)
+        if not data:
+            return None
+        target = " ".join(str(sentence).split()).lower()
+        for key, value in data.items():
+            if not (isinstance(key, str) and key.startswith("s_")):
+                continue
+            sections = value if isinstance(value, list) else [value]
+            for section in sections:
+                if not isinstance(section, dict):
+                    continue
+                original = section.get("original_sentence", "")
+                if " ".join(str(original).split()).lower() == target:
+                    return self._saved_section_to_dict(key, section)
+        return None
+
+    def format_saved_analysis(self, saved) -> str:
+        """Kayıtlı cümle analizini okunabilir metne çevirir."""
+        if not saved:
+            return ""
+        lines = [f"Cümle: {saved.get('sentence', '')}"]
+        if saved.get("timestamp"):
+            lines.append(f"Kayıt tarihi: {saved['timestamp']}")
+        lines.append("")
+        translation = saved.get("translation") or ""
+        if translation:
+            lines += ["Türkçe Çeviri:", translation, ""]
+        grammar = saved.get("grammar") or {}
+        grammar_lines = []
+        for key, label in (("structure", "Yapı"), ("tense", "Zaman"), ("voice", "Çatı")):
+            value = grammar.get(key)
+            if value:
+                grammar_lines.append(f"{label}: {value}")
+        if grammar_lines:
+            lines += ["Dilbilgisi:"] + grammar_lines + [""]
+        words = saved.get("words") or []
+        if words:
+            lines.append("Kelimeler:")
+            for word in words:
+                if not isinstance(word, dict):
+                    continue
+                w = word.get("word", "")
+                meaning = word.get("meaning", "")
+                element = word.get("element", "")
+                row = f"  • {w}: {meaning}"
+                if element:
+                    row += f" ({element})"
+                lines.append(row)
+        return "\n".join(lines).strip()
+
+    def save_sentence_analysis_to_toml(self, sentence, analysis_result, filename="kelimeler.toml", provider="unknown") -> bool:
+        """Cümle analizini TOML dosyasına atomik olarak ekler — mevcut kayıtlara dokunmaz."""
+        with _sentence_analysis_lock:  # Thread-safe: prevent duplicate writes from concurrent analyses
+            try:
+                timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+                filepath = data_path(filename)
+
+                sentence_key = _sentence_key(sentence)
+
+                # TOML section başlığı olarak ara — içerik çakışmasını önler
+                if os.path.exists(filepath):
+                    with open(filepath, encoding='utf-8') as f:
+                        existing_content = f.read()
+                    section_pattern = re.compile(
+                        r'^\[' + re.escape(sentence_key) + r'\]\s*$',
+                        re.MULTILINE
+                    )
+                    if section_pattern.search(existing_content):
+                        logger.info(f"ℹ️ Cümle zaten kayıtlı: {sentence_key}")
+                        return False
+
+                # Analiz sonucunu parse et
+                parsed_data = self._parse_analysis_to_structured(analysis_result)
+                words = parsed_data.get('words', [])
+                cumle_ogeleri = parsed_data.get('cumle_ogeleri', [])
+                chunk = parsed_data.get('chunk', [])
+                grammar = parsed_data.get('grammar', {})
+                translation = parsed_data.get('translation', '')
+
+                # TOML bloğunu elle yaz — toml.dump() kullanma (format uyumsuzluğu yaratır)
+                lines = []
+                lines.append(f'[{sentence_key}]')
+                lines.append(f'original_sentence = {_toml_str(sentence)}')
+                lines.append(f'timestamp = "{timestamp}"')
+                lines.append(f'type = "sentence_analysis"')
+                lines.append(f'grammar_structure = {_toml_str(grammar.get("structure", ""))}')
+                lines.append(f'grammar_tense = {_toml_str(grammar.get("tense", ""))}')
+                lines.append(f'grammar_voice = {_toml_str(grammar.get("voice", ""))}')
+                lines.append(f'translation = {_toml_str(translation)}')
+                lines.append(f'ai_provider = "{provider}"')
+
+                for w in words:
+                    if not isinstance(w, dict):
+                        continue
+                    word_text = w.get("word", "")
+
+                    # Geçersiz kelime filtresi
+                    if not self._is_valid_word_entry(word_text):
+                        logger.debug(f"Geçersiz kelime atlandı: '{word_text}'")
+                        continue
+
+                    # spaCy ile proper noun tespiti ve otomatik filtreleme
+                    if _spacy_helper.available and sentence:
+                        try:
+                            doc = _spacy_helper._nlp(sentence)
+                            for token in doc:
+                                if token.text.lower() == word_text.lower() and token.pos_ == "PROPN":
+                                    logger.info(f"🔤 spaCy proper noun tespit edildi: {word_text} → otomatik filtrelendi")
+                                    self.add_filtered_word_to_toml(word_text)
+                                    break
+                        except (AttributeError, IndexError, TypeError) as e:
+                            logger.debug(f"spaCy proper noun tespit hatası: {e}")
+
+                    # CEFR seviyesi hesapla (yeni helper fonksiyon)
+                    cefr_level = self._calculate_cefr(word_text)
+
+                    # Zeyrek dil tespiti (karakter tabanlı kontrol)
+                    zeyrek_result = "true" if self._is_turkish_word(word_text) else "false"
+
+                    # spaCy POS etiketi
+                    pos_tag = "?"
+                    if _spacy_helper.available and sentence:
+                        pos_tag = _spacy_helper.get_pos(word_text, sentence)
+
+                    # spaCy lemma
+                    lemma = _spacy_helper.get_lemma(word_text) if _spacy_helper.available else word_text
+
+                    # Noktalama işaretleri için anlam kontrolü
+                    word_meaning = w.get("meaning", "").strip()
+                    if word_text.strip() in self.PUNCTUATION_MEANINGS:
+                        # Noktalama işareti ise otomatik anlam kullan
+                        word_meaning = self.get_punctuation_meaning(word_text.strip())
+                    elif not word_meaning or word_meaning.lower() == word_text.lower():
+                        # Anlam boş veya kelimenin kendisi ise otomatik anlam dene
+                        if word_text.strip() in self.PUNCTUATION_MEANINGS:
+                            word_meaning = self.get_punctuation_meaning(word_text.strip())
+
+                    lines.append(f'[[{sentence_key}.words]]')
+                    lines.append(f'word = {_toml_str(word_text)}')
+                    lines.append(f'lemma = {_toml_str(lemma)}')
+                    lines.append(f'pos = {_toml_str(pos_tag)}')
+                    lines.append(f'meaning = {_toml_str(word_meaning)}')
+                    lines.append(f'element = {_toml_str(w.get("element",""))}')
+                    lines.append(f'seviye = "{cefr_level}"')
+                    lines.append(f'zeyrek = "{zeyrek_result}"')
+                    lines.append('')
+
+                # cumle_ogeleri kaydet (dilbilgisi yapısı)
+                for ch in cumle_ogeleri:
+                    lines.append(f'[[{sentence_key}.cumle_ogeleri]]')
+                    lines.append(f'text = {_toml_str(ch.get("text",""))}')
+                    lines.append(f'type = {_toml_str(ch.get("type",""))}')
+                    lines.append(f'function = {_toml_str(ch.get("function",""))}')
+                    lines.append(f'translation = {_toml_str(ch.get("translation",""))}')
+                    lines.append('')
+
+                # chunk kaydet (yeni format: anlamlı kelime grupları)
+                for ch in chunk:
+                    lines.append(f'[[{sentence_key}.chunk]]')
+                    lines.append(f'text = {_toml_str(ch.get("text",""))}')
+                    lines.append(f'meaning = {_toml_str(ch.get("meaning",""))}')
+                    lines.append('')
+
+                block = '\n'.join(lines) + '\n'
+
+                # DÜZELTME 3: Atomik yazma: tmp → fsync → os.replace
+                tmp_path = filepath + '.tmp'
+                try:
+                    existing_text = ""
+                    if os.path.exists(filepath):
+                        with open(filepath, 'r', encoding='utf-8') as f:
+                            existing_text = f.read()
+
+                    with open(tmp_path, 'w', encoding='utf-8') as f:
+                        f.write(existing_text)
+                        f.write('\n' + block)
+                        f.flush()
+                        os.fsync(f.fileno())
+
+                    os.replace(tmp_path, filepath)
+                    logger.info(f"✅ Cümle analizi atomik olarak eklendi: {sentence_key} → {filepath}")
+                    return True
+
+                except (OSError, PermissionError, IOError) as write_err:
+                    if os.path.exists(tmp_path):
+                        try:
+                            os.unlink(tmp_path)
+                        except OSError:
+                            pass
+                    raise write_err
+            except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
+                logger.error(f"❌ Cümle analizi dosyaya eklenemedi: {e}")
+                import traceback
+                logger.error(traceback.format_exc())
+                return False
+
+    def delete_sentence_analysis(self, sentence_key: str, filename="kelimeler.toml") -> bool:
+        """Cümle analizini TOML dosyasından siler (section ve tüm alt entry'leri)"""
+        try:
+            filepath = data_path(filename)
+            if not os.path.exists(filepath):
+                logger.error(f"❌ Dosya bulunamadı: {filepath}")
+                return False
+
+            with open(filepath, 'r', encoding='utf-8') as f:
+                content = f.read()
+
+            # Section başlığını ve tüm alt bölümlerini ([[key.words]] gibi) sil.
+            # Satır satır ilerle: [key], [[key]] ve [[key.alt]] başlıkları bu anahtara
+            # aittir; farklı anahtarlı ilk başlıkta silme durur.
+            header_re = re.compile(r'^\[\[?\s*([^\]\s.]+)')
+            removed_any = False
+            skipping = False
+            kept_lines = []
+            for line in content.splitlines(keepends=True):
+                match = header_re.match(line)
+                if match:
+                    skipping = match.group(1) == sentence_key
+                    if skipping:
+                        removed_any = True
+                        continue
+                if not skipping:
+                    kept_lines.append(line)
+
+            if not removed_any:
+                logger.warning(f"⚠️ Section bulunamadı: {sentence_key}")
+                return False
+
+            new_content = re.sub(r'\n{3,}', '\n\n', ''.join(kept_lines)).strip()
+
+            # Atomik yazma
+            tmp_path = filepath + '.tmp'
+            with open(tmp_path, 'w', encoding='utf-8') as f:
+                f.write(new_content)
+                f.flush()
+                os.fsync(f.fileno())
+
+            os.replace(tmp_path, filepath)
+            logger.info(f"✅ Cümle analizi silindi: {sentence_key}")
+            return True
+
+        except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
+            logger.error(f"❌ Cümle analizi silinemedi: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
+            return False
+
+    def _parse_analysis_to_structured(self, analysis_result: str) -> dict:
+        """Analiz sonucunu yapılandırılmış veriye dönüştür - modül fonksiyonlarını kullanır"""
+        logger.info(f"🔍 AI yanıt uzunluğu: {len(analysis_result)} karakter")
+        logger.info(f"🔍 AI yanıt (ilk 500 char):\n{analysis_result[:500]}")
+
+        parsed = {
+            'words': [],
+            'cumle_ogeleri': [],
+            'chunk': [],
+            'grammar': {},
+            'translation': '',
+            'meaning': {}
+        }
+
+        try:
+            # Modül fonksiyonlarını kullanarak chunk ve cümle öğelerini çıkar
+            chunks = extract_chunks_from_analysis(analysis_result)
+            for ch in chunks:
+                parsed['chunk'].append({
+                    'text': ch.get('text', ch.get('chunk', '')),
+                    'meaning': ch.get('meaning', ch.get('translation', ''))
+                })
+
+            cumle_ogeleri = extract_sentence_elements_from_analysis(analysis_result)
+            for elem in cumle_ogeleri:
+                parsed['cumle_ogeleri'].append({
+                    'text': elem.get('text', ''),
+                    'type': elem.get('type', ''),
+                    'function': elem.get('function', ''),
+                    'translation': elem.get('translation', '')
+                })
+
+            # Words - TOML array formatından parse et
+            # DÜZELTME 1: AI bazen alan sıralarını değiştirir — her alanı ayrı ara
+            words_match = re.search(r'words\s*=\s*\[(.*?)\]', analysis_result, re.DOTALL)
+            if words_match:
+                words_content = words_match.group(1)
+                # Her { ... } bloğunu ayrı ayrı yakala, alan sırası bağımsız
+                obj_blocks = re.findall(r'\{([^}]+)\}', words_content, re.DOTALL)
+                for block in obj_blocks:
+                    w_m = re.search(r'word\s*=\s*"([^"]*)"', block)
+                    m_m = re.search(r'meaning\s*=\s*"([^"]*)"', block)
+                    e_m = re.search(r'element\s*=\s*"([^"]*)"', block)
+                    if w_m and m_m and e_m:
+                        parsed['words'].append({
+                            'word': w_m.group(1),
+                            'meaning': m_m.group(1),
+                            'element': e_m.group(1)
+                        })
+
+            # Grammar
+            # DÜZELTME 2: (?=\[|$) Türkçe başlıklarla ([cümle_öğeleri] gibi) çalışmıyor
+            # re.DOTALL ile birlikte $ satır sonu değil dosya sonu anlamına gelir; \Z kullan
+            grammar_section = re.search(r'\[grammar\](.*?)(?=\[|\Z)', analysis_result, re.DOTALL)
+            if grammar_section:
+                section = grammar_section.group(1)
+                s = re.search(r'structure\s*=\s*"([^"]+)"', section)
+                if s: parsed['grammar']['structure'] = s.group(1)
+                t = re.search(r'tense\s*=\s*"([^"]+)"', section)
+                if t: parsed['grammar']['tense'] = t.group(1)
+                v = re.search(r'voice\s*=\s*"([^"]+)"', section)
+                if v: parsed['grammar']['voice'] = v.group(1)
+
+            # Translation
+            # DÜZELTME 2 (devam): aynı \Z düzeltmesi + triple-quote desteği
+            translation_section = re.search(r'\[translation\](.*?)(?=\[|\Z)', analysis_result, re.DOTALL)
+            if translation_section:
+                # Türkçe çeviri bazen çift tırnak yerine üçlü tırnak veya tek satır olmayabilir
+                tr_text = translation_section.group(1)
+                tr = re.search(r'turkish\s*=\s*"([^"]+)"', tr_text)
+                if not tr:
+                    # Multiline değer desteği: turkish = """..."""
+                    tr = re.search(r'turkish\s*=\s*"""(.*?)"""', tr_text, re.DOTALL)
+                if tr:
+                    parsed['translation'] = tr.group(1).strip()
+
+            logger.info(f"✅ Parse sonucu: {len(parsed['words'])} words, {len(parsed['chunk'])} chunks, {len(parsed['cumle_ogeleri'])} cumle_ogeleri")
+
+        except (ValueError, TypeError, AttributeError) as e:
+            logger.error(f"Parse hatası: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
+
+        return parsed
