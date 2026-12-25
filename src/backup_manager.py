@@ -137,6 +137,22 @@ class BackupManager:
             return None
         return '/'.join(parts)
 
+    def verify_backup(self, backup: str) -> bool:
+        """Yedek zip dosyasının bozuk olmadığını kontrol eder."""
+        import zipfile
+
+        name = os.path.basename(backup)
+        path = backup if os.path.exists(backup) else os.path.join(self.backup_dir, name)
+        if not os.path.isfile(path):
+            raise FileNotFoundError(f"Yedek bulunamadı: {name}")
+        if not path.lower().endswith('.zip'):
+            raise ValueError("Eski özet yedekleri (.toml) kelime verisi içermez; geri yüklenemez.")
+        try:
+            with zipfile.ZipFile(path, 'r') as zf:
+                return zf.testzip() is None
+        except (OSError, zipfile.BadZipFile, EOFError):
+            return False
+
     def restore_backup(self, backup: str) -> dict:
         """Zip yedeğini user_dir içine geri yükler. API anahtarlarına dokunmaz."""
         import shutil
@@ -149,6 +165,8 @@ class BackupManager:
             raise FileNotFoundError(f"Yedek bulunamadı: {name}")
         if not path.lower().endswith('.zip'):
             raise ValueError("Eski özet yedekleri (.toml) kelime verisi içermez; geri yüklenemez.")
+        if not self.verify_backup(backup):
+            raise ValueError(f"Yedek bozuk veya okunamıyor: {name}")
 
         restored = 0
         skipped = 0

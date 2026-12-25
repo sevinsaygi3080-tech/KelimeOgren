@@ -85,6 +85,14 @@ class TestBackupManager(unittest.TestCase):
         self.assertTrue(os.path.isfile(restored_path))
         self.assertEqual(result["word_file"], restored_path)
 
+    def test_restore_rejects_corrupted_zip(self):
+        bad_backup = os.path.join(self.manager.backup_dir, "backup_20250103_120000.zip")
+        with open(bad_backup, "wb") as f:
+            f.write(b"not a zip")
+        self.assertFalse(self.manager.verify_backup(bad_backup))
+        with self.assertRaises(ValueError):
+            self.manager.restore_backup(bad_backup)
+
     def test_restore_rejects_old_toml_summary(self):
         old_name = "backup_20250101_120000.toml"
         with open(os.path.join(self.manager.backup_dir, old_name), "w", encoding="utf-8") as f:
