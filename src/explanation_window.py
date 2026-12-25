@@ -6,6 +6,8 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
+from .explanation_ai import format_ai_content, format_general_ai_content
+
 
 class ExplanationWindowMixin:
     def update_text_widget(self, text_widget, content) -> None:
@@ -31,26 +33,64 @@ class ExplanationWindowMixin:
     def save_all_explanations_manual(self, word, local_text_widget, ai_text_widget, zaman_text_widget, ai_content_text_widget) -> None:
         """Manuel kaydetme butonu için - tüm 4 sekme içeriklerini kaydeder"""
         try:
-            local_text_widget.config(state="normal")
-            local_content = local_text_widget.get("1.0", tk.END).strip()
-            local_text_widget.config(state="disabled")
-            ai_text_widget.config(state="normal")
-            ai_content = ai_text_widget.get("1.0", tk.END).strip()
-            ai_text_widget.config(state="disabled")
-            zaman_text_widget.config(state="normal")
-            zaman_content = zaman_text_widget.get("1.0", tk.END).strip()
-            zaman_text_widget.config(state="disabled")
-            ai_content_text_widget.config(state="normal")
-            ai_enrichment_content = ai_content_text_widget.get("1.0", tk.END).strip()
-            ai_content_text_widget.config(state="disabled")
+            contents = []
+            for widget in (local_text_widget, ai_text_widget, zaman_text_widget, ai_content_text_widget):
+                widget.config(state="normal")
+                contents.append(widget.get("1.0", tk.END).strip())
+                widget.config(state="disabled")
 
-            success = self.save_all_four_sections(word, local_content, ai_content, zaman_content, ai_enrichment_content)
-            if success:
+            if self.save_all_four_sections(word, *contents):
                 messagebox.showinfo("Başarılı", "Tüm açıklamalar data/birlesik_aciklamalar.toml dosyasına kaydedildi!")
             else:
                 messagebox.showwarning("Uyarı", "Kaydedilecek geçerli içerik bulunamadı!")
         except (OSError, PermissionError) as e:
             messagebox.showerror("Hata", f"Açıklamalar kaydedilemedi: {str(e)}")
+
+    def _local_explanation_content(self, word, word_lower, sentence) -> str:
+        if sentence:
+            ai_contextual_explanation = self.get_ai_explanation_for_word_in_context(word, sentence)
+            if "AI açıklaması alınamadı" not in ai_contextual_explanation:
+                return ai_contextual_explanation
+            if word_lower in self.explanations:
+                explanation_text = self.clean_explanation_text(self.explanations[word_lower])
+                if explanation_text:
+                    return explanation_text
+            return ai_contextual_explanation
+
+        if word_lower in self.explanations:
+            return self.clean_explanation_text(self.explanations[word_lower])
+        candidates = difflib.get_close_matches(word_lower, list(self.explanations.keys()), n=3, cutoff=0.7)
+        if not candidates:
+            return "Bu kelime için yerel açıklama bulunamadı."
+        lines = ["Tam eşleşme bulunamadı. Benzer kelimeler:"]
+        for cand in candidates:
+            lines.append(f"{cand}: {self.explanations.get(cand, '')[:100]}...")
+        return "\n".join(lines)
+
+    def _online_ai_content(self, word, word_lower, sentence) -> str:
+        general_ai_explanation = self.ai_assistant.explain_word_usage(word, sentence)
+        synonyms = self.ai_assistant.get_synonyms_antonyms(word)
+        examples = self.ai_assistant.generate_example_sentences(word, 2)
+        # Çevrimdışı kullanım için önbelleğe kaydet
+        self._save_word_to_cache(word_lower, {
+            "explanation": general_ai_explanation or "",
+            "synonyms": synonyms if isinstance(synonyms, str) else "\n".join(synonyms or []),
+            "examples": list(examples or []),
+        })
+        return format_general_ai_content(general_ai_explanation, synonyms, examples)
+
+    def _offline_ai_content(self, word_lower) -> str:
+        cached = self.get_cached_explanation(word_lower)
+        if isinstance(cached, dict) and cached.get("explanation"):
+            return (
+                "📦 Çevrimdışı mod: önbellekteki kayıtlı açıklama\n\n"
+                + format_general_ai_content(
+                    cached.get("explanation"),
+                    cached.get("synonyms"),
+                    cached.get("examples") or [],
+                )
+            )
+        return "AI kullanılamıyor (çevrimdışı) ve bu kelime için önbellekte kayıt yok."
 
     def show_explanation_window(self, word, sentence=None) -> None:
         word_lower = word.lower().strip()
@@ -67,31 +107,22 @@ class ExplanationWindowMixin:
         title_label.pack(pady=(0, 15))
         notebook = ttk.Notebook(main_frame)
         notebook.pack(fill="both", expand=True, pady=(0, 15))
-        local_frame = ttk.Frame(notebook, padding=10)
-        notebook.add(local_frame, text="Yerel Açıklamalar")
-        ai_frame = ttk.Frame(notebook, padding=10)
-        notebook.add(ai_frame, text="AI Açıklamalar")
-        zaman_frame = ttk.Frame(notebook, padding=10)
-        notebook.add(zaman_frame, text="🚀 Zaman Gezgini")
-        ai_content_frame = ttk.Frame(notebook, padding=10)
-        notebook.add(ai_content_frame, text="AI İçeriği Göster")
-
-        local_text = scrolledtext.ScrolledText(local_frame, font=("Arial", 11), wrap="word")
-        local_text.pack(fill="both", expand=True)
-        local_text.insert("1.0", "Yükleniyor...")
-        local_text.config(state="disabled")
-        ai_text = scrolledtext.ScrolledText(ai_frame, font=("Arial", 11), wrap="word")
-        ai_text.pack(fill="both", expand=True)
-        ai_text.insert("1.0", "AI açıklamaları yükleniyor...")
-        ai_text.config(state="disabled")
-        zaman_text = scrolledtext.ScrolledText(zaman_frame, font=("Arial", 11), wrap="word")
-        zaman_text.pack(fill="both", expand=True)
-        zaman_text.insert("1.0", "Zaman Gezgini yükleniyor...")
-        zaman_text.config(state="disabled")
-        ai_content_text = scrolledtext.ScrolledText(ai_content_frame, font=("Arial", 11), wrap="word")
-        ai_content_text.pack(fill="both", expand=True)
-        ai_content_text.insert("1.0", "AI içeriği yükleniyor...")
-        ai_content_text.config(state="disabled")
+        tabs = [
+            ("Yerel Açıklamalar", "Yükleniyor..."),
+            ("AI Açıklamalar", "AI açıklamaları yükleniyor..."),
+            ("🚀 Zaman Gezgini", "Zaman Gezgini yükleniyor..."),
+            ("AI İçeriği Göster", "AI içeriği yükleniyor..."),
+        ]
+        text_widgets = []
+        for tab_title, placeholder in tabs:
+            frame = ttk.Frame(notebook, padding=10)
+            notebook.add(frame, text=tab_title)
+            text_widget = scrolledtext.ScrolledText(frame, font=("Arial", 11), wrap="word")
+            text_widget.pack(fill="both", expand=True)
+            text_widget.insert("1.0", placeholder)
+            text_widget.config(state="disabled")
+            text_widgets.append(text_widget)
+        local_text, ai_text, zaman_text, ai_content_text = text_widgets
 
         # Butonlar için sabit alt frame (scrollbar dışında)
         button_frame = tk.Frame(main_frame, bg="#f8f9fa")
@@ -105,151 +136,46 @@ class ExplanationWindowMixin:
         close_button.pack(side=tk.RIGHT, padx=20)
         self.center_window(explanation_window)
 
-        def load_contents():
-            final_local_content = ""
-            ai_content = ""
-            # YEREL AÇIKLAMALARI YÜKLE
-            if sentence:
-                ai_contextual_explanation = self.get_ai_explanation_for_word_in_context(word, sentence)
-                if "AI açıklaması alınamadı" not in ai_contextual_explanation:
-                    final_local_content = ai_contextual_explanation
-                else:
-                    explanation_text = ""
-                    if word_lower in self.explanations:
-                        explanation_text = self.clean_explanation_text(self.explanations.get(word_lower, ""))
-                    if explanation_text:
-                        final_local_content = explanation_text
-                    else:
-                        final_local_content = ai_contextual_explanation
-            else:
-                explanation_text = ""
-                if word_lower in self.explanations:
-                    explanation_text = self.clean_explanation_text(self.explanations.get(word_lower, ""))
-                else:
-                    candidates = difflib.get_close_matches(word_lower, list(self.explanations.keys()), n=3, cutoff=0.7)
-                    if candidates:
-                        explanation_text = f"Tam eşleşme bulunamadı. Benzer kelimeler:\n"
-                        for cand in candidates:
-                            explanation_text += f"{cand}: {self.explanations.get(cand, '')[:100]}...\n"
-                    else:
-                        explanation_text = "Bu kelime için yerel açıklama bulunamadı."
-                final_local_content = explanation_text
+        def schedule(callback, delay=0):
             try:
                 if explanation_window.winfo_exists():
-                    explanation_window.after(0, lambda: self.update_text_widget(local_text, final_local_content))
+                    explanation_window.after(delay, callback)
             except tk.TclError:
                 pass
-            # AI AÇIKLAMALARINI YÜKLE
+
+        def load_contents():
+            final_local_content = self._local_explanation_content(word, word_lower, sentence)
+            schedule(lambda c=final_local_content: self.update_text_widget(local_text, c))
+
             if self.ai_assistant and self.ai_assistant.has_available_provider():
-                general_ai_explanation = self.ai_assistant.explain_word_usage(word, sentence)
-                synonyms = self.ai_assistant.get_synonyms_antonyms(word)
-                examples = self.ai_assistant.generate_example_sentences(word, 2)
-                ai_content = f"🤖 Genel Açıklama:\n{general_ai_explanation}\n"
-                ai_content += f"🔗 Eş/Zıt Anlamlılar:\n{synonyms}\n"
-                ai_content += "🔤 Örnek Cümleler:\n"
-                for ex in examples:
-                    ai_content += f"• {ex}\n"
-                # Çevrimdışı kullanım için önbelleğe kaydet
-                self._save_word_to_cache(word_lower, {
-                    "explanation": general_ai_explanation or "",
-                    "synonyms": synonyms if isinstance(synonyms, str) else "\n".join(synonyms or []),
-                    "examples": list(examples or []),
-                })
-                try:
-                    if explanation_window.winfo_exists():
-                        # HATA-O16: Early binding ile değeri yakala
-                        explanation_window.after(0, lambda c=ai_content: self.update_text_widget(ai_text, c))
-                except tk.TclError:
-                    pass
+                ai_content = self._online_ai_content(word, word_lower, sentence)
             else:
-                cached = self.get_cached_explanation(word_lower)
-                if isinstance(cached, dict) and cached.get("explanation"):
-                    ai_content = "📦 Çevrimdışı mod: önbellekteki kayıtlı açıklama\n\n"
-                    ai_content += f"🤖 Genel Açıklama:\n{cached.get('explanation')}\n"
-                    if cached.get("synonyms"):
-                        ai_content += f"🔗 Eş/Zıt Anlamlılar:\n{cached.get('synonyms')}\n"
-                    cached_examples = cached.get("examples") or []
-                    if cached_examples:
-                        ai_content += "🔤 Örnek Cümleler:\n"
-                        for ex in cached_examples:
-                            ai_content += f"• {ex}\n"
-                else:
-                    ai_content = "AI kullanılamıyor (çevrimdışı) ve bu kelime için önbellekte kayıt yok."
-                try:
-                    if explanation_window.winfo_exists():
-                        # HATA-O16: Early binding ile değeri yakala
-                        explanation_window.after(0, lambda c=ai_content: self.update_text_widget(ai_text, c))
-                except tk.TclError:
-                    pass
-            # ZAMAN GEZGİNİ İÇERİĞİNİ YÜKLE
+                ai_content = self._offline_ai_content(word_lower)
+            schedule(lambda c=ai_content: self.update_text_widget(ai_text, c))
+
             if self.ai_assistant and self.ai_assistant.has_available_provider():
                 try:
                     core_meaning = self.ai_assistant.get_core_meaning(word)
-
-                    provider_name = self.ai_assistant.client_preference.upper()
-                    if provider_name == "OLLAMA":
-                        model_name = self.ai_assistant.ollama_model
-                    elif provider_name == "COHERE":
-                        model_name = self.ai_assistant.cohere_model
-                    else:
-                        model_name = "Bilinmeyen"
-
-                    zaman_content = f"📊 Model: {provider_name} | {model_name}\n\n{core_meaning}"
+                    zaman_content = f"📊 Model: {self._provider_model_label()}\n\n{core_meaning}"
                     self.save_ai_content_auto(word, core_meaning, "core_meaning")
-
-                    try:
-                        if explanation_window.winfo_exists():
-                            explanation_window.after(0, lambda c=zaman_content: self.update_text_widget(zaman_text, c))
-                    except tk.TclError:
-                        pass
                 except (ConnectionError, TimeoutError, ValueError) as e:
                     zaman_content = f"Zaman Gezgini içeriği alınamadı: {str(e)}"
-                    try:
-                        if explanation_window.winfo_exists():
-                            explanation_window.after(0, lambda c=zaman_content: self.update_text_widget(zaman_text, c))
-                    except tk.TclError:
-                        pass
             else:
                 zaman_content = self.get_cached_core_meaning(word)
                 if zaman_content:
                     zaman_content = "📦 Çevrimdışı mod: kayıtlı Zaman Gezgini analizi\n\n" + zaman_content
                 else:
                     zaman_content = "AI kullanılamıyor (çevrimdışı) ve bu kelime için kayıtlı Zaman Gezgini analizi yok."
-                try:
-                    if explanation_window.winfo_exists():
-                        explanation_window.after(0, lambda c=zaman_content: self.update_text_widget(zaman_text, c))
-                except tk.TclError:
-                    pass
-            # AI İÇERİĞİNİ YÜKLE (AI İçeriği Göster sekmesi için)
-            ai_enrichment_content = self.load_ai_enrichment(word, sentence)
-            if ai_enrichment_content:
-                content_text = ""
-                if ai_enrichment_content.get("visual_hint"):
-                    content_text += f"Görsel İpucu: {ai_enrichment_content['visual_hint']}\n\n"
-                if ai_enrichment_content.get("explanation"):
-                    content_text += f"Açıklama:\n{ai_enrichment_content['explanation']}\n\n"
-                if ai_enrichment_content.get("synonyms"):
-                    content_text += f"Eş/Zıt Anlamlılar:\n{ai_enrichment_content['synonyms']}\n\n"
-                if ai_enrichment_content.get("examples"):
-                    content_text += "Örnek Cümleler:\n"
-                    for ex in ai_enrichment_content["examples"]:
-                        content_text += f"- {ex}\n"
-                try:
-                    if explanation_window.winfo_exists():
-                        explanation_window.after(0, lambda c=content_text: self.update_text_widget(ai_content_text, c))
-                except tk.TclError:
-                    pass
-            else:
-                try:
-                    if explanation_window.winfo_exists():
-                        explanation_window.after(0, lambda: self.update_text_widget(ai_content_text, "AI içeriği alınamadı."))
-                except tk.TclError:
-                    pass
-            # OTOMATIK BIRLESIK KAYDETME
-            try:
-                if explanation_window.winfo_exists():
-                    # HATA-O16: Early binding ile değerleri yakala
-                    explanation_window.after(100, lambda flc=final_local_content, ac=ai_content: self.save_combined_explanations(word, flc, ac))
-            except tk.TclError:
-                pass
+            schedule(lambda c=zaman_content: self.update_text_widget(zaman_text, c))
+
+            ai_enrichment = self.load_ai_enrichment(word, sentence)
+            enrichment_text = format_ai_content(ai_enrichment) if ai_enrichment else "AI içeriği alınamadı."
+            schedule(lambda c=enrichment_text: self.update_text_widget(ai_content_text, c))
+
+            # Otomatik birleşik kaydetme
+            schedule(
+                lambda flc=final_local_content, ac=ai_content: self.save_combined_explanations(word, flc, ac),
+                delay=100,
+            )
+
         threading.Thread(target=load_contents, daemon=True).start()

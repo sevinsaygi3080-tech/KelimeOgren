@@ -9,7 +9,57 @@ from .common import logger
 from .prompts_v99 import SYSTEM_PROMPT, build_visual_hint_prompt
 
 
+def format_ai_content(content) -> str:
+    """AI zenginleştirme içeriğini görüntülenecek metne çevirir."""
+    parts = []
+    if content.get("visual_hint"):
+        parts.append(f"Görsel İpucu: {content['visual_hint']}\n")
+    if content.get("explanation"):
+        parts.append(f"Açıklama:\n{content['explanation']}\n")
+    if content.get("synonyms"):
+        parts.append(f"Eş/Zıt Anlamlılar:\n{content['synonyms']}\n")
+    examples = content.get("examples")
+    if examples:
+        parts.append("Örnek Cümleler:\n" + "".join(f"- {ex}\n" for ex in examples))
+    return "\n".join(parts)
+
+
+def format_general_ai_content(explanation, synonyms, examples) -> str:
+    """Genel AI açıklamasını görüntülenecek metne çevirir."""
+    text = f"🤖 Genel Açıklama:\n{explanation}\n"
+    if synonyms:
+        text += f"🔗 Eş/Zıt Anlamlılar:\n{synonyms}\n"
+    if examples:
+        text += "🔤 Örnek Cümleler:\n" + "".join(f"• {ex}\n" for ex in examples)
+    return text
+
+
 class ExplanationAIMixin:
+    def _provider_model_label(self) -> str:
+        provider = self.ai_assistant.client_preference.upper()
+        if provider == "OLLAMA":
+            model = self.ai_assistant.ollama_model
+        elif provider == "COHERE":
+            model = self.ai_assistant.cohere_model
+        else:
+            model = "Bilinmeyen"
+        return f"{provider} | {model}"
+
+    def _schedule_ui(self, widget, callback) -> None:
+        try:
+            if widget.winfo_exists():
+                widget.after(0, callback)
+        except tk.TclError:
+            pass
+
+    @staticmethod
+    def _destroy_if_exists(widget) -> None:
+        try:
+            if widget.winfo_exists():
+                widget.destroy()
+        except tk.TclError:
+            pass
+
     def get_ai_explanation_for_word_in_context(self, word, sentence) -> str:
         word_lower = word.lower().strip()
         cache_key = "ctx_" + re.sub(r'[^\w]', '_', word_lower)
@@ -89,27 +139,13 @@ class ExplanationAIMixin:
         def _load_in_background():
             content = self.load_ai_enrichment(word, sentence)
             # UI güncellemesi ana thread'e
-            loading.after(0, lambda c=content: _show_popup(c))
+            self._schedule_ui(loading, lambda c=content: _show_popup(c))
 
         def _show_popup(content):
-            try:
-                if loading.winfo_exists():
-                    loading.destroy()
-            except tk.TclError:
-                pass
+            self._destroy_if_exists(loading)
 
-            if content:
-                content_text = ""
-                if content.get("visual_hint"):
-                    content_text += f"Görsel İpucu: {content['visual_hint']}\n"
-                if content.get("explanation"):
-                    content_text += f"Açıklama:\n{content['explanation']}\n"
-                if content.get("synonyms"):
-                    content_text += f"Eş/Zıt Anlamlılar:\n{content['synonyms']}\n"
-                if content.get("examples"):
-                    content_text += "Örnek Cümleler:\n"
-                    for ex in content["examples"]:
-                        content_text += f"- {ex}\n"
+            content_text = format_ai_content(content) if content else ""
+            if content_text:
                 self.save_ai_content_auto(word, content_text, "explanation")
 
             popup = tk.Toplevel(self.parent)
@@ -126,21 +162,7 @@ class ExplanationAIMixin:
             content_display = scrolledtext.ScrolledText(text_frame, wrap=tk.WORD, font=("Arial", 11),
                                                          bg="white", fg="#2c3e50", padx=10, pady=10)
             content_display.pack(fill="both", expand=True)
-
-            if content:
-                if content.get("visual_hint"):
-                    content_display.insert(tk.END, f"Görsel İpucu: {content['visual_hint']}\n\n", "bold")
-                if content.get("explanation"):
-                    content_display.insert(tk.END, f"Açıklama:\n{content['explanation']}\n\n")
-                if content.get("synonyms"):
-                    content_display.insert(tk.END, f"Eş/Zıt Anlamlılar:\n{content['synonyms']}\n\n")
-                if content.get("examples"):
-                    content_display.insert(tk.END, "Örnek Cümleler:\n")
-                    for ex in content["examples"]:
-                        content_display.insert(tk.END, f"- {ex}\n")
-            else:
-                content_display.insert(tk.END, "AI içeriği alınamadı.")
-
+            content_display.insert(tk.END, content_text or "AI içeriği alınamadı.")
             content_display.config(state="disabled")
 
             button_frame = tk.Frame(popup, bg="#f8f9fa")
@@ -152,9 +174,8 @@ class ExplanationAIMixin:
 
         threading.Thread(target=_load_in_background, daemon=True).start()
 
-    # ✅ GÜNCELLENDİ: show_core_meaning metodunda model bilgisi gösterimi
     def show_core_meaning(self, word):
-        """✅ GÜNCELLENDİ: Model bilgisi de gösteriliyor"""
+        """AI'dan kelimenin temel anlamını ister ve popup pencerede gösterir."""
         if not self.ai_assistant:
             messagebox.showerror("Hata", "AI asistanı başlatılamadı!")
             return
@@ -170,37 +191,17 @@ class ExplanationAIMixin:
         def fetch_and_display():
             try:
                 core_meaning = self.ai_assistant.get_core_meaning(word)
-
-                # UI güncellemelerini ana thread'e yönlendir
-                try:
-                    if loading.winfo_exists():
-                        loading.after(0, lambda: self._show_core_meaning_result(loading, word, core_meaning))
-                except tk.TclError:
-                    pass
+                self._schedule_ui(
+                    loading, lambda: self._show_core_meaning_result(loading, word, core_meaning))
             except (ConnectionError, TimeoutError, ValueError) as e:
-                try:
-                    if loading.winfo_exists():
-                        loading.after(0, lambda err=str(e): self._show_core_meaning_error(loading, err))
-                except tk.TclError:
-                    pass
+                self._schedule_ui(
+                    loading, lambda err=str(e): self._show_core_meaning_error(loading, err))
 
         threading.Thread(target=fetch_and_display, daemon=True).start()
 
     def _show_core_meaning_result(self, loading, word, core_meaning) -> None:
         """Ana thread'de çalışır - UI güncellemeleri"""
-        try:
-            if loading.winfo_exists():
-                loading.destroy()
-        except tk.TclError:
-            pass
-
-        provider_name = self.ai_assistant.client_preference.upper()
-        if provider_name == "OLLAMA":
-            model_name = self.ai_assistant.ollama_model
-        elif provider_name == "COHERE":
-            model_name = self.ai_assistant.cohere_model
-        else:
-            model_name = "Bilinmeyen"
+        self._destroy_if_exists(loading)
 
         # İçeriği otomatik kaydet (sessizce)
         self.save_ai_content_auto(word, core_meaning, "core_meaning")
@@ -217,7 +218,7 @@ class ExplanationAIMixin:
                         font=("Arial", 16, "bold"), bg="#f8f9fa", fg="#2c3e50")
         title.pack(pady=(0, 10))
 
-        model_label = tk.Label(main_frame, text=f"{provider_name} | {model_name}",
+        model_label = tk.Label(main_frame, text=self._provider_model_label(),
                               font=("Arial", 9), bg="#f8f9fa", fg="#7f8c8d")
         model_label.pack(pady=(0, 15))
 
@@ -235,9 +236,5 @@ class ExplanationAIMixin:
 
     def _show_core_meaning_error(self, loading, error_msg) -> None:
         """Ana thread'de hata göster"""
-        try:
-            if loading.winfo_exists():
-                loading.destroy()
-        except tk.TclError:
-            pass
+        self._destroy_if_exists(loading)
         messagebox.showerror("Hata", f"AI yanıtı alınırken hata oluştu: {error_msg}")

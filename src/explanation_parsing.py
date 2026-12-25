@@ -2,8 +2,15 @@
 
 import re
 
+try:
+    import tomllib
+except ImportError:
+    import tomli as tomllib
+
 from .common import logger
 from .prompts_v99 import build_batch_prompt
+
+_TOML_LINE_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*\s*=\s*["\']')
 
 
 class ExplanationParsingMixin:
@@ -16,41 +23,35 @@ class ExplanationParsingMixin:
         lines = []
         for line in text.split('\n'):
             stripped = line.strip()
-            if re.match(r'^[A-Za-z_][A-Za-z0-9_]*\s*=\s*["\']', stripped):
-                # key = value formatı → sadece value
-                parts = stripped.split('=', 1)
-                if len(parts) == 2:
-                    value = parts[1].strip().strip('"').strip("'")
-                    if value:
-                        lines.append(value)
+            if _TOML_LINE_RE.match(stripped):
+                value = stripped.split('=', 1)[1].strip().strip('"').strip("'")
+                if value:
+                    lines.append(value)
                 continue
             # Köşeli parantez placeholder'ları temizle
             if '[' in stripped and ']' in stripped:
                 continue
             if stripped:
                 lines.append(stripped)
-
         text = '\n'.join(lines)
 
-        # Tekrarlanan satırları temizle
-        paragraphs = re.split(r'\n\s*\n+', text)
+        # Tekrarlanan paragrafları temizle
         seen = set()
-        new_pars = []
-        for p in paragraphs:
-            p_norm = '\n'.join([line.strip() for line in p.split('\n')]).strip()
-            if not p_norm:
-                continue
-            if p_norm not in seen:
+        paragraphs = []
+        for p in re.split(r'\n\s*\n+', text):
+            p_norm = '\n'.join(line.strip() for line in p.split('\n')).strip()
+            if p_norm and p_norm not in seen:
                 seen.add(p_norm)
-                new_pars.append(p_norm)
-        cleaned = '\n'.join(new_pars)
+                paragraphs.append(p_norm)
+        cleaned = '\n'.join(paragraphs)
+
+        # Tekrarlanan satırları temizle
         lines = []
         prev = None
         for line in cleaned.split('\n'):
             cur = line.strip()
-            if cur == prev:
-                continue
-            lines.append(line)
+            if cur != prev:
+                lines.append(line)
             prev = cur
         return '\n'.join(lines).strip()
 
@@ -59,39 +60,29 @@ class ExplanationParsingMixin:
         return build_batch_prompt(word_list)
 
     def parse_batch_response(self, response, word_list) -> dict:
-        """✅ GÜNCELLENDİ v99: TOML formatı parsing - tomllib kullanılıyor"""
-        # If using v99 prompts, parse TOML format
+        """TOML veya eski metin formatındaki batch yanıtını ayrıştırır."""
+        words_lower = [w.lower() for w in word_list]
         if response.strip().startswith('['):
             try:
-                # Remove possible markdown fence
                 clean = re.sub(r"```[a-z]*\n?", "", response).strip()
-                try:
-                    import tomllib
-                except ImportError:
-                    import tomli as tomllib
                 data = tomllib.loads(clean)
+            except (tomllib.TOMLDecodeError, ValueError, TypeError) as e:
+                logger.warning(f"Batch TOML parse hatası: {e}")
+            else:
                 results = {}
-                word_list_lower = [w.lower() for w in word_list]
                 for key, value in data.items():
-                    if key.lower() in word_list_lower:
-                        # Map TOML fields to internal format
-                        explanation = {
+                    if key.lower() in words_lower:
+                        results[key.lower()] = {
                             "visual_hint": value.get("gorsel_ipucu", ""),
                             "explanation": value.get("aciklama", ""),
                             "synonyms": value.get("es_anlamlilar", []),
                             "antonyms": value.get("zit_anlamlilar", []),
-                            "examples": value.get("ornek_cumleler", [])
+                            "examples": value.get("ornek_cumleler", []),
                         }
-                        results[key.lower()] = explanation
                 return results
-            except (tomllib.TOMLDecodeError, ValueError, TypeError) as e:
-                logger.warning(f"Batch TOML parse hatası: {e}")
-                # Fallback to old format parsing
 
-        # Fallback: old text format parsing
         results = {}
-        sections = response.split("---")
-        for section in sections:
+        for section in response.split("---"):
             lines = section.strip().split('\n')
             if len(lines) < 2:
                 continue
@@ -99,14 +90,14 @@ class ExplanationParsingMixin:
             if not word_line.startswith("Kelime:"):
                 continue
             word = word_line.replace("Kelime:", "").strip().lower()
-            if word not in [w.lower() for w in word_list]:
+            if word not in words_lower:
                 continue
             explanation = {
                 "visual_hint": "",
                 "explanation": "",
                 "synonyms": "",
                 "antonyms": "",
-                "examples": []
+                "examples": [],
             }
             for line in lines[1:]:
                 if line.startswith("Görsel İpucu:"):
