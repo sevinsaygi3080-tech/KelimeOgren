@@ -59,8 +59,6 @@ class FilteredWordsMixin:
                         if isinstance(item, dict) and item.get('word', '').lower() == word_lower:
                             logger.info(f"ℹ️ Kelime zaten filtrelenmiş: {word}")
                             return True
-                        logger.info(f"ℹ️ Kelime zaten filtrelenmiş: {word}")
-                        return True
                 except Exception as e:
                     logger.debug(f"Filtered list processing hatası: {e}")
 
@@ -107,7 +105,7 @@ class FilteredWordsMixin:
             logger.error(traceback.format_exc())
             return False
 
-    def load_filtered_words(self, filename="global_filtered.toml") -> list:
+    def load_filtered_words(self, filename="global_filtered.toml") -> set:
         """global_filtered.toml dosyasından filtrelenen kelimeleri okur"""
         try:
             filepath = data_path(filename)
@@ -154,12 +152,6 @@ class FilteredWordsMixin:
             logger.info(f"📋 {len(filtered_words)} filtrelenen kelime yüklendi (global)")
             return filtered_words
 
-        except OSError as e:
-            logger.error(f"❌ Filtrelenen kelimeler yüklenemedi (OSError): {e}")
-            return set()
-        except PermissionError as e:
-            logger.error(f"❌ Filtrelenen kelimeler yüklenemedi (PermissionError): {e}")
-            return set()
-        except FileNotFoundError as e:
-            logger.error(f"❌ Filtrelenen kelimeler yüklenemedi (FileNotFoundError): {e}")
+        except (OSError, PermissionError, FileNotFoundError) as e:
+            logger.error(f"❌ Filtrelenen kelimeler yüklenemedi: {e}")
             return set()

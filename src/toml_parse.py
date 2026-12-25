@@ -10,9 +10,8 @@ except ImportError:
 
 from .common import logger
 from .models import WordEntry
-
-
 from .toml_loading import TomlLoadingMixin
+
 
 
 class TomlContentParsingMixin:
