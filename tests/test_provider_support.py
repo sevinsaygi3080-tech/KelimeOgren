@@ -454,5 +454,29 @@ class TestProviderFallbackNotice(unittest.TestCase):
         self.assertEqual(provider_fallback_notice(assistant), "")
 
 
+class TestApiKeyStorage(unittest.TestCase):
+    def test_save_api_keys_writes_owner_only_file(self):
+        import stat
+        import tempfile
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory(prefix="kg-keys-") as tmp:
+            toml_path = os.path.join(tmp, "api_keys.toml")
+            # Var olan gevşek izinli dosya da sıkılaştırılmalı.
+            with open(toml_path, "w", encoding="utf-8") as f:
+                f.write("old")
+            os.chmod(toml_path, 0o644)
+
+            keys = {"groq": "gsk_test", "provider": "groq"}
+            with patch("src.ai_providers.data_path", return_value=toml_path):
+                ok = AIAssistant.save_api_keys(object(), keys)
+
+            self.assertTrue(ok)
+            mode = stat.S_IMODE(os.stat(toml_path).st_mode)
+            self.assertEqual(mode, 0o600)
+            with open(toml_path, "rb") as f:
+                self.assertIn(b"gsk_test", f.read())
+
+
 if __name__ == "__main__":
     unittest.main()

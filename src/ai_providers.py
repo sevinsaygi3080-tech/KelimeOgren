@@ -289,8 +289,10 @@ provider = "ollama"
                     "provider": api_keys.get("provider", "") or "ollama",
                 },
             }
-            with open(toml_path, "wb") as f:
+            fd = os.open(toml_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "wb") as f:
                 tomli_w.dump(toml_data, f)
+            os.chmod(toml_path, 0o600)
             logger.info(f"✅ API key'leri kaydedildi (TOML): {toml_path}")
             return True
         except OSError as e:
