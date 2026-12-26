@@ -13,3 +13,10 @@ rq
 
 # Kullanıcı verileri (çalışma ve test artıkları)
 data/user/
+
+# Gizli anahtarlar
+api_keys.toml
+.env
+.env.*
+*.pem
+*.key
