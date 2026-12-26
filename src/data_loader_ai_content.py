@@ -29,14 +29,7 @@ class AiContentMixin:
             # api_keys.toml'a kaydet
             api_keys = self.ai_assistant.api_keys.copy()
             provider = provider or self.ai_assistant.client_preference or 'ollama'
-            if provider == 'ollama':
-                api_keys['ollama_key'] = api_key.strip()
-            elif provider == 'cohere':
-                api_keys['cohere'] = api_key.strip()
-            elif provider == 'groq':
-                api_keys['groq'] = api_key.strip()
-            elif provider == 'nim':
-                api_keys['nim'] = api_key.strip()
+            api_keys[provider] = api_key.strip()
             self.ai_assistant.save_api_keys(api_keys)
         else:
             self.api_status = "Hata"

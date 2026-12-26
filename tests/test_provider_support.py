@@ -12,7 +12,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from src.ai_providers import AIAssistant
+from src.ai_providers import (
+    FALLBACK_PROVIDER_NOTICE,
+    AIAssistant,
+    provider_fallback_notice,
+    with_provider_notice,
+)
 
 
 class TestProviderRouting(unittest.TestCase):
@@ -382,6 +387,71 @@ class TestProviderRequestFallback(unittest.TestCase):
         result = assistant.make_request("paragraf")
         self.assertEqual(result, "GROQ yanıtı")
         self.assertEqual(assistant.client_preference, "groq")
+
+
+class TestProviderFallbackNotice(unittest.TestCase):
+    """Yedek sağlayıcı uyarısı ve sağlayıcı etiketi testleri."""
+
+    def _assistant(self, preference="groq", model="llama-test"):
+        assistant = object.__new__(AIAssistant)
+        assistant.client_preference = preference
+        assistant.provider = preference
+        assistant.last_provider_used = ""
+        assistant.last_request_fallback = False
+        assistant.groq_model = model
+        assistant.cohere_model = "command-a-03-2025"
+        assistant.ollama_model = "glm-5.3-flash:cloud"
+        assistant.nim_model = "meta/llama-3.1-8b-instruct"
+        return assistant
+
+    def test_no_fallback_returns_empty_notice(self):
+        assistant = self._assistant()
+        self.assertEqual(provider_fallback_notice(assistant), "")
+        self.assertEqual(with_provider_notice("Yanıt", assistant), "Yanıt")
+
+    def test_fallback_notice_is_prefixed(self):
+        assistant = self._assistant()
+        assistant.last_request_fallback = True
+        self.assertEqual(provider_fallback_notice(assistant), FALLBACK_PROVIDER_NOTICE)
+        self.assertEqual(
+            with_provider_notice("Yanıt", assistant),
+            f"{FALLBACK_PROVIDER_NOTICE}\n\nYanıt",
+        )
+
+    def test_notice_handles_missing_assistant_and_empty_content(self):
+        self.assertEqual(provider_fallback_notice(None), "")
+        self.assertEqual(with_provider_notice("Yanıt", None), "Yanıt")
+        assistant = self._assistant()
+        assistant.last_request_fallback = True
+        self.assertEqual(with_provider_notice("", assistant), "")
+
+    def test_provider_model_label_uses_last_used_provider(self):
+        assistant = self._assistant()
+        assistant.last_provider_used = "nim"
+        self.assertEqual(
+            assistant.provider_model_label(),
+            "NVIDIA NIM | meta/llama-3.1-8b-instruct",
+        )
+
+    def test_provider_model_label_explicit_provider_and_no_fallback(self):
+        assistant = self._assistant()
+        self.assertEqual(assistant.provider_model_label("groq"), "Groq | llama-test")
+        self.assertEqual(
+            assistant.provider_model_label("cohere"),
+            "Cohere | command-a-03-2025",
+        )
+        # Yedek bayrağı etiketi değiştirmez; etiket her zaman sade kalır.
+        assistant.last_request_fallback = True
+        self.assertEqual(assistant.provider_model_label("groq"), "Groq | llama-test")
+
+    def test_reset_provider_status_clears_fallback(self):
+        assistant = self._assistant()
+        assistant.last_provider_used = "cohere"
+        assistant.last_request_fallback = True
+        assistant.reset_provider_status()
+        self.assertEqual(assistant.last_provider_used, "")
+        self.assertFalse(assistant.last_request_fallback)
+        self.assertEqual(provider_fallback_notice(assistant), "")
 
 
 if __name__ == "__main__":

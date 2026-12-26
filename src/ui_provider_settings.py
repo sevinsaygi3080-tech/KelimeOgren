@@ -1,11 +1,10 @@
 """Kelime Öğren - API anahtarı, sağlayıcı ve model ayarları (mixin)."""
 
-import os
 import re
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 
-from .common import data_path, logger
+from .common import logger
 
 
 class UiProviderSettingsMixin:
@@ -15,23 +14,11 @@ class UiProviderSettingsMixin:
         "groq": "Groq",
         "nim": "NVIDIA NIM",
     }
-    PROVIDER_MODEL_ATTRS = {
-        "ollama": "ollama_model",
-        "cohere": "cohere_model",
-        "groq": "groq_model",
-        "nim": "nim_model",
-    }
     PROVIDER_DEFAULT_MODELS = {
         "ollama": "glm-5.3-flash:cloud",
         "cohere": "command-a-03-2025",
-        "groq": "llama-3.1-8b-instant",
+        "groq": "llama-3.1-8b-instruct",
         "nim": "meta/llama-3.1-8b-instruct",
-    }
-    PROVIDER_KEY_ATTRS = {
-        "ollama": "ollama_api_key",
-        "cohere": "cohere_api_key",
-        "groq": "groq_api_key",
-        "nim": "nim_api_key",
     }
     PROVIDER_LINKS = {
         "ollama": "🔗 API key: https://ollama.com/settings  |  Kurulum: pip install ollama",
@@ -39,14 +26,6 @@ class UiProviderSettingsMixin:
         "groq": "🔗 API key: https://console.groq.com/keys",
         "nim": "🔗 API key: https://build.nvidia.com/  (OpenAI uyumlu endpoint)",
     }
-
-    def _provider_status_text(self, provider_key: str) -> str:
-        assistant = getattr(self.data_loader, "ai_assistant", None)
-        key = (provider_key or "").strip().lower()
-        label = self.PROVIDER_DISPLAY.get(key, key.upper() or "Bilinmeyen")
-        attr = self.PROVIDER_MODEL_ATTRS.get(key, "")
-        model = getattr(assistant, attr, "") if assistant and attr else ""
-        return f"{label} | {model}" if model else label
 
     def _refresh_ai_status_label(self) -> None:
         assistant = getattr(self.data_loader, "ai_assistant", None)
@@ -56,7 +35,7 @@ class UiProviderSettingsMixin:
         if callable(check) and not check():
             return
         self.api_status_label.config(
-            text=f"✓ {self._provider_status_text(assistant.client_preference)}",
+            text=f"✓ {assistant.provider_model_label(assistant.client_preference)}",
             fg="#27ae60",
         )
 
@@ -64,7 +43,6 @@ class UiProviderSettingsMixin:
         """API key, sağlayıcı ve model ayarlarını yöneten dialog."""
         dialog = tk.Toplevel(self.root)
         dialog.title("🔑 AI Ayarları")
-        dialog.geometry("580x860")
         dialog.configure(bg="#f8f9fa")
         dialog.transient(self.root)
         dialog.grab_set()
@@ -74,16 +52,43 @@ class UiProviderSettingsMixin:
         tk.Label(dialog, text="API key girin, kullanmak istediğiniz sağlayıcıyı ve modeli seçin.",
                  font=("Arial", 10), bg="#f8f9fa", fg="#7f8c8d").pack(pady=(0, 10))
 
+        # Alt kısım (durum + butonlar) her ekran yüksekliğinde görünür kalsın
+        status_var = tk.StringVar(value="")
+        status_label = tk.Label(dialog, textvariable=status_var,
+                                font=("Arial", 10), bg="#f8f9fa", fg="#27ae60")
+        status_label.pack(side=tk.BOTTOM, pady=5)
+        btn_frame = tk.Frame(dialog, bg="#f8f9fa")
+        btn_frame.pack(side=tk.BOTTOM, pady=10)
+
+        # Sağlayıcı alanları kayan bir gövdede; küçük ekranlarda kırpılmaz
+        body = tk.Frame(dialog, bg="#f8f9fa")
+        body.pack(fill="both", expand=True)
+        canvas = tk.Canvas(body, bg="#f8f9fa", highlightthickness=0, bd=0)
+        scrollbar = ttk.Scrollbar(body, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side=tk.RIGHT, fill="y")
+        canvas.pack(side=tk.LEFT, fill="both", expand=True)
+        content = tk.Frame(canvas, bg="#f8f9fa")
+        canvas_window = canvas.create_window((0, 0), window=content, anchor="nw")
+        content.bind(
+            "<Configure>",
+            lambda _e: canvas.configure(scrollregion=canvas.bbox("all")),
+        )
+        canvas.bind(
+            "<Configure>",
+            lambda e: canvas.itemconfigure(canvas_window, width=e.width),
+        )
+
         assistant = self.data_loader.ai_assistant
         current_provider = (getattr(assistant, "client_preference", "") or "ollama").lower()
         if current_provider not in self.PROVIDER_DISPLAY:
             current_provider = "ollama"
 
-        active_frame = tk.LabelFrame(dialog, text="Aktif Sağlayıcı",
+        active_frame = tk.LabelFrame(content, text="Aktif Sağlayıcı",
                                      font=("Arial", 10, "bold"), bg="#f8f9fa", padx=10, pady=6)
         active_frame.pack(fill="x", padx=20, pady=5)
         active_provider_var = tk.StringVar(value=current_provider)
-        for key in ("ollama", "cohere", "groq", "nim"):
+        for key in self.PROVIDER_DISPLAY:
             tk.Radiobutton(
                 active_frame, text=self.PROVIDER_DISPLAY[key],
                 variable=active_provider_var, value=key,
@@ -93,11 +98,11 @@ class UiProviderSettingsMixin:
         key_vars = {}
         model_vars = {}
         current_keys = {
-            key: getattr(assistant, attr, "") for key, attr in self.PROVIDER_KEY_ATTRS.items()
+            key: getattr(assistant, f"{key}_api_key", "") for key in self.PROVIDER_DISPLAY
         }
-        for key in ("groq", "ollama", "cohere", "nim"):
+        for key in self.PROVIDER_DISPLAY:
             frame = tk.LabelFrame(
-                dialog, text=self.PROVIDER_DISPLAY[key],
+                content, text=self.PROVIDER_DISPLAY[key],
                 font=("Arial", 10, "bold"), bg="#f8f9fa", padx=10, pady=6
             )
             frame.pack(fill="x", padx=20, pady=4)
@@ -111,7 +116,7 @@ class UiProviderSettingsMixin:
 
             tk.Label(frame, text="Model:", font=("Arial", 10), bg="#f8f9fa").pack(anchor="w")
             current_model = (
-                getattr(assistant, self.PROVIDER_MODEL_ATTRS[key], "")
+                getattr(assistant, f"{key}_model", "")
                 or self.PROVIDER_DEFAULT_MODELS[key]
             )
             model_var = tk.StringVar(value=current_model)
@@ -124,10 +129,16 @@ class UiProviderSettingsMixin:
             key_vars[key] = key_var
             model_vars[key] = model_var
 
-        status_var = tk.StringVar(value="")
-        status_label = tk.Label(dialog, textvariable=status_var,
-                                font=("Arial", 10), bg="#f8f9fa", fg="#27ae60")
-        status_label.pack(pady=5)
+        dialog.update_idletasks()
+        canvas.configure(height=content.winfo_reqheight())
+        dialog.update_idletasks()
+        screen_w = dialog.winfo_screenwidth()
+        screen_h = dialog.winfo_screenheight()
+        width = min(max(dialog.winfo_reqwidth(), 580), max(320, screen_w - 40))
+        height = min(dialog.winfo_reqheight(), max(360, screen_h - 80))
+        x = max(0, (screen_w - width) // 2)
+        y = max(0, (screen_h - height) // 2)
+        dialog.geometry(f"{width}x{height}+{x}+{y}")
 
         def _is_masked_placeholder(value: str) -> bool:
             if not value or not value.strip():
@@ -136,7 +147,7 @@ class UiProviderSettingsMixin:
 
         def save_keys():
             new_keys = {}
-            for key in ("groq", "ollama", "cohere", "nim"):
+            for key in self.PROVIDER_DISPLAY:
                 value = key_vars[key].get().strip()
                 if _is_masked_placeholder(value):
                     value = current_keys[key]
@@ -148,76 +159,41 @@ class UiProviderSettingsMixin:
 
             new_models = {
                 key: model_vars[key].get().strip() or self.PROVIDER_DEFAULT_MODELS[key]
-                for key in ("groq", "ollama", "cohere", "nim")
+                for key in self.PROVIDER_DISPLAY
             }
             selected_provider = active_provider_var.get().strip().lower()
             if selected_provider not in self.PROVIDER_DISPLAY:
                 selected_provider = "ollama"
 
-            keys_file = data_path("api_keys.toml")
-            try:
-                import tomli_w
-            except ImportError:
+            api_keys = assistant.load_api_keys()
+            for key in self.PROVIDER_DISPLAY:
+                api_keys[key] = new_keys[key]
+                api_keys[f"{key}_model"] = new_models[key]
+            api_keys["provider"] = selected_provider
+            if not assistant.save_api_keys(api_keys):
                 messagebox.showerror(
-                    "Eksik Kütüphane",
-                    "tomli_w kütüphanesi bulunamadı.\n\n"
-                    "Terminalde şu komutu çalıştırın:\n"
-                    "  pip install tomli-w\n\n"
-                    "Ardından uygulamayı yeniden başlatın.",
-                    parent=dialog,
+                    "Hata", "Ayarlar kaydedilemedi. Log dosyasını kontrol edin.", parent=dialog
                 )
                 return
 
-            existing = {}
-            try:
-                if os.path.exists(keys_file):
-                    try:
-                        import tomllib
-                    except ImportError:
-                        import tomli as tomllib
-                    with open(keys_file, "rb") as f:
-                        existing = tomllib.load(f)
+            for key in self.PROVIDER_DISPLAY:
+                setattr(assistant, f"{key}_api_key", new_keys[key])
+                setattr(assistant, f"{key}_model", new_models[key])
+            assistant.select_provider(selected_provider)
 
-                for key in ("groq", "ollama", "cohere", "nim"):
-                    section = existing.setdefault(key, {})
-                    section["api_key"] = new_keys[key]
-                    section["model"] = new_models[key]
-
-                settings = existing.setdefault("settings", {})
-                settings.setdefault("max_tokens", 2048)
-                settings.setdefault("temperature", 0.3)
-                settings["provider"] = selected_provider
-
-                os.makedirs(os.path.dirname(keys_file), exist_ok=True)
-                with open(keys_file, "wb") as f:
-                    tomli_w.dump(existing, f)
-                logger.info(f"✅ API key ve model ayarları kaydedildi (TOML): {keys_file}")
-            except Exception as e:
-                messagebox.showerror("Hata", f"Ayarlar kaydedilemedi: {e}", parent=dialog)
-                return
-
-            for key, attr in self.PROVIDER_KEY_ATTRS.items():
-                setattr(assistant, attr, new_keys[key])
-            for key, attr in self.PROVIDER_MODEL_ATTRS.items():
-                setattr(assistant, attr, new_models[key])
-            assistant.client_preference = selected_provider
-            assistant.provider = selected_provider
-
-            assistant._init_groq_client()
-            assistant._init_cohere_client()
-            assistant._init_ollama_client()
-            assistant._init_nim_client()
+            for key in self.PROVIDER_DISPLAY:
+                getattr(assistant, f"_init_{key}_client")()
             assistant._validate_provider_model_compatibility()
             self.explanation_viewer.set_ai_assistant(assistant)
 
             parts = [
                 self.PROVIDER_DISPLAY[key]
-                for key in ("groq", "ollama", "cohere", "nim")
+                for key in self.PROVIDER_DISPLAY
                 if getattr(assistant, f"{key}_client", None)
             ]
             if parts:
                 self._refresh_ai_status_label()
-                active_text = self._provider_status_text(assistant.client_preference)
+                active_text = assistant.provider_model_label(assistant.client_preference)
                 status_var.set(f"✅ Kaydedildi: {', '.join(parts)}")
                 messagebox.showinfo(
                     "Başarılı",
@@ -234,8 +210,6 @@ class UiProviderSettingsMixin:
                     self.api_status_label.config(text="API Hatası", fg="#e74c3c")
                 status_var.set("❌ Hiçbir sağlayıcı başlatılamadı")
 
-        btn_frame = tk.Frame(dialog, bg="#f8f9fa")
-        btn_frame.pack(pady=10)
         tk.Button(btn_frame, text="💾 Kaydet", command=save_keys,
                   font=("Arial", 11), bg="#27ae60", fg="white", padx=20).pack(side=tk.LEFT, padx=5)
         tk.Button(btn_frame, text="İptal", command=dialog.destroy,
@@ -251,7 +225,7 @@ class UiProviderSettingsMixin:
         fresh_keys = assistant.load_api_keys()
         assistant.api_keys = fresh_keys
 
-        order = ("ollama", "cohere", "groq", "nim")
+        order = assistant.PROVIDER_FALLBACK_ORDER
         current = (assistant.client_preference or "ollama").lower()
         start = order.index(current) + 1 if current in order else 0
         for new_pref in order[start:] + order[:start]:
@@ -261,20 +235,16 @@ class UiProviderSettingsMixin:
             messagebox.showinfo("Bilgi", "Kullanılabilecek başka sağlayıcı yok.")
             return
 
-        model_attr = self.PROVIDER_MODEL_ATTRS[new_pref]
+        model_attr = f"{new_pref}_model"
         new_model = (
             (fresh_keys.get(model_attr, "") or "").strip()
             or self.PROVIDER_DEFAULT_MODELS[new_pref]
         )
         setattr(assistant, model_attr, new_model)
-        assistant.client_preference = new_pref
-        assistant.provider = new_pref
+        assistant.select_provider(new_pref)
 
-        try:
-            assistant.api_keys = fresh_keys
-            assistant.api_keys["provider"] = new_pref
-            assistant.save_api_keys(assistant.api_keys)
-        except (OSError, ValueError, TypeError) as e:
-            logger.error(f"Sağlayıcı tercihi kaydedilemedi: {e}", exc_info=True)
+        fresh_keys["provider"] = new_pref
+        if not assistant.save_api_keys(fresh_keys):
+            logger.error("Sağlayıcı tercihi kaydedilemedi")
 
         self._refresh_ai_status_label()

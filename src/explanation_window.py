@@ -6,6 +6,7 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
+from .ai_providers import with_provider_notice
 from .explanation_ai import format_ai_content, format_general_ai_content
 
 
@@ -144,19 +145,29 @@ class ExplanationWindowMixin:
                 pass
 
         def load_contents():
-            final_local_content = self._local_explanation_content(word, word_lower, sentence)
+            self.ai_assistant.reset_provider_status()
+            final_local_content = with_provider_notice(
+                self._local_explanation_content(word, word_lower, sentence), self.ai_assistant
+            )
             schedule(lambda c=final_local_content: self.update_text_widget(local_text, c))
 
-            if self.ai_assistant and self.ai_assistant.has_available_provider():
-                ai_content = self._online_ai_content(word, word_lower, sentence)
+            self.ai_assistant.reset_provider_status()
+            if self.ai_assistant.has_available_provider():
+                ai_content = with_provider_notice(
+                    self._online_ai_content(word, word_lower, sentence), self.ai_assistant
+                )
             else:
                 ai_content = self._offline_ai_content(word_lower)
             schedule(lambda c=ai_content: self.update_text_widget(ai_text, c))
 
-            if self.ai_assistant and self.ai_assistant.has_available_provider():
+            self.ai_assistant.reset_provider_status()
+            if self.ai_assistant.has_available_provider():
                 try:
                     core_meaning = self.ai_assistant.get_core_meaning(word)
-                    zaman_content = f"📊 Model: {self._provider_model_label()}\n\n{core_meaning}"
+                    zaman_content = with_provider_notice(
+                        f"📊 Model: {self._provider_model_label()}\n\n{core_meaning}",
+                        self.ai_assistant,
+                    )
                     self.save_ai_content_auto(word, core_meaning, "core_meaning")
                 except (ConnectionError, TimeoutError, ValueError) as e:
                     zaman_content = f"Zaman Gezgini içeriği alınamadı: {str(e)}"
@@ -168,8 +179,12 @@ class ExplanationWindowMixin:
                     zaman_content = "AI kullanılamıyor (çevrimdışı) ve bu kelime için kayıtlı Zaman Gezgini analizi yok."
             schedule(lambda c=zaman_content: self.update_text_widget(zaman_text, c))
 
+            self.ai_assistant.reset_provider_status()
             ai_enrichment = self.load_ai_enrichment(word, sentence)
-            enrichment_text = format_ai_content(ai_enrichment) if ai_enrichment else "AI içeriği alınamadı."
+            enrichment_text = with_provider_notice(
+                format_ai_content(ai_enrichment) if ai_enrichment else "AI içeriği alınamadı.",
+                self.ai_assistant,
+            )
             schedule(lambda c=enrichment_text: self.update_text_widget(ai_content_text, c))
 
             # Otomatik birleşik kaydetme

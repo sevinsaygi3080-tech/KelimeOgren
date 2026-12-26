@@ -319,6 +319,7 @@ class UiAnalysisMixin:
                         messagebox.showerror("Hata", f"Analiz gösterilemedi: {e}")
                 
                 try:
+                    self.data_loader.ai_assistant.reset_provider_status()
                     result = self.data_loader.ai_assistant.generate_enhanced_sentence_analysis(sentence)
                     if result is None:
                         error_msg = "Cümle analizi başarısız oldu. AI'dan geçerli yanıt alınamadı. Lütfen tekrar deneyin veya farklı bir cümle deneyin."

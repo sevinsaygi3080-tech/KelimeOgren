@@ -4,6 +4,7 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, scrolledtext
 
+from .ai_providers import provider_fallback_notice, with_provider_notice
 from .common import logger
 from .prompts_v99 import SYSTEM_PROMPT, build_visual_hint_prompt
 
@@ -52,17 +53,13 @@ class FlashcardAIMixin:
             popup.geometry("600x500")
             popup.configure(bg="#f8f9fa")
             
-            # ✅ GELİŞTİRİLDİ: Model bilgisi de gösteriliyor
-            provider_name = self.explanation_viewer.ai_assistant.client_preference.upper()
-            if provider_name == "OLLAMA":
-                model_name = self.explanation_viewer.ai_assistant.ollama_model
-            elif provider_name == "COHERE":
-                model_name = self.explanation_viewer.ai_assistant.cohere_model
-            else:
-                model_name = "Bilinmeyen"
-            
-            tk.Label(popup, text=f"🛸 ZAMAN GEZGİNİ'NDEN ({provider_name} - {model_name}): '{word.upper()}'",
+            label = self.explanation_viewer.ai_assistant.provider_model_label()
+            tk.Label(popup, text=f"🛸 ZAMAN GEZGİNİ'NDEN ({label}): '{word.upper()}'",
                     font=("Arial", 12, "bold"), bg="#f8f9fa", fg="#e74c3c").pack(pady=10)
+            notice = provider_fallback_notice(self.explanation_viewer.ai_assistant)
+            if notice:
+                tk.Label(popup, text=notice, font=("Arial", 10, "bold"),
+                         bg="#fff3cd", fg="#856404").pack(pady=(0, 5))
             
             text_widget = scrolledtext.ScrolledText(popup, font=("Arial", 11), wrap="word", padx=15, pady=15)
             text_widget.pack(fill="both", expand=True, padx=10, pady=10)
@@ -78,6 +75,7 @@ class FlashcardAIMixin:
             popup.geometry(f"+{x}+{y}")
 
         def fetch_and_display():
+            self.explanation_viewer.ai_assistant.reset_provider_status()
             try:
                 core_meaning = self.explanation_viewer.ai_assistant.get_core_meaning(word)
             except Exception as e:
@@ -96,6 +94,7 @@ class FlashcardAIMixin:
         loading.update()
 
         def _load_in_background():
+            self.explanation_viewer.ai_assistant.reset_provider_status()
             content = self.load_ai_enrichment(word, sentence)
             # UI güncellemesi ana thread'e
             self.window.after(0, lambda c=content: _show_popup(c))
@@ -158,8 +157,8 @@ class FlashcardAIMixin:
                                 font=("Arial", 11), bg="#e74c3c", fg="white", padx=20, pady=5)
             close_btn.pack()
             
+            output = ""
             if content:
-                output = ""
                 if content.get("visual_hint"):
                     output += f"🎨 Görsel İpucu: {content['visual_hint']}\n"
                 if content.get("explanation"):
@@ -172,9 +171,10 @@ class FlashcardAIMixin:
                     for ex in content["examples"]:
                         output += f"  • {ex}\n"
                     output += "\n"
-                text_widget.insert("1.0", output.strip())
-            else:
-                text_widget.insert("1.0", "AI içeriği alınamadı.")
+            output = output.strip() or "AI içeriği alınamadı."
+            text_widget.insert(
+                "1.0", with_provider_notice(output, self.explanation_viewer.ai_assistant)
+            )
             # Scroll region güncelle
             text_widget.update_idletasks()
             # Text widget disabled yapma (scroll çalışması için)

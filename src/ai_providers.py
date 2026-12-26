@@ -57,7 +57,7 @@ class AIAssistant(
         # ✅ API key'leri temizle (data/user/api_keys.toml'dan okunur)
         self.groq_api_key = self.api_keys.get("groq", "").strip()
         self.cohere_api_key = self.api_keys.get("cohere", "").strip()
-        self.ollama_api_key = self.api_keys.get("ollama_key", "").strip()
+        self.ollama_api_key = self.api_keys.get("ollama", "").strip()
         self.nim_api_key = self.api_keys.get("nim", "").strip()
 
         # ✅ Model ve parametre ayarları — dosyadan oku, yoksa default
@@ -112,17 +112,28 @@ class AIAssistant(
             for provider in self.PROVIDER_FALLBACK_ORDER
         )
 
-    def provider_model_label(self) -> str:
-        """Son istekte (veya tercihte) kullanılan sağlayıcı ve modeli gösterir."""
+    def provider_model_label(self, provider: str = "") -> str:
+        """Kullanılan (veya verilen) sağlayıcı ve modeli gösterir."""
         provider = (
-            getattr(self, "last_provider_used", "")
+            provider
+            or getattr(self, "last_provider_used", "")
             or getattr(self, "client_preference", "")
-            or ""
         ).lower()
         label = self.PROVIDER_LABELS.get(provider, provider.upper() or "Bilinmeyen")
         attr = self.PROVIDER_MODEL_KEYS.get(provider, "")
         model = getattr(self, attr, "") if attr else ""
         return f"{label} | {model}" if model else label
+
+    def reset_provider_status(self) -> None:
+        """Önceki isteğin sağlayıcı ve yedek bilgisini temizler."""
+        self.last_provider_used = ""
+        self.last_request_fallback = False
+
+    def select_provider(self, provider: str) -> None:
+        """Aktif sağlayıcıyı değiştirir ve önceki istek bilgisini temizler."""
+        self.client_preference = provider
+        self.provider = provider
+        self.reset_provider_status()
 
     def _validate_provider_model_compatibility(self) -> bool:
         """Aktif sağlayıcı hazır değilse sıradaki hazır sağlayıcıya geçer."""
@@ -231,7 +242,7 @@ provider = "ollama"
                 "groq_model": groq.get("model", ""),
                 "cohere": cohere.get("api_key", ""),
                 "cohere_model": cohere.get("model", "command-a-03-2025"),
-                "ollama_key": ollama.get("api_key", ""),
+                "ollama": ollama.get("api_key", ""),
                 "ollama_model": ollama.get("model", "").strip(),
                 "nim": nim.get("api_key", ""),
                 "nim_model": nim.get("model", ""),
@@ -265,7 +276,7 @@ provider = "ollama"
                     "model": api_keys.get("cohere_model", "command-a-03-2025"),
                 },
                 "ollama": {
-                    "api_key": api_keys.get("ollama_key", ""),
+                    "api_key": api_keys.get("ollama", ""),
                     "model": api_keys.get("ollama_model", "").strip(),
                 },
                 "nim": {
@@ -290,4 +301,26 @@ provider = "ollama"
             return False
 
 
-__all__ = ["AIAssistant", "ErrorAnalyzer"]
+FALLBACK_PROVIDER_NOTICE = "⚠️ Yedek sağlayıcı kullanıldı: tercih edilen sağlayıcı yanıt vermedi."
+
+
+def provider_fallback_notice(ai_assistant) -> str:
+    """Son AI isteği yedek sağlayıcıya düştüyse gösterilecek uyarı metni."""
+    if ai_assistant is not None and getattr(ai_assistant, "last_request_fallback", False):
+        return FALLBACK_PROVIDER_NOTICE
+    return ""
+
+
+def with_provider_notice(content: str, ai_assistant) -> str:
+    """İçeriğin başına yedek sağlayıcı uyarısını ekler."""
+    notice = provider_fallback_notice(ai_assistant)
+    return f"{notice}\n\n{content}" if notice and content else content
+
+
+__all__ = [
+    "AIAssistant",
+    "ErrorAnalyzer",
+    "FALLBACK_PROVIDER_NOTICE",
+    "provider_fallback_notice",
+    "with_provider_notice",
+]

@@ -9,6 +9,7 @@ import time
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
+from .ai_providers import provider_fallback_notice, with_provider_notice
 from .common import data_path, logger
 
 
@@ -35,10 +36,9 @@ def build_paragraph_context_ui(parent, ai_assistant, window):
         font=("Arial", 9), bg="#f8f9fa", fg="#7f8c8d", wraplength=620, justify="left"
     ).pack(anchor="w", pady=(0, 8))
 
-    if ai_assistant is not None and hasattr(ai_assistant, "provider_model_label"):
-        initial_provider_text = ai_assistant.provider_model_label()
-    else:
-        initial_provider_text = "Bilinmiyor"
+    initial_provider_text = (
+        ai_assistant.provider_model_label() if ai_assistant is not None else "Bilinmiyor"
+    )
     provider_var = tk.StringVar(value=f"Aktif model: {initial_provider_text}")
     tk.Label(
         frame, textvariable=provider_var,
@@ -103,6 +103,7 @@ def build_paragraph_context_ui(parent, ai_assistant, window):
         result_queue = queue.Queue()
 
         def _worker():
+            ai_assistant.reset_provider_status()
             try:
                 result = ai_assistant.translate_paragraph_with_context(paragraph)
             except Exception as e:
@@ -130,14 +131,11 @@ def build_paragraph_context_ui(parent, ai_assistant, window):
                 status_var.set("❌ Hata oluştu (ayrıntılar logda)")
                 status_label.config(fg="#e74c3c")
             else:
-                if ai_assistant is not None and hasattr(ai_assistant, "provider_model_label"):
-                    used_label = ai_assistant.provider_model_label()
-                else:
-                    used_label = "Bilinmiyor"
-                fallback_used = getattr(ai_assistant, "last_request_fallback", False)
+                used_label = ai_assistant.provider_model_label()
+                notice = provider_fallback_notice(ai_assistant)
                 provider_var.set(
                     f"Kullanılan model: {used_label}"
-                    + (" (yedek sağlayıcı kullanıldı)" if fallback_used else "")
+                    + (f"  {notice}" if notice else "")
                 )
                 status_var.set("✅ Tamamlandı")
                 status_label.config(fg="#27ae60")
@@ -211,7 +209,9 @@ class AdvancedFeaturesWindow:
         self.quiz_text.insert("1.0", "Quiz oluşturuluyor...")
         self.generated_content_type = "quiz"
         def create_quiz():
+            self.ai_assistant.reset_provider_status()
             quiz = self.ai_assistant.generate_quiz_questions(self.current_words, difficulty="medium")
+            quiz = with_provider_notice(quiz, self.ai_assistant)
             self.window.after(0, lambda: self.update_text(self.quiz_text, quiz))
         threading.Thread(target=create_quiz, daemon=True).start()
     
@@ -220,7 +220,9 @@ class AdvancedFeaturesWindow:
         self.story_text.insert("1.0", "Hikaye oluşturuluyor...")
         self.generated_content_type = "story"
         def make_story():
+            self.ai_assistant.reset_provider_status()
             story = self.ai_assistant.create_story_with_words(self.current_words)
+            story = with_provider_notice(story, self.ai_assistant)
             # Kapsam kontrolü
             coverage = self.ai_assistant.check_story_word_coverage(story, self.current_words)
             coverage_info = f"\n\n📊 Kelime Kapsamı Analizi:\n" \
@@ -249,7 +251,9 @@ class AdvancedFeaturesWindow:
                 weak_areas = ["ileri seviye kelimeler", "deyimler", "nuanced grammar"]
             else:
                 weak_areas = ["kelime haznesi", "gramer"]
+            self.ai_assistant.reset_provider_status()
             plan = self.ai_assistant.suggest_learning_path(level, weak_areas, known_count)
+            plan = with_provider_notice(plan, self.ai_assistant)
             self.window.after(0, lambda: self.update_text(self.plan_text, plan))
         threading.Thread(target=make_plan, daemon=True).start()
     

@@ -6,6 +6,7 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, scrolledtext
 
+from .ai_providers import with_provider_notice
 from .common import logger
 from .prompts_v99 import SYSTEM_PROMPT, build_visual_hint_prompt
 
@@ -39,10 +40,7 @@ class ExplanationAIMixin:
     def _provider_model_label(self) -> str:
         if not self.ai_assistant:
             return "AI yok"
-        label_fn = getattr(self.ai_assistant, "provider_model_label", None)
-        if callable(label_fn):
-            return label_fn()
-        return "Bilinmeyen"
+        return self.ai_assistant.provider_model_label()
 
     def _schedule_ui(self, widget, callback) -> None:
         try:
@@ -138,6 +136,7 @@ class ExplanationAIMixin:
         loading.update()
 
         def _load_in_background():
+            self.ai_assistant.reset_provider_status()
             content = self.load_ai_enrichment(word, sentence)
             # UI güncellemesi ana thread'e
             self._schedule_ui(loading, lambda c=content: _show_popup(c))
@@ -148,6 +147,9 @@ class ExplanationAIMixin:
             content_text = format_ai_content(content) if content else ""
             if content_text:
                 self.save_ai_content_auto(word, content_text, "explanation")
+            display_text = with_provider_notice(
+                content_text or "AI içeriği alınamadı.", self.ai_assistant
+            )
 
             popup = tk.Toplevel(self.parent)
             popup.title(f"AI: {word.capitalize()}")
@@ -163,7 +165,7 @@ class ExplanationAIMixin:
             content_display = scrolledtext.ScrolledText(text_frame, wrap=tk.WORD, font=("Arial", 11),
                                                          bg="white", fg="#2c3e50", padx=10, pady=10)
             content_display.pack(fill="both", expand=True)
-            content_display.insert(tk.END, content_text or "AI içeriği alınamadı.")
+            content_display.insert(tk.END, display_text)
             content_display.config(state="disabled")
 
             button_frame = tk.Frame(popup, bg="#f8f9fa")
@@ -190,6 +192,7 @@ class ExplanationAIMixin:
         loading.update()
 
         def fetch_and_display():
+            self.ai_assistant.reset_provider_status()
             try:
                 core_meaning = self.ai_assistant.get_core_meaning(word)
                 self._schedule_ui(
@@ -226,7 +229,7 @@ class ExplanationAIMixin:
         content = scrolledtext.ScrolledText(main_frame, wrap=tk.WORD, font=("Arial", 11),
                                            bg="white", fg="#2c3e50", padx=10, pady=10)
         content.pack(fill="both", expand=True, pady=(0, 15))
-        content.insert("1.0", core_meaning)
+        content.insert("1.0", with_provider_notice(core_meaning, self.ai_assistant))
         content.config(state="disabled")
 
         close_btn = tk.Button(main_frame, text="Kapat", command=popup.destroy,

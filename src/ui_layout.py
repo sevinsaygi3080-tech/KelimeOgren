@@ -53,7 +53,7 @@ class UiLayoutMixin:
         
         # ✅ GELİŞTİRİLDİ: Model bilgisi de gösteriliyor
         provider_key = self.data_loader.ai_assistant.client_preference.lower()
-        provider_display = self._provider_status_text(provider_key)
+        provider_display = self.data_loader.ai_assistant.provider_model_label(provider_key)
 
         ai_ready = self._has_ai_client()
         self.api_status_label = tk.Label(

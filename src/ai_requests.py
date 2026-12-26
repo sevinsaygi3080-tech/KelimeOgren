@@ -44,6 +44,7 @@ class AIRequestMixin:
     def make_request(self, prompt, max_tokens=None, temperature=None, timeout=None, system=None) -> str:
         """AI isteği gönderir; aktif sağlayıcı yoksa veya hata verirse
         hazır diğer sağlayıcılara otomatik olarak yedeklenir."""
+        self.reset_provider_status()
         if not self.client_preference:
             return "AI sağlayıcısı seçilmemiş."
 

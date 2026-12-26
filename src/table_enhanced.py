@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 import webbrowser
 
+from .ai_providers import provider_fallback_notice
 from .common import build_analysis_html, logger
 from .table_panels import strip_format_markers
 
@@ -69,6 +70,11 @@ class EnhancedTableMixin:
 
     def display_ai_analysis(self, parent_frame, ai_result):
         """Gelişmiş cümle analizi görüntüleme."""
+        assistant = getattr(getattr(self, "data_loader", None), "ai_assistant", None)
+        notice = provider_fallback_notice(assistant)
+        if notice:
+            tk.Label(parent_frame, text=notice, font=("Arial", 10, "bold"),
+                     bg="#fff3cd", fg="#856404").pack(anchor="w", padx=10, pady=(6, 0))
         notebook = ttk.Notebook(parent_frame)
         notebook.pack(fill="both", expand=True, padx=10, pady=10)
 
