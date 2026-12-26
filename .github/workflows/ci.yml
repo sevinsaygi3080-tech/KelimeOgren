@@ -28,7 +28,7 @@ jobs:
 
       - name: Python bağımlılıkları
         run: |
-          pip install -r requirements-dev.lock
+          pip install -r requirements-dev-${{ matrix.python-version }}.lock
           pip install -e . --no-deps
           pip install pip-audit
 
