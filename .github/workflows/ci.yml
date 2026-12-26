@@ -30,7 +30,7 @@ jobs:
         run: pip install -e ".[dev]" pip-audit
 
       - name: Bağımlılık güvenlik taraması
-        run: pip-audit
+        run: pip-audit -r requirements.txt
 
       - name: Kod kalitesi (ruff)
         run: ruff check src tests
