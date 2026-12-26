@@ -31,6 +31,30 @@ jobs:
           echo "PKG_VERSION=${VERSION}" >> "$GITHUB_ENV"
           APPIMAGE_NAME="${APPIMAGE_NAME}" ./docker_build.sh
 
+      - name: AppImage duman testi
+        run: |
+          docker run --rm -e APPIMAGE_NAME="$APPIMAGE_NAME" -v "$PWD:/work:ro" kelimeogren-build:py313 bash -lc '
+            set -euo pipefail
+            cp "/work/$APPIMAGE_NAME" /tmp/app.AppImage
+            chmod +x /tmp/app.AppImage
+            cd /tmp
+            Xvfb :99 -screen 0 1280x1024x24 -nolisten tcp >/tmp/xvfb.log 2>&1 &
+            XVFB_PID=$!
+            trap "kill $XVFB_PID 2>/dev/null || true" EXIT
+            export DISPLAY=:99
+            set +e
+            timeout 45s ./app.AppImage --appimage-extract-and-run >/tmp/app.log 2>&1
+            code=$?
+            set -e
+            if [ "$code" -eq 124 ] || [ "$code" -eq 0 ]; then
+              echo "Duman testi geçti: AppImage başladı (çıkış kodu: $code)."
+              exit 0
+            fi
+            echo "HATA: AppImage erken kapandı (çıkış kodu: $code)." >&2
+            tail -n 200 /tmp/app.log >&2 || true
+            exit "$code"
+          '
+
       - name: .deb ve .rpm paketlerini oluştur
         run: |
           sudo apt-get update
