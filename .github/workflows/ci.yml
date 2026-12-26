@@ -53,7 +53,7 @@ jobs:
         run: |
           pip install -r requirements-dev.lock
           pip install -e . --no-deps
-          pip install pip-audit==2.10.1
+          pip install pip-audit==2.10.1 bandit==1.9.4
 
       - name: Bağımlılık güvenlik taraması
         if: runner.os == 'Linux'
@@ -74,6 +74,10 @@ jobs:
       - name: Kod kalitesi (ruff)
         if: runner.os == 'Linux' && matrix.python-version == '3.11'
         run: ruff check src tests
+
+      - name: Güvenlik statik analizi (bandit)
+        if: runner.os == 'Linux' && matrix.python-version == '3.11'
+        run: bandit -r src -b bandit-baseline.json
 
       - name: Giriş noktası import kontrolü
         run: python -c "import src.main; print('import ok')"
