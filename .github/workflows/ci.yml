@@ -3,6 +3,9 @@ name: CI
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # Haftalık (Pazartesi 06:17 UTC)
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
