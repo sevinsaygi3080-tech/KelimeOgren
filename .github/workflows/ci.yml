@@ -40,4 +40,3 @@ jobs:
 
       - name: Testler (sanal ekran)
         run: xvfb-run -a python -m pytest tests/ -q
-"""

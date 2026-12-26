@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kelime-ogren"
-version = "1.0.3"
+version = "1.0.4"
 description = "AI destekli kelime öğrenme uygulaması (Cohere + Ollama Cloud)"
 readme = "README.md"
 requires-python = ">=3.10"

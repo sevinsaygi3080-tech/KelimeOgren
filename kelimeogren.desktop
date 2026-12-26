@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=Kelime Öğren v1.0.3
+Name=Kelime Öğren v1.0.4
 Comment=AI destekli kelime öğrenme uygulaması (Cohere + Ollama Cloud)
 Comment[tr]=AI destekli kelime öğrenme uygulaması
 Exec=kelimeogren-launcher %U
