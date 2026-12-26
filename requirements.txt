@@ -1,4 +1,4 @@
-# Kelime Öğrenme Uygulaması Bağımlılıkları (v1.0.4)
+# Kelime Öğrenme Uygulaması Bağımlılıkları
 tenacity==9.2.1
 groq==1.7.0
 openai==3.76.1

@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kelime-ogren"
-version = "1.0.4"
 description = "AI destekli kelime öğrenme uygulaması (Cohere + Ollama Cloud)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,7 +11,7 @@ license = {text = "MIT"}
 authors = [
     {name = "Kelime Öğren Geliştirme Ekibi"}
 ]
-dynamic = ["dependencies"]
+dynamic = ["version", "dependencies"]
 keywords = ["vocabulary", "learning", "english", "turkish", "ai", "tkinter"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -30,6 +29,7 @@ classifiers = [
     "Tkinter",
 ]
 [tool.setuptools.dynamic]
+version = {attr = "src.__version__"}
 dependencies = {file = ["requirements.txt"]}
 
 [project.optional-dependencies]
@@ -47,8 +47,8 @@ zeyrek = [
 kelimeogren = "src.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/..."
-Repository = "https://github.com/..."
+Homepage = "https://github.com/sevinsaygi3080-tech/KelimeOgren"
+Repository = "https://github.com/sevinsaygi3080-tech/KelimeOgren"
 
 [tool.setuptools.packages.find]
 where = ["."]
