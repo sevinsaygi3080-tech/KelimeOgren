@@ -1,6 +1,5 @@
 """Kelime Öğren - günlükleme (logger) yapılandırması."""
 
-import io
 import logging
 import os
 import sys
@@ -24,19 +23,13 @@ def setup_logger(name: str = "KelimeOgren", log_file: str = None, level=logging.
     file_handler = logging.FileHandler(log_file, encoding='utf-8')
     file_handler.setFormatter(formatter)
 
-    console_stream = sys.stderr
-    try:
-        # Windows konsol kodlaması emoji içeren mesajlarda hata vermesin.
-        console_stream = io.TextIOWrapper(
-            sys.stderr.buffer,
-            encoding=getattr(sys.stderr, "encoding", None) or "utf-8",
-            errors="replace",
-            line_buffering=True,
-        )
-    except Exception:
-        console_stream = sys.stderr
-
-    console_handler = logging.StreamHandler(console_stream)
+    # Windows konsolunda emoji gibi karakterler hata vermesin.
+    if hasattr(sys.stderr, "reconfigure"):
+        try:
+            sys.stderr.reconfigure(errors="replace")
+        except Exception:
+            pass
+    console_handler = logging.StreamHandler()
     console_handler.setFormatter(formatter)
 
     logger.addHandler(file_handler)
@@ -46,7 +39,7 @@ def setup_logger(name: str = "KelimeOgren", log_file: str = None, level=logging.
     try:
         logger.info("Logger başlatıldı - log dosyası test")
     except OSError as e:
-        logger.warning(f"⚠️ Log dosyası yazılamıyor: {e}")
+        logger.warning(f"Log dosyasi yazilamiyor: {e}")
 
     return logger
 

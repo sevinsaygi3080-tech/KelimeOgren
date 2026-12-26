@@ -31,7 +31,7 @@ def _ensure_dir(path: str, label: str) -> None:
         os.makedirs(path)
     except OSError as e:
         # NOT: logger bu noktada henüz kurulmadığı için print kullanılıyor
-        print(f"[HATA] {label} klasörü oluşturulamadı: {path}\n{e}", file=sys.stderr)
+        print(f"[HATA] {label} klasoru olusturulamadi: {path}\n{e}", file=sys.stderr)
         sys.exit(1)
     print(f"[+] {label} klasoru olusturuldu: {path}")
 
