@@ -80,6 +80,8 @@ jobs:
         run: bandit -r src -b bandit-baseline.json
 
       - name: Giriş noktası import kontrolü
+        env:
+          PYTHONUTF8: "1"
         run: python -c "import src.main; print('import ok')"
 
       - name: Testler (Linux, sanal ekran)
@@ -88,4 +90,6 @@ jobs:
 
       - name: Testler (Windows/macOS)
         if: runner.os != 'Linux'
+        env:
+          PYTHONUTF8: "1"
         run: python -m pytest tests/ -q
