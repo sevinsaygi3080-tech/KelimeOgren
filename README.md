@@ -44,6 +44,10 @@ pip install -e .[dev]
 
 # Veya requirements.txt kullan
 pip install -r requirements.txt
+
+# Python 3.10 kullananlar: lock dosyasinda (requirements-3.10.lock) filelock
+# 4.1.0 kullanilir; filelock 4.2+ Python >=3.11 gerektirir ve 3.10 icin
+# guvenli 4.x surumu yoktur. 3.11+ icin filelock 4.7.0 (guvenli) kullanilir.
 ```
 
 ### Çalıştırma
