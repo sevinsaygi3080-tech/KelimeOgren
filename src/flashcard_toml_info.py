@@ -75,14 +75,9 @@ class FlashcardTomlInfoMixin:
                             with open(filepath, 'rb') as f:
                                 toml_data = tomllib.load(f)
                         except ImportError:
-                            try:
-                                import tomli as tomllib
-                                with open(filepath, 'rb') as f:
-                                    toml_data = tomllib.load(f)
-                            except ImportError:
-                                import toml
-                                with open(filepath, 'r', encoding='utf-8') as f:
-                                    toml_data = toml.load(f)
+                            import toml
+                            with open(filepath, 'r', encoding='utf-8') as f:
+                                toml_data = toml.load(f)
                         
                         logger.info(f"📊 TOML yapısı: {type(toml_data)}, keys: {list(toml_data.keys())[:5]}")
                         

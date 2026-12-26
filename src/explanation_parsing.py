@@ -2,10 +2,7 @@
 
 import re
 
-try:
-    import tomllib
-except ImportError:
-    import tomli as tomllib
+import tomllib
 
 from .common import logger
 from .prompts_v99 import build_batch_prompt

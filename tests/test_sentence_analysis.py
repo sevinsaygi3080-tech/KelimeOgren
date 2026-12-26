@@ -25,10 +25,7 @@ class TestSentenceAnalysisIntegration(unittest.TestCase):
         sample_path = os.path.join(TEST_DATA_DIR, 'sample_analysis.toml')
         self.assertTrue(os.path.exists(sample_path), f"Test dosyası bulunamadı: {sample_path}")
         
-        try:
-            import tomllib
-        except ImportError:
-            import tomli as tomllib
+        import tomllib
         
         with open(sample_path, 'rb') as f:
             data = tomllib.load(f)
@@ -59,10 +56,7 @@ class TestSentenceAnalysisIntegration(unittest.TestCase):
         """Çeviri doğru çıkarılıyor."""
         sample_path = os.path.join(TEST_DATA_DIR, 'sample_analysis.toml')
         
-        try:
-            import tomllib
-        except ImportError:
-            import tomli as tomllib
+        import tomllib
         
         with open(sample_path, 'rb') as f:
             data = tomllib.load(f)
@@ -78,10 +72,7 @@ class TestSentenceAnalysisIntegration(unittest.TestCase):
         """Grammar bilgileri doğru çıkarılıyor."""
         sample_path = os.path.join(TEST_DATA_DIR, 'sample_analysis.toml')
         
-        try:
-            import tomllib
-        except ImportError:
-            import tomli as tomllib
+        import tomllib
         
         with open(sample_path, 'rb') as f:
             data = tomllib.load(f)
@@ -97,10 +88,7 @@ class TestSentenceAnalysisIntegration(unittest.TestCase):
         """Words listesi doğru çıkarılıyor."""
         sample_path = os.path.join(TEST_DATA_DIR, 'sample_analysis.toml')
         
-        try:
-            import tomllib
-        except ImportError:
-            import tomli as tomllib
+        import tomllib
         
         with open(sample_path, 'rb') as f:
             data = tomllib.load(f)
@@ -217,10 +205,7 @@ class TestTomlParsing(unittest.TestCase):
     
     def test_word_entry_parsing(self):
         """WordEntry veri sınıfı parsing."""
-        try:
-            import tomllib
-        except ImportError:
-            import tomli as tomllib
+        import tomllib
         
         sample_path = os.path.join(TEST_DATA_DIR, 'sample_analysis.toml')
         with open(sample_path, 'rb') as f:
@@ -243,10 +228,7 @@ class TestTomlParsing(unittest.TestCase):
         key = "unclosed string
         """
         
-        try:
-            import tomllib
-        except ImportError:
-            import tomli as tomllib
+        import tomllib
         
         try:
             tomllib.loads(invalid_toml)

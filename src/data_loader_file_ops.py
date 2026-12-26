@@ -7,10 +7,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
-try:
-    import tomllib as tomli
-except ImportError:
-    import tomli
+import tomllib as tomli
 
 from .models import WordEntry
 from .common import (

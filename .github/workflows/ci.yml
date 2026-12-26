@@ -13,15 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        include:
-          - python-version: "3.10"
-            lock: "3.10"
-          - python-version: "3.11"
-            lock: "3.11-3.13"
-          - python-version: "3.12"
-            lock: "3.11-3.13"
-          - python-version: "3.13"
-            lock: "3.11-3.13"
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -36,34 +28,12 @@ jobs:
 
       - name: Python bağımlılıkları
         run: |
-          pip install -r requirements-dev-${{ matrix.lock }}.lock
+          pip install -r requirements-dev.lock
           pip install -e . --no-deps
           pip install pip-audit
 
       - name: Bağımlılık güvenlik taraması
-        # Python 3.10: filelock 4.1.0 için bilinen açıklar (4.2+ Python >=3.11 gerektirir).
-        # Bu CVE'ler yalnızca 3.10'da yok sayılır; 3.11+ tam tarama yapar.
-        run: |
-          if [ "${{ matrix.python-version }}" = "3.10" ]; then
-            pip-audit \
-              --ignore-vuln CVE-2026-112906 --ignore-vuln CVE-2026-112907 --ignore-vuln CVE-2026-112908 \
-              --ignore-vuln CVE-2026-112909 --ignore-vuln CVE-2026-112910 --ignore-vuln CVE-2026-112911 \
-              --ignore-vuln CVE-2026-112912 --ignore-vuln CVE-2026-112913 --ignore-vuln CVE-2026-112914 \
-              --ignore-vuln CVE-2026-112915 --ignore-vuln CVE-2026-112934 --ignore-vuln CVE-2026-112935 \
-              --ignore-vuln CVE-2026-112937 --ignore-vuln CVE-2026-112938 --ignore-vuln CVE-2026-112939 \
-              --ignore-vuln CVE-2026-112940 --ignore-vuln CVE-2026-112941 --ignore-vuln CVE-2026-144333 \
-              --ignore-vuln CVE-2026-144334 --ignore-vuln CVE-2026-144335 --ignore-vuln CVE-2026-144336 \
-              --ignore-vuln CVE-2026-144338 --ignore-vuln CVE-2026-144339 --ignore-vuln CVE-2026-144340 \
-              --ignore-vuln CVE-2026-144342 --ignore-vuln CVE-2026-144352 --ignore-vuln CVE-2026-144353 \
-              --ignore-vuln CVE-2026-144381 --ignore-vuln CVE-2026-144382 --ignore-vuln CVE-2026-144383 \
-              --ignore-vuln CVE-2026-144384 --ignore-vuln CVE-2026-144385 --ignore-vuln CVE-2026-144386 \
-              --ignore-vuln CVE-2026-144387 --ignore-vuln CVE-2026-144388 --ignore-vuln CVE-2026-144389 \
-              --ignore-vuln CVE-2026-144391 --ignore-vuln CVE-2026-144392 --ignore-vuln CVE-2026-144393 \
-              --ignore-vuln CVE-2026-144394 --ignore-vuln CVE-2026-144395 --ignore-vuln CVE-2026-144403 \
-              --ignore-vuln CVE-2026-144404 --ignore-vuln CVE-2026-144405
-          else
-            pip-audit
-          fi
+        run: pip-audit
 
       - name: Kod kalitesi (ruff)
         run: ruff check src tests

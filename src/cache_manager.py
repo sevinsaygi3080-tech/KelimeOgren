@@ -4,10 +4,7 @@ import os
 import threading
 from typing import Any, Optional
 
-try:
-    import tomllib as tomli
-except ImportError:
-    import tomli
+import tomllib as tomli
 
 from .common import data_path, logger
 
@@ -25,16 +22,9 @@ class CacheManager:
         if not os.path.exists(self.cache_file):
             return {}
         try:
-            try:
-                import tomllib
-            except ImportError:
-                try:
-                    import tomli as tomllib
-                except ImportError:
-                    logger.warning("TOML okuyucu yok, boş cache başlatılıyor")
-                    return {}
+            import tomllib as tomli
             with open(self.cache_file, 'rb') as f:
-                data = tomllib.load(f)
+                data = tomli.load(f)
             if not isinstance(data, dict):
                 logger.warning(f"Cache dosyası dict değil, sıfırlanıyor: {self.cache_file}")
                 return {}

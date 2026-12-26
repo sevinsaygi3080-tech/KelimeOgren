@@ -2,10 +2,7 @@
 
 import os
 
-try:
-    import tomllib as tomli
-except ImportError:
-    import tomli
+import tomllib as tomli
 
 from .common import _zeyrek_analyze_word, logger
 

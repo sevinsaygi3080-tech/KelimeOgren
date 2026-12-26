@@ -4,10 +4,7 @@ import os
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-try:
-    import tomllib as tomli
-except ImportError:
-    import tomli
+import tomllib as tomli
 
 import tomli_w
 
@@ -137,8 +134,8 @@ class UiMaintenanceMixin:
                     
                     try:
                         import tomli as tomllib
-                        parsed_response = tomllib.loads(response)
-                    except (tomllib.TOMLDecodeError, ValueError, TypeError) as e:
+                        parsed_response = tomli.loads(response)
+                    except (tomli.TOMLDecodeError, ValueError, TypeError) as e:
                         logger.error(f"Section {section_id}: TOML parse hatası: {e}")
                         continue
                     

@@ -5,10 +5,7 @@ import os
 import re
 import time
 
-try:
-    import tomllib as tomli
-except ImportError:
-    import tomli
+import tomllib as tomli
 
 from .analysis import (
     _spacy_helper,

@@ -7,10 +7,7 @@ import os
 import tempfile
 import uuid
 
-try:
-    import tomllib
-except ImportError:
-    import tomli as tomllib
+import tomllib
 
 import tomli_w
 

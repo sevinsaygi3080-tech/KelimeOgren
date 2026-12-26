@@ -2,10 +2,7 @@
 
 import os
 
-try:
-    import tomllib
-except ImportError:
-    import tomli as tomllib
+import tomllib
 
 from .ai_format_engine import AIFormatEngine
 from .ai_provider_clients import ProviderClientsMixin

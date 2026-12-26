@@ -1,6 +1,6 @@
 # Kelime Öğren - AI Destekli Kelime Öğrenme Uygulaması
 
-[![Python: 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![Python: 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 
 ## 📖 Hakkında
 
@@ -27,7 +27,7 @@ Kelime Öğren, Türkçe konuşanlar için İngilizce kelime öğrenimini kolayl
 ### Gerekli Araçlar
 
 ```bash
-# Python 3.10+ (önerilir 3.13)
+# Python 3.11+ (önerilir 3.13)
 # pip ve venv
 
 # Sanal ortam oluştur
@@ -45,10 +45,7 @@ pip install -e .[dev]
 # Veya requirements.txt kullan
 pip install -r requirements.txt
 
-# Python 3.10 kullananlar: lock dosyasinda (requirements-3.10.lock) filelock
-# 4.1.0 kullanilir; filelock 4.2+ Python >=3.11 gerektirir ve 3.10 icin
-# guvenli 4.x surumu yoktur. 3.11+ icin tek paylasilan kilit
-# (requirements-3.11-3.13.lock) ve filelock 4.7.0 (guvenli) kullanilir.
+# Lock dosyası Python 3.11+ için çözülmüştür (filelock 4.7.0).
 ```
 
 ### Lock dosyalarını yenileme
@@ -59,15 +56,15 @@ Her lock dosyası, **o Python sürümüyle** çözülür. Örnek (3.12 için):
 # Uygulama kilidi
 python3.12 -m venv /tmp/lockvenv
 /tmp/lockvenv/bin/pip install -e .
-/tmp/lockvenv/bin/pip freeze --exclude-editable --exclude pip,wheel > requirements-3.12.lock
+/tmp/lockvenv/bin/pip freeze --exclude-editable --exclude pip,wheel > requirements.lock
 
 # Geliştirme kilidi (dev)
 /tmp/lockvenv/bin/pip install -e ".[dev]"
-/tmp/lockvenv/bin/pip freeze --exclude-editable --exclude pip,wheel > requirements-dev-3.12.lock
+/tmp/lockvenv/bin/pip freeze --exclude-editable --exclude pip,wheel > requirements-dev.lock
 rm -rf /tmp/lockvenv
 ```
 
-Python 3.10 için `requirements-3.10.lock` / `requirements-dev-3.10.lock` ayrı tutulur (filelock 4.1.0). Python 3.11–3.13 tek bir paylaşılan kilidi kullanır: `requirements-3.11-3.13.lock` / `requirements-dev-3.11-3.13.lock` (3.11 ile çözülüp 3.12 ve 3.13'te kurulumu doğrulanmış).
+Tek bir kilidi kullanın: `requirements.lock` / `requirements-dev.lock` (Python 3.11 ile çözülmüş, 3.12 ve 3.13'te kurulumu doğrulanmış).
 
 ### Çalıştırma
 

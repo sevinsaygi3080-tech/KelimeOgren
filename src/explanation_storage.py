@@ -6,10 +6,7 @@ import re
 import time
 from typing import Optional
 
-try:
-    import tomllib
-except ImportError:
-    import tomli as tomllib
+import tomllib
 
 import tomli_w
 

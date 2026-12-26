@@ -3,10 +3,7 @@
 import shutil
 import time
 
-try:
-    import tomllib as tomli
-except ImportError:
-    import tomli
+import tomllib as tomli
 
 from .common import logger
 
@@ -70,21 +67,11 @@ class TomlLoadingMixin:
             return False
 
     def _load_toml_safe(self, filepath: str):
-        """TOML dosyasını yükler — tomllib (stdlib) → toml (3. parti) sırası.
-
-        Neden ayrı metot:
-          tomllib  → 'rb' modu, Python 3.11+ stdlib
-          toml     → 'r'  modu, pip install toml
-        İkisi aynı kod dalında karıştırılırsa TypeError yakalamak gerekir;
-        bu metot her iki durumu temiz şekilde ayırır.
-        """
-        # 1. Python 3.11+ stdlib tomllib
+        """TOML dosyasını yükler (Python 3.11+ stdlib tomllib)."""
         try:
             import tomllib
             with open(filepath, 'rb') as f:
                 return tomllib.load(f)
-        except ModuleNotFoundError:
-            pass          # Python < 3.11, bir sonraki yönteme geç
         except tomllib.TOMLDecodeError as e:
             logger.error(f"tomllib parse hatası ({filepath}): {e}")
             self._repair_toml_file(filepath)
@@ -92,7 +79,7 @@ class TomlLoadingMixin:
         except OSError as e:
             logger.error(f"tomllib dosya okuma hatası ({filepath}): {e}")
             return None
-        except (tomli.TOMLDecodeError, ValueError) as e:
+        except ValueError as e:
             logger.error(f"tomllib parse hatası ({filepath}): {e}", exc_info=True)
             self._repair_toml_file(filepath)
             return None

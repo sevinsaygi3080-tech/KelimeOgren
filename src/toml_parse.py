@@ -3,10 +3,7 @@
 import re
 from typing import List
 
-try:
-    import tomllib as tomli
-except ImportError:
-    import tomli
+import tomllib as tomli
 
 from .common import logger
 from .models import WordEntry

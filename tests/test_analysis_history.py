@@ -12,10 +12,7 @@ if ROOT not in sys.path:
 from src.common import data_path
 from src.data_loader import WordDataLoader
 
-try:
-    import tomllib
-except ImportError:
-    import tomli as tomllib
+import tomllib
 
 
 SAMPLE = (
