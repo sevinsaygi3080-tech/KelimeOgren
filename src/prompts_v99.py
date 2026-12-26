@@ -411,6 +411,17 @@ WORD_IN_CONTEXT_PROMPT = (
 #   AIAssistant.translate_paragraph_with_context() içinde kullanılır.
 # ═══════════════════════════════════════════════════════════════════════════════
 
+PARAGRAPH_CONTEXT_SYSTEM_PROMPT = """Sen bir İngilizce-Türkçe bağlam analizi asistanısın.
+Görevin, verilen İngilizce paragraftaki içerik kelimelerinin o cümledeki Türkçe karşılığını parantez içinde yazmaktır.
+
+KURALLAR:
+— Yanıt olarak SADECE işlenmiş İngilizce paragrafı döndür; açıklama, başlık, madde işareti, markdown, kod bloğu veya TOML ekleme.
+— İngilizce kelime sırasını ve cümle yapısını koru.
+— Edat, tanımlık (a, an, the), bağlaç, yardımcı fiil ve özel isimlere parantez ekleme.
+— Kelimenin sözlük anlamını değil, o cümledeki bağlamsal anlamını yaz.
+"""
+
+
 def build_paragraph_context_prompt(paragraph: str) -> str:
     """Paragraf bağlam analizi prompt'unu üretir.
 
@@ -439,7 +450,7 @@ def build_paragraph_context_prompt(paragraph: str) -> str:
         "işareti veya markdown kullanma.\n\n"
         "ÖRNEK:\n"
         "Girdi: He runs a small shop near the river.\n"
-        "Çıktı: He runs (işletiyor) a small (küçük) shop (dükkân) near (yakınında) "
+        "Çıktı: He runs (işletiyor) a small (küçük) shop (dükkân) near "
         "the river (nehir).\n\n"
         f"PARAGRAF:\n{paragraph.strip()}\n"
     )

@@ -53,20 +53,11 @@ class UiLayoutMixin:
         
         # ✅ GELİŞTİRİLDİ: Model bilgisi de gösteriliyor
         provider_key = self.data_loader.ai_assistant.client_preference.lower()
-        if provider_key == "ollama":
-            provider_display = "Ollama Cloud"
-        elif provider_key == "cohere":
-            provider_display = "Cohere"
-        elif provider_key == "groq":
-            provider_display = "Groq"
-        elif provider_key == "nim":
-            provider_display = "NVIDIA NIM"
-        else:
-            provider_display = "Bilinmeyen"
-        
+        provider_display = self._provider_status_text(provider_key)
+
         ai_ready = self._has_ai_client()
         self.api_status_label = tk.Label(
-            api_frame, 
+            api_frame,
             text=f"✓ {provider_display}" if ai_ready else "⚠ Çevrimdışı mod: kayıtlı içeriklerle çalışılıyor (API key yok)",
             font=("Arial", 10),
             bg="#e8f4fd",

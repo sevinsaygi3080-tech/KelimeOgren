@@ -1,5 +1,6 @@
 """Kelime Öğren - kelime açıklaması AI içerik ve popup işlemleri (mixin)."""
 
+import hashlib
 import re
 import threading
 import tkinter as tk
@@ -36,14 +37,12 @@ def format_general_ai_content(explanation, synonyms, examples) -> str:
 
 class ExplanationAIMixin:
     def _provider_model_label(self) -> str:
-        provider = self.ai_assistant.client_preference.upper()
-        if provider == "OLLAMA":
-            model = self.ai_assistant.ollama_model
-        elif provider == "COHERE":
-            model = self.ai_assistant.cohere_model
-        else:
-            model = "Bilinmeyen"
-        return f"{provider} | {model}"
+        if not self.ai_assistant:
+            return "AI yok"
+        label_fn = getattr(self.ai_assistant, "provider_model_label", None)
+        if callable(label_fn):
+            return label_fn()
+        return "Bilinmeyen"
 
     def _schedule_ui(self, widget, callback) -> None:
         try:
@@ -62,7 +61,9 @@ class ExplanationAIMixin:
 
     def get_ai_explanation_for_word_in_context(self, word, sentence) -> str:
         word_lower = word.lower().strip()
-        cache_key = "ctx_" + re.sub(r'[^\w]', '_', word_lower)
+        sentence_key = hashlib.sha1((sentence or "").strip().encode("utf-8")).hexdigest()[:12]
+        safe_word = re.sub(r'[^\w]', '_', word_lower)
+        cache_key = f"ctx_{safe_word}_{sentence_key}"
 
         # 1) Önce önbelleğe bak: AI kapalıyken veya çevrimdışıyken kayıtlı açıklama gösterilir
         try:

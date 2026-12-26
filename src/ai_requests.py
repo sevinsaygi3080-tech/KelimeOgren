@@ -76,6 +76,7 @@ class AIRequestMixin:
             time.sleep(self.request_delay - elapsed)
         self.last_request_time = time.time()
 
+        initial_provider = requested_provider
         last_error = ""
         for provider in candidates:
             if provider != requested_provider:
@@ -110,6 +111,8 @@ class AIRequestMixin:
                 continue
 
             if response and str(response).strip():
+                self.last_provider_used = provider
+                self.last_request_fallback = provider != initial_provider
                 return response
 
             last_error = f"❌ {provider.upper()} yanıt alınamadı."

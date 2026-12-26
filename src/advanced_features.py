@@ -35,6 +35,16 @@ def build_paragraph_context_ui(parent, ai_assistant, window):
         font=("Arial", 9), bg="#f8f9fa", fg="#7f8c8d", wraplength=620, justify="left"
     ).pack(anchor="w", pady=(0, 8))
 
+    if ai_assistant is not None and hasattr(ai_assistant, "provider_model_label"):
+        initial_provider_text = ai_assistant.provider_model_label()
+    else:
+        initial_provider_text = "Bilinmiyor"
+    provider_var = tk.StringVar(value=f"Aktif model: {initial_provider_text}")
+    tk.Label(
+        frame, textvariable=provider_var,
+        font=("Arial", 9), bg="#f8f9fa", fg="#2980b9"
+    ).pack(anchor="w", pady=(0, 6))
+
     tk.Label(frame, text="İngilizce Paragraf:", font=("Arial", 10, "bold"),
              bg="#f8f9fa").pack(anchor="w")
     input_text = scrolledtext.ScrolledText(
@@ -120,6 +130,15 @@ def build_paragraph_context_ui(parent, ai_assistant, window):
                 status_var.set("❌ Hata oluştu (ayrıntılar logda)")
                 status_label.config(fg="#e74c3c")
             else:
+                if ai_assistant is not None and hasattr(ai_assistant, "provider_model_label"):
+                    used_label = ai_assistant.provider_model_label()
+                else:
+                    used_label = "Bilinmiyor"
+                fallback_used = getattr(ai_assistant, "last_request_fallback", False)
+                provider_var.set(
+                    f"Kullanılan model: {used_label}"
+                    + (" (yedek sağlayıcı kullanıldı)" if fallback_used else "")
+                )
                 status_var.set("✅ Tamamlandı")
                 status_label.config(fg="#27ae60")
 

@@ -4,7 +4,11 @@ import random
 import re
 
 from .common import logger
-from .prompts_v99 import SYSTEM_PROMPT, build_paragraph_context_prompt
+from .prompts_v99 import (
+    PARAGRAPH_CONTEXT_SYSTEM_PROMPT,
+    SYSTEM_PROMPT,
+    build_paragraph_context_prompt,
+)
 
 try:
     from wordfreq import zipf_frequency
@@ -206,5 +210,10 @@ Genel Tavsiyeler:
             return "Analiz edilecek paragraf boş."
 
         prompt = build_paragraph_context_prompt(paragraph)
-        response = self.make_request(prompt, max_tokens=3000, temperature=0.2)
+        response = self.make_request(
+            prompt,
+            max_tokens=3000,
+            temperature=0.2,
+            system=PARAGRAPH_CONTEXT_SYSTEM_PROMPT,
+        )
         return response or "Paragraf bağlam analizi şu anda mevcut değil."

@@ -40,12 +40,19 @@ class AIAssistant(
 
         # ✅ Varsayılan: Ollama Cloud (TOML'dan okunur)
         self.client_preference = "ollama"
-        self.provider = self.client_preference  # "ollama", "cohere" veya "groq"
+        self.provider = self.client_preference
+        self.last_provider_used = ""
+        self.last_request_fallback = False
 
         self.active_client_for_last_request = None
 
         # ✅ Harici dosyadan API key'leri ve ayarları yükle
         self.api_keys = self.load_api_keys()
+        loaded_provider = (self.api_keys.get("provider") or "ollama").strip().lower()
+        if loaded_provider not in self.PROVIDER_LABELS:
+            loaded_provider = "ollama"
+        self.client_preference = loaded_provider
+        self.provider = loaded_provider
 
         # ✅ API key'leri temizle (data/user/api_keys.toml'dan okunur)
         self.groq_api_key = self.api_keys.get("groq", "").strip()
@@ -104,6 +111,18 @@ class AIAssistant(
             self._provider_client(provider)
             for provider in self.PROVIDER_FALLBACK_ORDER
         )
+
+    def provider_model_label(self) -> str:
+        """Son istekte (veya tercihte) kullanılan sağlayıcı ve modeli gösterir."""
+        provider = (
+            getattr(self, "last_provider_used", "")
+            or getattr(self, "client_preference", "")
+            or ""
+        ).lower()
+        label = self.PROVIDER_LABELS.get(provider, provider.upper() or "Bilinmeyen")
+        attr = self.PROVIDER_MODEL_KEYS.get(provider, "")
+        model = getattr(self, attr, "") if attr else ""
+        return f"{label} | {model}" if model else label
 
     def _validate_provider_model_compatibility(self) -> bool:
         """Aktif sağlayıcı hazır değilse sıradaki hazır sağlayıcıya geçer."""
@@ -187,6 +206,7 @@ model = "meta/llama-3.1-8b-instruct"
 [settings]
 max_tokens = 2048
 temperature = 0.3
+provider = "ollama"
 """
                 os.makedirs(os.path.dirname(toml_path), exist_ok=True)
                 with open(toml_path, "w", encoding="utf-8") as f:
@@ -217,6 +237,7 @@ temperature = 0.3
                 "nim_model": nim.get("model", ""),
                 "max_tokens": settings.get("max_tokens", 2048),
                 "temperature": settings.get("temperature", 0.3),
+                "provider": settings.get("provider", ""),
             }
             logger.info(f"✅ API key dosyası yüklendi (TOML): {toml_path}")
             return api_keys
@@ -254,6 +275,7 @@ temperature = 0.3
                 "settings": {
                     "max_tokens": api_keys.get("max_tokens", 2048),
                     "temperature": api_keys.get("temperature", 0.3),
+                    "provider": api_keys.get("provider", "") or "ollama",
                 },
             }
             with open(toml_path, "wb") as f:
