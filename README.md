@@ -50,6 +50,24 @@ pip install -r requirements.txt
 # guvenli 4.x surumu yoktur. 3.11+ icin filelock 4.7.0 (guvenli) kullanilir.
 ```
 
+### Lock dosyalarını yenileme
+
+Her lock dosyası, **o Python sürümüyle** çözülür. Örnek (3.12 için):
+
+```bash
+# Uygulama kilidi
+python3.12 -m venv /tmp/lockvenv
+/tmp/lockvenv/bin/pip install -e .
+/tmp/lockvenv/bin/pip freeze --exclude-editable --exclude pip,wheel > requirements-3.12.lock
+
+# Geliştirme kilidi (dev)
+/tmp/lockvenv/bin/pip install -e ".[dev]"
+/tmp/lockvenv/bin/pip freeze --exclude-editable --exclude pip,wheel > requirements-dev-3.12.lock
+rm -rf /tmp/lockvenv
+```
+
+Diğer sürümler için `3.12` yerine `3.10`, `3.11` veya `3.13` yazın. Aynı işlemi o sürümün Python yorumlayıcısıyla çalıştırın.
+
 ### Çalıştırma
 
 ```bash
