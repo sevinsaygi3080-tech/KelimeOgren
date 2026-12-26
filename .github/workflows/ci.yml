@@ -27,7 +27,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends tk8.6 xvfb xauth
 
       - name: Python bağımlılıkları
-        run: pip install -e ".[dev]" pip-audit
+        run: |
+          pip install -e ".[dev]" pip-audit
+          pip install --upgrade filelock setuptools
 
       - name: Bağımlılık güvenlik taraması
         run: pip-audit -r requirements.txt
