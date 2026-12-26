@@ -13,7 +13,15 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          - python-version: "3.10"
+            lock: "3.10"
+          - python-version: "3.11"
+            lock: "3.11-3.13"
+          - python-version: "3.12"
+            lock: "3.11-3.13"
+          - python-version: "3.13"
+            lock: "3.11-3.13"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -28,7 +36,7 @@ jobs:
 
       - name: Python bağımlılıkları
         run: |
-          pip install -r requirements-dev-${{ matrix.python-version }}.lock
+          pip install -r requirements-dev-${{ matrix.lock }}.lock
           pip install -e . --no-deps
           pip install pip-audit
 

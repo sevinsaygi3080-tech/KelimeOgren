@@ -47,7 +47,8 @@ pip install -r requirements.txt
 
 # Python 3.10 kullananlar: lock dosyasinda (requirements-3.10.lock) filelock
 # 4.1.0 kullanilir; filelock 4.2+ Python >=3.11 gerektirir ve 3.10 icin
-# guvenli 4.x surumu yoktur. 3.11+ icin filelock 4.7.0 (guvenli) kullanilir.
+# guvenli 4.x surumu yoktur. 3.11+ icin tek paylasilan kilit
+# (requirements-3.11-3.13.lock) ve filelock 4.7.0 (guvenli) kullanilir.
 ```
 
 ### Lock dosyalarını yenileme
@@ -66,7 +67,7 @@ python3.12 -m venv /tmp/lockvenv
 rm -rf /tmp/lockvenv
 ```
 
-Diğer sürümler için `3.12` yerine `3.10`, `3.11` veya `3.13` yazın. Aynı işlemi o sürümün Python yorumlayıcısıyla çalıştırın.
+Python 3.10 için `requirements-3.10.lock` / `requirements-dev-3.10.lock` ayrı tutulur (filelock 4.1.0). Python 3.11–3.13 tek bir paylaşılan kilidi kullanır: `requirements-3.11-3.13.lock` / `requirements-dev-3.11-3.13.lock` (3.11 ile çözülüp 3.12 ve 3.13'te kurulumu doğrulanmış).
 
 ### Çalıştırma
 
