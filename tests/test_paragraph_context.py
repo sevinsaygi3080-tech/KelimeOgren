@@ -16,7 +16,11 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from src.ai_providers import AIAssistant
-from src.prompts_v99 import build_paragraph_context_prompt
+from src.prompts_v99 import (
+    PARAGRAPH_CONTEXT_SYSTEM_PROMPT,
+    SYSTEM_PROMPT,
+    build_paragraph_context_prompt,
+)
 
 
 class TestParagraphPrompt(unittest.TestCase):
@@ -64,6 +68,10 @@ class TestParagraphAIMethod(unittest.TestCase):
         self.assertIn("He runs a small shop.", captured["prompt"])
         self.assertEqual(captured["kwargs"].get("max_tokens"), 3000)
         self.assertEqual(captured["kwargs"].get("temperature"), 0.2)
+        self.assertEqual(
+            captured["kwargs"].get("system"), PARAGRAPH_CONTEXT_SYSTEM_PROMPT
+        )
+        self.assertNotEqual(captured["kwargs"].get("system"), SYSTEM_PROMPT)
 
     def test_empty_paragraph_does_not_call_ai(self):
         assistant = self._new_assistant()
