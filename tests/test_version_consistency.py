@@ -1,7 +1,11 @@
 """Sürüm numarası tek kaynaktan (src/__init__.py) yönetilir."""
 
-import tomllib
 from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
 
 from src import __version__ as SOURCE_VERSION
 
