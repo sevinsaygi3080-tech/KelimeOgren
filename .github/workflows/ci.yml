@@ -27,11 +27,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends tk8.6 xvfb xauth
 
       - name: Python bağımlılıkları
-        run: |
-          pip install -e ".[dev]" pip-audit
-          pip install --upgrade filelock setuptools
+        run: pip install -e ".[dev]" pip-audit
 
       - name: Bağımlılık güvenlik taraması
+        if: matrix.python-version == '3.13'
         run: pip-audit -r requirements.txt
 
       - name: Kod kalitesi (ruff)
