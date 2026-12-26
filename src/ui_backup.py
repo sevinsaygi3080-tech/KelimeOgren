@@ -6,7 +6,7 @@ import time
 import tkinter as tk
 from tkinter import messagebox
 
-from .common import data_path, logger
+from .common import data_path, fit_window_to_screen, logger
 
 
 class UiBackupMixin:
@@ -162,7 +162,7 @@ class UiBackupMixin:
 
         win = tk.Toplevel(self.root)
         win.title("Yedekten Geri Yükle")
-        win.geometry("480x380")
+        fit_window_to_screen(win, 480, 380)
         win.configure(bg="#f8f9fa")
         tk.Label(win, text="Geri Yüklenecek Yedeği Seçin",
                  font=("Arial", 13, "bold"), bg="#f8f9fa").pack(pady=12)

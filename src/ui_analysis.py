@@ -4,7 +4,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
-from .common import logger
+from .common import fit_window_to_screen, logger
 from .table_viewer import EnhancedTableViewer
 
 
@@ -13,7 +13,7 @@ class UiAnalysisMixin:
         """Kayıtlı cümle analizlerinin listesi ve detay ekranı."""
         window = tk.Toplevel(self.root)
         window.title("📜 Cümle Analizi Geçmişi")
-        window.geometry("920x640")
+        fit_window_to_screen(window, 920, 640)
         window.configure(bg="#f8f9fa")
 
         main_frame = tk.Frame(window, bg="#f8f9fa", padx=15, pady=15)
@@ -199,7 +199,7 @@ class UiAnalysisMixin:
         """Çevrimdışı modda kayıtlı cümle analizini pencerede gösterir."""
         window = tk.Toplevel(self.root)
         window.title("Cümle Analizi (Çevrimdışı)")
-        window.geometry("760x600")
+        fit_window_to_screen(window, 760, 600)
         window.configure(bg="#f8f9fa")
         frame = tk.Frame(window, bg="#f8f9fa", padx=15, pady=15)
         frame.pack(fill="both", expand=True)
@@ -244,7 +244,7 @@ class UiAnalysisMixin:
         """Cümle analizi penceresi - AI'ye gönderir"""
         sentence_window = tk.Toplevel(self.root)
         sentence_window.title("Cümle Analizi")
-        sentence_window.geometry("600x400")
+        fit_window_to_screen(sentence_window, 600, 400)
         sentence_window.configure(bg="#f8f9fa")
         
         main_frame = tk.Frame(sentence_window, bg="#f8f9fa", padx=20, pady=20)

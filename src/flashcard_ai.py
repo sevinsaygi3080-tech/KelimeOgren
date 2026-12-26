@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import messagebox, scrolledtext
 
 from .ai_providers import provider_fallback_notice, with_provider_notice
-from .common import logger
+from .common import fit_window_to_screen, logger
 from .prompts_v99 import SYSTEM_PROMPT, build_visual_hint_prompt
 
 
@@ -50,7 +50,7 @@ class FlashcardAIMixin:
             self.explanation_viewer.save_ai_content_auto(word, core_meaning, "core_meaning")
             popup = tk.Toplevel(self.window)
             popup.title(f"AI: {word.capitalize()}'in Temel Anlamı")
-            popup.geometry("600x500")
+            fit_window_to_screen(popup, 600, 500)
             popup.configure(bg="#f8f9fa")
             
             label = self.explanation_viewer.ai_assistant.provider_model_label()
@@ -68,11 +68,6 @@ class FlashcardAIMixin:
             
             tk.Button(popup, text="Kapat", command=popup.destroy,
                      font=("Arial", 11), bg="#e74c3c", fg="white", padx=20, pady=5).pack(pady=10)
-            
-            popup.update_idletasks()
-            x = (popup.winfo_screenwidth() // 2) - (popup.winfo_width() // 2)
-            y = (popup.winfo_screenheight() // 2) - (popup.winfo_height() // 2)
-            popup.geometry(f"+{x}+{y}")
 
         def fetch_and_display():
             self.explanation_viewer.ai_assistant.reset_provider_status()
@@ -125,7 +120,7 @@ class FlashcardAIMixin:
             # Popup oluştur
             popup = tk.Toplevel(self.window)
             popup.title(f"AI: {word.capitalize()}")
-            popup.geometry("600x500")
+            fit_window_to_screen(popup, 600, 500)
             popup.configure(bg="#f8f9fa")
             popup.rowconfigure(0, weight=1)  # Text satırı genişlesin
             popup.rowconfigure(1, weight=0)  # Buton satırı sabit

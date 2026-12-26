@@ -4,7 +4,7 @@ import re
 import tkinter as tk
 from tkinter import scrolledtext, ttk
 
-from .common import _make_scoped_scroll
+from .common import _make_scoped_scroll, screen_wraplength
 
 _WORD_COLUMNS = ("Kelime", "Bağlamdaki Anlamı", "Cümle Öğesi")
 _FORMAT_MARKER_RE = re.compile(
@@ -105,7 +105,7 @@ class TableDisplayMixin:
             translation_label.pack(anchor="w", pady=(10, 5))
             translation_text = tk.Label(translation_frame, text=translation,
                                       font=("Arial", 11), fg="#27ae60",
-                                      wraplength=800, justify="left")
+                                      wraplength=screen_wraplength(self.window, 800), justify="left")
             translation_text.pack(anchor="w", padx=20, pady=10)
 
     def create_table_view(self, parent_frame, table_data) -> None:
@@ -144,19 +144,6 @@ class TableDisplayMixin:
             text_widget.insert("1.0", "Tablo verisi formatlanamadı. Ham veri:\n" + table_html)
             text_widget.config(state="disabled")
             text_widget.pack(fill="both", expand=True, padx=10, pady=10)
-
-    def center_window(self):
-        try:
-            if not self.window.winfo_exists():
-                return
-        except tk.TclError:
-            return
-        self.window.update_idletasks()
-        width = self.window.winfo_width()
-        height = self.window.winfo_height()
-        x = (self.window.winfo_screenwidth() // 2) - (width // 2)
-        y = (self.window.winfo_screenheight() // 2) - (height // 2)
-        self.window.geometry(f"{width}x{height}+{x}+{y}")
 
     def create_grammar_view(self, parent_frame, grammar_data) -> None:
         """Dilbilgisi görünümü oluştur"""
@@ -267,7 +254,7 @@ class TableDisplayMixin:
                 tk.Label(
                     row, text=f"Türkçe: {elem_trans}",
                     font=("Arial", 11), fg="#27ae60", bg="#ecf0f1",
-                    wraplength=680,
+                    wraplength=screen_wraplength(self.window, 680),
                 ).pack(anchor="w", padx=10, pady=5)
 
         tk.Label(
@@ -300,13 +287,13 @@ class TableDisplayMixin:
                      font=("Arial", 11, "bold"), fg="#3498db", bg="white").pack(anchor="w", padx=10, pady=(8, 2))
 
             tk.Label(chunk_frame, text=chunk_text,
-                     font=("Arial", 12), fg="#2c3e50", bg="white", wraplength=700).pack(anchor="w", padx=10, pady=(2, 5))
+                     font=("Arial", 12), fg="#2c3e50", bg="white", wraplength=screen_wraplength(self.window, 700)).pack(anchor="w", padx=10, pady=(2, 5))
 
             meaning_frame = tk.Frame(chunk_frame, bg="#ecf0f1")
             meaning_frame.pack(fill="x", padx=10, pady=(0, 8))
 
             tk.Label(meaning_frame, text=f"Anlamı: {chunk_meaning}",
-                     font=("Arial", 11), fg="#27ae60", bg="#ecf0f1", wraplength=680).pack(anchor="w", padx=10, pady=5)
+                     font=("Arial", 11), fg="#27ae60", bg="#ecf0f1", wraplength=screen_wraplength(self.window, 680)).pack(anchor="w", padx=10, pady=5)
 
         tk.Label(parent_frame,
                  text=f"Toplam {len(chunks_data)} kelime grubu",

@@ -2,7 +2,7 @@
 
 import tkinter as tk
 
-from .common import logger
+from .common import fit_window_to_screen, logger
 
 
 class FlashcardPronunciationMixin:
@@ -23,7 +23,7 @@ class FlashcardPronunciationMixin:
         pron_details = self.data_loader.get_pronunciation_with_details(word, context)
         details_window = tk.Toplevel(self.window)
         details_window.title(f"Telaffuz Detayları: {word}")
-        details_window.geometry("600x550")
+        fit_window_to_screen(details_window, 600, 550)
         details_window.configure(bg="#f8f9fa")
         
         # Scrollable frame

@@ -2,6 +2,7 @@
 
 import tkinter as tk
 
+from .common import fit_window_to_screen, screen_wraplength
 from .table_enhanced import EnhancedTableMixin
 from .table_panels import TableDisplayMixin, _create_scrollable
 from .table_parsing import TableParsingMixin
@@ -11,7 +12,7 @@ class TableViewer(TableDisplayMixin, TableParsingMixin):
     def __init__(self, parent, table_html, sentence, data_loader=None):
         self.window = tk.Toplevel(parent)
         self.window.title("Cümle Analizi Tablosu")
-        self.window.geometry("1000x700")
+        fit_window_to_screen(self.window, 1000, 700)
         self.window.configure(bg="#f8f9fa")
         self.data_loader = data_loader
 
@@ -36,7 +37,7 @@ class TableViewer(TableDisplayMixin, TableParsingMixin):
 
         sentence_label = tk.Label(sentence_frame, text=display_sentence,
                                 font=("Arial", 11), bg="#f8f9fa", fg="#2c3e50",
-                                wraplength=850, justify="left")
+                                wraplength=screen_wraplength(self.window, 850), justify="left")
         sentence_label.pack(padx=15, pady=10)
 
         scrollable_frame = _create_scrollable(main_frame)
@@ -53,7 +54,6 @@ class TableViewer(TableDisplayMixin, TableParsingMixin):
                                     font=("Arial", 11), bg="#f8f9fa", fg="#7f8c8d")
             no_table_label.pack(pady=20)
         self.create_close_button(scrollable_frame)
-        self.center_window()
 
 
 class EnhancedTableViewer(EnhancedTableMixin, TableViewer):

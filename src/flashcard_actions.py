@@ -4,7 +4,7 @@ import random
 import tkinter as tk
 from tkinter import messagebox
 
-from .common import logger
+from .common import logger, screen_wraplength
 
 
 class FlashcardActionsMixin:
@@ -91,7 +91,7 @@ class FlashcardActionsMixin:
         self.guess_entry.bind('<Return>', lambda e: self.check_guess(entry))
         tk.Button(guess_frame, text="Tahmin Et", command=lambda: self.check_guess(entry),
                  font=("Arial", 11), bg="#4CAF50", fg="white").pack(side=tk.LEFT, padx=5)
-        self.result_label = tk.Label(parent_frame, text="", font=("Arial", 12), wraplength=700)
+        self.result_label = tk.Label(parent_frame, text="", font=("Arial", 12), wraplength=screen_wraplength(self.window, 700))
         self.result_label.pack(anchor='w', pady=5)
 
     def setup_navigation_buttons(self, parent_frame, entry) -> None:

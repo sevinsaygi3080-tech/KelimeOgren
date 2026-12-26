@@ -7,7 +7,14 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
-from .common import _make_scoped_scroll, _sentence_key, data_path, logger
+from .common import (
+    _make_scoped_scroll,
+    _sentence_key,
+    data_path,
+    fit_window_to_screen,
+    logger,
+    screen_wraplength,
+)
 
 
 class FlashcardTomlInfoMixin:
@@ -18,7 +25,7 @@ class FlashcardTomlInfoMixin:
         
         info_win = tk.Toplevel(self.window)
         info_win.title(f"📋 Kelime Tablosu & Chunk Analizi — {word}")
-        info_win.geometry("780x600")
+        fit_window_to_screen(info_win, 780, 600)
         info_win.configure(bg="#f0f4f8")
         
         header = tk.Label(info_win, text=f"📋 {word.upper()} — Kelime Tablosu & Chunk Analizi",
@@ -31,7 +38,7 @@ class FlashcardTomlInfoMixin:
             sent_frame.pack(fill="x", padx=10, pady=(8, 0))
             tk.Label(sent_frame, text="📝 İngilizce Cümle:", font=("Arial", 10, "bold"), bg="#d6eaf8").pack(anchor="w")
             tk.Label(sent_frame, text=sentence, font=("Arial", 11), bg="#d6eaf8",
-                     wraplength=740, justify="left").pack(anchor="w", pady=(2, 0))
+                     wraplength=screen_wraplength(info_win, 740), justify="left").pack(anchor="w", pady=(2, 0))
         
         notebook = ttk.Notebook(info_win)
         notebook.pack(fill="both", expand=True, padx=10, pady=8)

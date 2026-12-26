@@ -7,6 +7,7 @@ from tkinter import messagebox, scrolledtext, ttk
 
 from .common import (
     data_path,
+    fit_window_to_screen,
     logger,
 )
 
@@ -63,7 +64,7 @@ class DictionaryGenerator:
     def show_dictionary_window(self) -> None:
         self.window = tk.Toplevel(self.parent)
         self.window.title("Yerel Sözlük Oluşturucu")
-        self.window.geometry("900x700")
+        fit_window_to_screen(self.window, 900, 700)
         self.window.configure(bg="#f8f9fa")
         title_label = tk.Label(self.window, text="Yerel Sözlük Oluşturucu",
                               font=("Arial", 16, "bold"), bg="#f8f9fa", fg="#2c3e50")

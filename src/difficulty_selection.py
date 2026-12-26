@@ -3,6 +3,8 @@
 import tkinter as tk
 from tkinter import messagebox
 
+from .common import fit_window_to_screen
+
 
 def _flashcard_mode():
     from .flashcards import FlashcardMode
@@ -17,9 +19,8 @@ class DifficultySelection:
         self.data_loader = data_loader
         self.window = tk.Toplevel(root)
         self.window.title("Zorluk Seçimi / Süre Ayarı")
-        self.window.geometry("460x660")
+        fit_window_to_screen(self.window, 460, 660)
         self.window.configure(bg="#f0f0f0")
-        self.center_window()
         title_label = tk.Label(self.window, text="Zorluk Seviyesini Seçin", font=("Arial", 14, "bold"), bg="#f0f0f0")
         title_label.pack(pady=20)
         tk.Button(self.window, text="Kolay (40s)", width=30, height=2, font=("Arial", 12),
@@ -53,19 +54,6 @@ class DifficultySelection:
         """Zorluk seçimi penceresi kapatıldığında ana pencereyi geri göster"""
         self.window.destroy()
         self.root.deiconify()
-    
-    def center_window(self):
-        try:
-            if not self.window.winfo_exists():
-                return
-        except tk.TclError:
-            return
-        self.window.update_idletasks()
-        width = self.window.winfo_width()
-        height = self.window.winfo_height()
-        x = (self.window.winfo_screenwidth() // 2) - (width // 2)
-        y = (self.window.winfo_screenheight() // 2) - (height // 2)
-        self.window.geometry(f"{width}x{height}+{x}+{y}")
     
     def start_flashcard(self, difficulty) -> None:
         LEVEL_MAP = {

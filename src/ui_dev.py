@@ -4,6 +4,8 @@ import os
 import re
 import tkinter as tk
 
+from .common import fit_window_to_screen
+
 # Geliştirici kontrolleri src/ altındaki tüm Python dosyalarını tarar.
 _DEV_SCAN_DIR = os.path.dirname(os.path.abspath(__file__))
 _OPEN_CALL_RE = re.compile(r'(?<![\w.])open\(')
@@ -49,7 +51,7 @@ class UiDevMixin:
     def show_dev_mode(self):
         w = tk.Toplevel(self.root)
         w.title("Dev Mod - Kod Analizi")
-        w.geometry("1200x800")
+        fit_window_to_screen(w, 1200, 800)
         w.configure(bg="#2c3e50")
         
         # Başlık

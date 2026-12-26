@@ -5,6 +5,7 @@ import tkinter as tk
 from tkinter import messagebox, scrolledtext
 
 from .advanced_features import AdvancedFeaturesWindow, build_paragraph_context_ui
+from .common import fit_window_to_screen
 from .dictionary import DictionaryGenerator
 from .flashcards import DifficultySelection
 from .logic import has_ai_client
@@ -34,7 +35,7 @@ class UiLearningMixin:
         """Detaylı istatistikleri göster"""
         stats_window = tk.Toplevel(self.root)
         stats_window.title("Öğrenme İstatistikleri")
-        stats_window.geometry("500x400")
+        fit_window_to_screen(stats_window, 500, 400)
         tk.Label(stats_window, text="📊 Detaylı Öğrenme İstatistikleri", 
                 font=("Arial", 16, "bold")).pack(pady=20)
         stats_text = self.learning_stats.get_stats_summary()
@@ -93,7 +94,7 @@ class UiLearningMixin:
 
         paragraph_window = tk.Toplevel(self.root)
         paragraph_window.title("Paragraf Bağlam Analizi")
-        paragraph_window.geometry("760x700")
+        fit_window_to_screen(paragraph_window, 760, 700)
         paragraph_window.configure(bg="#f8f9fa")
         build_paragraph_context_ui(
             paragraph_window, self.data_loader.ai_assistant, paragraph_window

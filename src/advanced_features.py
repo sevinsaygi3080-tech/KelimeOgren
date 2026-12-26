@@ -10,7 +10,7 @@ import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
 from .ai_providers import provider_fallback_notice, with_provider_notice
-from .common import data_path, logger
+from .common import data_path, fit_window_to_screen, logger
 
 
 def build_paragraph_context_ui(parent, ai_assistant, window):
@@ -163,7 +163,7 @@ class AdvancedFeaturesWindow:
     def __init__(self, parent, ai_assistant, current_words):
         self.window = tk.Toplevel(parent)
         self.window.title("Gelişmiş AI Özellikleri")
-        self.window.geometry("700x500")
+        fit_window_to_screen(self.window, 700, 500)
         self.ai_assistant = ai_assistant
         self.current_words = current_words
         self.generated_content_type = None

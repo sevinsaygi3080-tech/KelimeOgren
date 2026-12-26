@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
-from .common import _make_scoped_scroll
+from .common import _make_scoped_scroll, fit_window_to_screen
 
 
 class UiLayoutMixin:
@@ -179,7 +179,7 @@ class UiLayoutMixin:
         
         debug_window = tk.Toplevel(self.root)
         debug_window.title("Debug: Dosya İçeriği")
-        debug_window.geometry("800x600")
+        fit_window_to_screen(debug_window, 800, 600)
         
         text_widget = scrolledtext.ScrolledText(debug_window, wrap="word", font=("Arial", 10))
         text_widget.pack(fill="both", expand=True, padx=10, pady=10)

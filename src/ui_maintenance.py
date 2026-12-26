@@ -11,7 +11,7 @@ except ImportError:
 
 import tomli_w
 
-from .common import data_path, logger
+from .common import data_path, fit_window_to_screen, logger
 from .error_analyzer import ErrorAnalyzer
 
 
@@ -24,7 +24,7 @@ class UiMaintenanceMixin:
         
         maintenance_window = tk.Toplevel(self.root)
         maintenance_window.title("Bakım Modu")
-        maintenance_window.geometry("900x600")
+        fit_window_to_screen(maintenance_window, 900, 600)
         maintenance_window.configure(bg="#f8f9fa")
         
         main_frame = tk.Frame(maintenance_window, bg="#f8f9fa", padx=20, pady=20)

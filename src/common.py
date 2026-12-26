@@ -29,6 +29,22 @@ from .zeyrek_utils import (
     _zeyrek_get_lemma,
 )
 
+
+def fit_window_to_screen(window, width: int, height: int) -> None:
+    """Pencereyi ekrana sığacak biçimde boyutlandırır ve ortalar."""
+    screen_w = window.winfo_screenwidth()
+    screen_h = window.winfo_screenheight()
+    w = min(width, max(320, screen_w - 40))
+    h = min(height, max(240, screen_h - 80))
+    x = max(0, (screen_w - w) // 2)
+    y = max(0, (screen_h - h) // 2)
+    window.geometry(f"{w}x{h}+{x}+{y}")
+
+
+def screen_wraplength(window, desired: int) -> int:
+    """Sabit wraplength değerini küçük ekranlara sığdırır."""
+    return max(200, min(desired, window.winfo_screenwidth() - 160))
+
 __all__ = [
     "DATA_DIR",
     "USER_DIR",
@@ -45,6 +61,8 @@ __all__ = [
     "_zeyrek_get_lemma",
     "build_analysis_html",
     "data_path",
+    "fit_window_to_screen",
+    "screen_wraplength",
     "logger",
     "setup_logger",
 ]

@@ -7,6 +7,7 @@ import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
 from .ai_providers import with_provider_notice
+from .common import fit_window_to_screen
 from .explanation_ai import format_ai_content, format_general_ai_content
 
 
@@ -17,19 +18,6 @@ class ExplanationWindowMixin:
         text_widget.delete("1.0", tk.END)
         text_widget.insert("1.0", content)
         text_widget.config(state="disabled")
-
-    def center_window(self, window) -> None:
-        try:
-            if not window.winfo_exists():
-                return
-        except tk.TclError:
-            return
-        window.update_idletasks()
-        width = window.winfo_width()
-        height = window.winfo_height()
-        x = (window.winfo_screenwidth() // 2) - (width // 2)
-        y = (window.winfo_screenheight() // 2) - (height // 2)
-        window.geometry(f"{width}x{height}+{x}+{y}")
 
     def save_all_explanations_manual(self, word, local_text_widget, ai_text_widget, zaman_text_widget, ai_content_text_widget) -> None:
         """Manuel kaydetme butonu için - tüm 4 sekme içeriklerini kaydeder"""
@@ -98,7 +86,7 @@ class ExplanationWindowMixin:
         word_lower = re.sub(r'[^\w\s]', '', word_lower)
         explanation_window = tk.Toplevel(self.parent)
         explanation_window.title(f"Kelime Açıklaması: {word_lower.capitalize()}")
-        explanation_window.geometry("800x600")
+        fit_window_to_screen(explanation_window, 800, 600)
         explanation_window.configure(bg="#f8f9fa")
         main_frame = tk.Frame(explanation_window, bg="#f8f9fa", padx=20, pady=20)
         main_frame.pack(fill=tk.BOTH, expand=True)
@@ -135,7 +123,6 @@ class ExplanationWindowMixin:
         close_button = tk.Button(button_frame, text="Kapat", command=explanation_window.destroy,
                                font=("Arial", 11), bg="#e74c3c", fg="white", padx=20, pady=5)
         close_button.pack(side=tk.RIGHT, padx=20)
-        self.center_window(explanation_window)
 
         def schedule(callback, delay=0):
             try:

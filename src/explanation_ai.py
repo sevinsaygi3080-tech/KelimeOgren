@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import messagebox, scrolledtext
 
 from .ai_providers import with_provider_notice
-from .common import logger
+from .common import fit_window_to_screen, logger
 from .prompts_v99 import SYSTEM_PROMPT, build_visual_hint_prompt
 
 
@@ -153,7 +153,7 @@ class ExplanationAIMixin:
 
             popup = tk.Toplevel(self.parent)
             popup.title(f"AI: {word.capitalize()}")
-            popup.geometry("600x500")
+            fit_window_to_screen(popup, 600, 500)
             popup.configure(bg="#f8f9fa")
             popup.rowconfigure(0, weight=1)
             popup.rowconfigure(1, weight=0)
@@ -212,7 +212,7 @@ class ExplanationAIMixin:
 
         popup = tk.Toplevel(self.parent)
         popup.title(f"AI: {word.capitalize()}'in Temel Anlamı")
-        popup.geometry("600x500")
+        fit_window_to_screen(popup, 600, 500)
         popup.configure(bg="#f8f9fa")
 
         main_frame = tk.Frame(popup, bg="#f8f9fa", padx=20, pady=20)
@@ -236,7 +236,6 @@ class ExplanationAIMixin:
                              font=("Arial", 11), bg="#3498db", fg="white",
                              padx=30, pady=8, cursor="hand2")
         close_btn.pack()
-        self.center_window(popup)
 
     def _show_core_meaning_error(self, loading, error_msg) -> None:
         """Ana thread'de hata göster"""

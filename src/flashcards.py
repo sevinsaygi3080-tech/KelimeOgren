@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from .common import _make_scoped_scroll, logger
+from .common import _make_scoped_scroll, fit_window_to_screen, logger, screen_wraplength
 from .learning_stats import LearningStats
 from .data_loader import WordDataLoader
 from .explanation_viewer import WordExplanationViewer
@@ -31,7 +31,7 @@ class FlashcardMode(
             self.window.title("Zayıf Kelimeler")
         else:
             self.window.title("Flashcard Modu")
-        self.window.geometry("1000x800")
+        fit_window_to_screen(self.window, 1000, 800)
         # #1 DÜZELTMESİ: CEFR seviyesine göre filtrele (Zipf skoru kullanarak)
         # Orijinal entries'i sakla (çoktan seçmeli seçenekler için)
         self.all_entries = entries
@@ -115,26 +115,10 @@ class FlashcardMode(
         if explanation_viewer:
             self.explanation_viewer = explanation_viewer
         else:
-            self.explanation_viewer = WordExplanationViewer(self.window, data_loader=self.data_loader)
-        self.center_window()
+                        self.explanation_viewer = WordExplanationViewer(self.window, data_loader=self.data_loader)
         self.show_card()
-    
-    
 
 
-    
-    
-    def center_window(self):
-        """Pencereyi ekranın ortasına konumlandır"""
-        try:
-            if not self.window.winfo_exists(): return
-        except tk.TclError: return
-        self.window.update_idletasks()
-        w = self.window.winfo_width()
-        h = self.window.winfo_height()
-        x = (self.window.winfo_screenwidth() // 2) - (w // 2)
-        y = (self.window.winfo_screenheight() // 2) - (h // 2)
-        self.window.geometry(f"{w}x{h}+{x}+{y}")
     
     def show_card(self) -> None:
         # v90-DUZELTME: Kelime tablosu/chunk otomatik render KALDIRILDI
@@ -228,7 +212,7 @@ class FlashcardMode(
         self.answer_var = tk.StringVar(value="")  # Başlangıçta boş
         self.answer_label = tk.Label(self.answer_frame, textvariable=self.answer_var,
                                      font=("Arial", 12), bg="#e8f5e9", fg="#2e7d32",
-                                     wraplength=700, justify="left")
+                                     wraplength=screen_wraplength(self.window, 700), justify="left")
         self.answer_label.pack(anchor="w")
 
         # Gösterilecek metni hazırla ama StringVar'ı boş bırak (buton ile doldurulacak)
