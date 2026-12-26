@@ -33,8 +33,7 @@ jobs:
           pip install pip-audit
 
       - name: Bağımlılık güvenlik taraması
-        if: matrix.python-version == '3.13'
-        run: pip-audit -r requirements.lock
+        run: pip-audit
 
       - name: Kod kalitesi (ruff)
         run: ruff check src tests
