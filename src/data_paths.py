@@ -33,7 +33,7 @@ def _ensure_dir(path: str, label: str) -> None:
         # NOT: logger bu noktada henüz kurulmadığı için print kullanılıyor
         print(f"[HATA] {label} klasörü oluşturulamadı: {path}\n{e}", file=sys.stderr)
         sys.exit(1)
-    print(f"📁 {label} klasörü oluşturuldu: {path}")
+    print(f"[+] {label} klasoru olusturuldu: {path}")
 
 
 # Data, User ve alt klasörleri (logs, backups) güvenli şekilde oluştur

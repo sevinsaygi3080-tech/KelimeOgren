@@ -8,7 +8,7 @@ try:
 except ImportError:
     zipf_frequency = None
     WORDFREQ_AVAILABLE = False
-    print("⚠️ wordfreq kütüphanesi bulunamadı. CEFR seviyesi belirleme devre dışı.")
+    print("wordfreq kutuphanesi bulunamadi. CEFR seviyesi belirleme devre disi.")
 
 from .common import (
     data_path,

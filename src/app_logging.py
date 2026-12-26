@@ -1,7 +1,9 @@
 """Kelime Öğren - günlükleme (logger) yapılandırması."""
 
+import io
 import logging
 import os
+import sys
 
 from .data_paths import data_path
 
@@ -21,7 +23,20 @@ def setup_logger(name: str = "KelimeOgren", log_file: str = None, level=logging.
 
     file_handler = logging.FileHandler(log_file, encoding='utf-8')
     file_handler.setFormatter(formatter)
-    console_handler = logging.StreamHandler()
+
+    console_stream = sys.stderr
+    try:
+        # Windows konsol kodlaması emoji içeren mesajlarda hata vermesin.
+        console_stream = io.TextIOWrapper(
+            sys.stderr.buffer,
+            encoding=getattr(sys.stderr, "encoding", None) or "utf-8",
+            errors="replace",
+            line_buffering=True,
+        )
+    except Exception:
+        console_stream = sys.stderr
+
+    console_handler = logging.StreamHandler(console_stream)
     console_handler.setFormatter(formatter)
 
     logger.addHandler(file_handler)
