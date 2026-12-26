@@ -33,7 +33,7 @@ jobs:
         run: |
           pip install -r requirements-dev.lock
           pip install -e . --no-deps
-          pip install pip-audit
+          pip install pip-audit==2.10.1
 
       - name: Bağımlılık güvenlik taraması
         run: pip-audit
