@@ -14,6 +14,28 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      - name: Sürüm etiketi kontrolü
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          TAG_VERSION="${TAG#v}"
+          SOURCE_VERSION="$(python3 - <<'PY'
+          import pathlib, re
+          text = pathlib.Path("src/__init__.py").read_text(encoding="utf-8")
+          match = re.search(r'^__version__\s*=\s*"([^"]+)"', text, re.MULTILINE)
+          print(match.group(1) if match else "")
+          PY
+          )"
+          if [ -z "$SOURCE_VERSION" ]; then
+            echo "HATA: src/__init__.py icinde __version__ bulunamadi." >&2
+            exit 1
+          fi
+          if [ "$TAG_VERSION" != "$SOURCE_VERSION" ]; then
+            echo "HATA: Etiket ($TAG_VERSION) ile src/__init__.py ($SOURCE_VERSION) uyusmuyor." >&2
+            exit 1
+          fi
+          echo "Surum etiketi dogrulandi: $TAG_VERSION"
+
       - name: Testleri çalıştır ve AppImage oluştur
         env:
           TAG: ${{ github.ref_name }}
