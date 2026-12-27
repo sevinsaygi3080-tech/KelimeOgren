@@ -10,7 +10,7 @@ Usage:
     python kelime_ogren-v101.py  # Tek dosya olarak çalıştır (geriye dönük uyumluluk)
 """
 
-__version__ = "1.0.6"
+__version__ = "1.0.7"
 __author__ = "Kelime Öğren Geliştirme Ekibi"
 
 # `src` iç modül ağacıdır; genel adlar `src.main` üzerinden sunulur.
