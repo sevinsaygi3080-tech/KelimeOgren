@@ -66,6 +66,17 @@ git rev-parse "$TAG" >/dev/null 2>&1 || {
     exit 1
 }
 
+TAG_COMMIT="$(git rev-parse "${TAG}^{commit}")"
+HEAD_COMMIT="$(git rev-parse HEAD)"
+if [[ "$TAG_COMMIT" != "$HEAD_COMMIT" ]]; then
+    if (( DRY_RUN )); then
+        echo "UYARI: Etiket $TAG mevcut commit'e işaret etmiyor." >&2
+    else
+        echo "HATA: Etiket $TAG mevcut commit'e işaret etmiyor." >&2
+        exit 1
+    fi
+fi
+
 if (( DRY_RUN )); then
     if git ls-remote "$REMOTE" "refs/tags/${TAG}" 2>/dev/null | grep -q "refs/tags/${TAG}"; then
         echo "Uzak etiket mevcut."
@@ -127,40 +138,96 @@ fi
 API="https://api.github.com/repos/${OWNER}/${REPO}"
 UPLOAD="https://uploads.github.com/repos/${OWNER}/${REPO}"
 AUTH=(-H "Authorization: Bearer ${TOKEN}")
-
-release_json="$(mktemp)"
-trap 'rm -f "$release_json"' EXIT
+RESPONSE_FILE="$(mktemp)"
+trap 'rm -f "$RESPONSE_FILE"' EXIT
 
 echo "=== GitHub release ==="
-if ! curl -fsS "${AUTH[@]}" "${API}/releases/tags/${TAG}" -o "$release_json" 2>/dev/null; then
+if ! curl -fsS "${AUTH[@]}" "${API}/releases/tags/${TAG}" -o "$RESPONSE_FILE" 2>/dev/null; then
     curl -fsS -X POST "${AUTH[@]}" \
         -H "Content-Type: application/json" \
         -d "{\"tag_name\":\"${TAG}\",\"name\":\"${TAG}\",\"generate_release_notes\":true}" \
-        "${API}/releases" -o "$release_json"
+        "${API}/releases" -o "$RESPONSE_FILE"
 fi
 
-RELEASE_ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$release_json")"
+RELEASE_ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$RESPONSE_FILE")"
 
 upload_asset() {
-    local file="$1" name old_id
+    local file="$1" name expected_size ids
     name="$(basename "$file")"
+    expected_size="$(python3 -c 'import os,sys; print(os.path.getsize(sys.argv[1]))' "$file")"
 
-    old_id="$(curl -fsS "${AUTH[@]}" "${API}/releases/${RELEASE_ID}/assets" |
-        python3 -c 'import json,sys; name=sys.argv[1]
+    # GitHub release asset upload does not support resumable uploads.
+    # A good existing asset is kept. Stale assets with the same name are deleted.
+    ids="$(curl -fsS "${AUTH[@]}" "${API}/releases/${RELEASE_ID}/assets" |
+        python3 -c 'import json,sys
+name, expected = sys.argv[1], int(sys.argv[2])
+good = False
 for a in json.load(sys.stdin):
-    if a.get("name") == name:
+    if a.get("name") != name:
+        continue
+    if a.get("state") == "uploaded" and a.get("size") == expected:
+        good = True
+    else:
         print(a.get("id"))
-        break' "$name" || true)"
+if good:
+    print("GOOD")' "$name" "$expected_size")"
 
-    if [[ -n ${old_id:-} ]]; then
-        curl -fsS -X DELETE "${AUTH[@]}" "${API}/assets/${old_id}" >/dev/null
+    if grep -qx 'GOOD' <<<"$ids"; then
+        echo "Zaten yüklü, atlanıyor: $name"
+        return 0
     fi
 
+    while IFS= read -r id; do
+        [[ -n $id && $id != GOOD ]] || continue
+        curl -fsS -X DELETE "${AUTH[@]}" "${API}/assets/${id}" >/dev/null 2>&1 || true
+    done <<<"$ids"
+
     echo "Yükleniyor: $name"
-    curl -fsS -X POST "${AUTH[@]}" \
-        -H "Content-Type: application/octet-stream" \
-        --data-binary "@${file}" \
-        "${UPLOAD}/releases/${RELEASE_ID}/assets?name=${name}" >/dev/null
+    local attempt
+    for attempt in 1 2 3; do
+        echo "Deneme $attempt/3: tam dosya yükleniyor..."
+        if curl -f -S --progress-bar -X POST "${AUTH[@]}" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary "@${file}" \
+            "${UPLOAD}/releases/${RELEASE_ID}/assets?name=${name}" -o "$RESPONSE_FILE"; then
+            if python3 - "$RESPONSE_FILE" "$expected_size" <<'PY'
+import json, sys
+path, expected = sys.argv[1], int(sys.argv[2])
+try:
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+except (OSError, json.JSONDecodeError) as exc:
+    print(f"HATA: yanıt okunamadı: {exc}", file=sys.stderr)
+    sys.exit(1)
+if data.get("state") != "uploaded":
+    print(f"HATA: varlık durumu 'uploaded' değil: {data.get('state')}", file=sys.stderr)
+    sys.exit(1)
+if data.get("size") != expected:
+    print(f"HATA: boyut uyuşmuyor: {data.get('size')} != {expected}", file=sys.stderr)
+    sys.exit(1)
+PY
+            then
+                echo
+                return 0
+            fi
+        fi
+        echo "HATA: yükleme başarısız, tam dosya yeniden denenecek ($attempt/3)..." >&2
+        # A failed attempt may leave a stale asset with the same name.
+        curl -fsS "${AUTH[@]}" "${API}/releases/${RELEASE_ID}/assets" 2>/dev/null |
+            python3 -c 'import json,sys
+name, expected = sys.argv[1], int(sys.argv[2])
+for a in json.load(sys.stdin):
+    if a.get("name") == name and not (a.get("state") == "uploaded" and a.get("size") == expected):
+        print(a.get("id"))' "$name" "$expected_size" |
+            while IFS= read -r id; do
+                [[ -n $id ]] || continue
+                curl -fsS -X DELETE "${AUTH[@]}" "${API}/assets/${id}" >/dev/null 2>&1 || true
+            done
+        sleep $((attempt * 5))
+    done
+
+    echo "HATA: yükleme başarısız: $name" >&2
+    return 1
 }
 
 upload_asset "$APPIMAGE"
