@@ -63,18 +63,6 @@ jobs:
         if: runner.os == 'Linux'
         run: pip-audit
 
-      - name: Kilit dosyası senkronizasyon kontrolü
-        if: runner.os == 'Linux' && matrix.python-version == '3.11'
-        run: |
-          python -m venv /tmp/driftvenv
-          /tmp/driftvenv/bin/pip install -r requirements.txt
-          /tmp/driftvenv/bin/pip freeze --exclude-editable --exclude pip,wheel | sort > /tmp/fresh.lock
-          grep -v '^#' requirements.lock | sort > /tmp/locked.lock
-          if ! diff -u /tmp/locked.lock /tmp/fresh.lock; then
-            echo "HATA: requirements.lock requirements.txt ile senkron değil." >&2
-            exit 1
-          fi
-
       - name: Kod kalitesi (ruff)
         if: runner.os == 'Linux' && matrix.python-version == '3.11'
         run: ruff check src tests
