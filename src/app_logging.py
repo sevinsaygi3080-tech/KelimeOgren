@@ -24,10 +24,11 @@ def setup_logger(name: str = "KelimeOgren", log_file: str = None, level=logging.
     file_handler.setFormatter(formatter)
 
     # Windows konsolunda emoji gibi karakterler hata vermesin.
-    try:
-        sys.stderr.reconfigure(errors="replace")
-    except Exception:
-        pass
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except Exception:
+            pass
     console_handler = logging.StreamHandler()
     console_handler.setFormatter(formatter)
 

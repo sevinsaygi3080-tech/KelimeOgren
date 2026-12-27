@@ -241,18 +241,18 @@ def get_config(config_file: str = "data/system/sentence_analysis_config.toml") -
 if __name__ == "__main__":
     # Test the configuration
     config = get_config()
-    print(f"Konfigürasyon yüklendi: {config}")
+    print(f"Konfigurasyon yuklendi: {config}")
     
     # Validate configuration
     errors = config.validate_config()
     if errors:
-        print("Konfigürasyon hataları:")
+        print("Konfigurasyon hatalari:")
         for error in errors:
             print(f"  - {error}")
     else:
-        print("Konfigürasyon geçerli!")
+        print("Konfigurasyon gecerli!")
     
     # Test some values
-    print(f"Format işaretleyicileri: {config.get_format_markers()}")
+    print(f"Format isaretleyicileri: {config.get_format_markers()}")
     print(f"Dilbilgisi pattern'leri: {config.get_grammar_patterns()}")
-    print(f"Cümle pattern'leri: {len(config.get_sentence_patterns())} adet")
+    print(f"Cumle pattern'leri: {len(config.get_sentence_patterns())} adet")
