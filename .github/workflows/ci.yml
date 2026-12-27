@@ -76,7 +76,14 @@ jobs:
 
       - name: Testler (Linux, sanal ekran)
         if: runner.os == 'Linux'
-        run: xvfb-run -a python -m pytest tests/ -q
+        run: |
+          xvfb-run -a python -m pytest tests/ -q --cov=src --cov-report=term-missing
+          {
+            echo "### Kapsam raporu (py${{ matrix.python-version }})"
+            echo '```'
+            python -m coverage report
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Testler (Windows/macOS)
         if: runner.os != 'Linux'
