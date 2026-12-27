@@ -126,6 +126,14 @@ KelimeOgren-v105-platform-independent-x86_64.AppImage  (≈194 MB)
 
 ### Otomatik Sürüm
 
+Sürüm numarasını güncellemek için:
+
+```bash
+python scripts/bump_version.py 1.0.6
+```
+
+Bu komut `src/__init__.py` ve `README.md` içindeki sürümü birlikte günceller.
+
 `v*` biçiminde bir etiket push edildiğinde GitHub Actions testleri çalıştırır,
 AppImage ve SHA-256 dosyasını oluşturur ve GitHub release'e yükler:
 
