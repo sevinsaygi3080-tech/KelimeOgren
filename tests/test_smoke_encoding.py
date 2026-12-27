@@ -3,6 +3,9 @@
 import os
 import subprocess
 import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _run_under_cp1252(tmp_path, code):
@@ -11,17 +14,17 @@ def _run_under_cp1252(tmp_path, code):
     env.pop("PYTHONUTF8", None)
     env["KELIMEOGREN_DATA_DIR"] = str(tmp_path / "data")
 
-    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     result = subprocess.run(
         [sys.executable, "-c", code],
-        cwd=project_root,
+        cwd=PROJECT_ROOT,
         env=env,
         capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=120,
     )
-    stdout = result.stdout.decode("utf-8", errors="replace")
-    stderr = result.stderr.decode("utf-8", errors="replace")
-    return result.returncode, stdout, stderr
+    return result.returncode, result.stdout, result.stderr
 
 
 def test_import_src_main_under_cp1252(tmp_path):

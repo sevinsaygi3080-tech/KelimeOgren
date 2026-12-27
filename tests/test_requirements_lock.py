@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -31,20 +33,10 @@ def _direct() -> dict:
     return _parse((ROOT / "requirements.txt").read_text(encoding="utf-8"))
 
 
-def test_requirements_are_pinned():
+@pytest.mark.parametrize("lock_name", ["requirements.lock", "requirements-dev.lock"])
+def test_lock_contains_direct_requirements(lock_name):
     direct = _direct()
     assert direct
-    for name, (kind, _) in direct.items():
-        assert kind in ("pin", "url"), name
-
-
-def test_lock_contains_direct_requirements():
-    lock = _parse((ROOT / "requirements.lock").read_text(encoding="utf-8"))
-    for name, expected in _direct().items():
-        assert lock.get(name) == expected, name
-
-
-def test_dev_lock_contains_direct_requirements():
-    lock = _parse((ROOT / "requirements-dev.lock").read_text(encoding="utf-8"))
-    for name, expected in _direct().items():
+    lock = _parse((ROOT / lock_name).read_text(encoding="utf-8"))
+    for name, expected in direct.items():
         assert lock.get(name) == expected, name

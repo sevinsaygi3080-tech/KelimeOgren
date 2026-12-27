@@ -19,13 +19,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           TAG_VERSION="${TAG#v}"
-          SOURCE_VERSION="$(python3 - <<'PY'
-          import pathlib, re
-          text = pathlib.Path("src/__init__.py").read_text(encoding="utf-8")
-          match = re.search(r'^__version__\s*=\s*"([^"]+)"', text, re.MULTILINE)
-          print(match.group(1) if match else "")
-          PY
-          )"
+          SOURCE_VERSION="$(sed -n 's/^__version__[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' src/__init__.py)"
           if [ -z "$SOURCE_VERSION" ]; then
             echo "HATA: src/__init__.py icinde __version__ bulunamadi." >&2
             exit 1
@@ -34,7 +28,6 @@ jobs:
             echo "HATA: Etiket ($TAG_VERSION) ile src/__init__.py ($SOURCE_VERSION) uyusmuyor." >&2
             exit 1
           fi
-          echo "Surum etiketi dogrulandi: $TAG_VERSION"
 
       - name: Testleri çalıştır ve AppImage oluştur
         env:
