@@ -10,15 +10,15 @@
 
 set -euo pipefail
 
-cleanup() {
-    rm -rf staging
-    [[ -n "${RESPONSE_FILE:-}" ]] && rm -f "$RESPONSE_FILE" || true
-    [[ -n "${CURL_CONFIG:-}" ]] && rm -f "$CURL_CONFIG" || true
-}
-trap cleanup EXIT
-
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+
+cleanup() {
+    rm -rf "$ROOT/staging"
+    if [[ -n "${RESPONSE_FILE:-}" ]]; then rm -f "$RESPONSE_FILE"; fi
+    if [[ -n "${CURL_CONFIG:-}" ]]; then rm -f "$CURL_CONFIG"; fi
+}
+trap cleanup EXIT
 
 OWNER="sevinsaygi3080-tech"
 REPO="KelimeOgren"
@@ -110,10 +110,11 @@ if [[ "$REMOTE_MAIN" != "$HEAD_COMMIT" ]]; then
     fi
 fi
 
-REMOTE_TAG_COMMIT="$(awk -v tag="refs/tags/${TAG}" '$2 == tag "^{}" { print $1; exit }' <<<"$REMOTE_LS")"
-if [[ -z "$REMOTE_TAG_COMMIT" ]]; then
-    REMOTE_TAG_COMMIT="$(awk -v tag="refs/tags/${TAG}" '$2 == tag { print $1; exit }' <<<"$REMOTE_LS")"
-fi
+REMOTE_TAG_COMMIT="$(awk -v tag="refs/tags/${TAG}" '
+    $2 == tag "^{}" { peeled = $1 }
+    $2 == tag { plain = $1 }
+    END { print (peeled != "" ? peeled : plain) }
+' <<<"$REMOTE_LS")"
 
 if (( DRY_RUN )); then
     if [[ -n "$REMOTE_TAG_COMMIT" ]]; then
@@ -256,10 +257,10 @@ fi
 # Deletes stale assets with the same name.
 # Returns 0 when a complete asset already exists.
 delete_stale_assets() {
-    local name="$1" expected_size="$2" expected_hash="$3" ids id good=0
+    local name="$1" expected_size="$2" expected_hash="$3" ids id skip=0
 
     # GitHub release asset upload does not support resumable uploads.
-    ids="$(curl -fsS -K "$CURL_CONFIG" "${API}/releases/${RELEASE_ID}/assets" |
+    if ids="$(curl -fsS -K "$CURL_CONFIG" "${API}/releases/${RELEASE_ID}/assets" |
         python3 -c 'import json,sys
 name, expected_size, expected_hash = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 good = False
@@ -271,12 +272,14 @@ for a in json.load(sys.stdin):
         good = True
     else:
         print(a.get("id"))
-sys.exit(0 if good else 1)' "$name" "$expected_size" "$expected_hash")" || good=1
+sys.exit(0 if good else 1)' "$name" "$expected_size" "$expected_hash")"; then
+        skip=1
+    fi
 
     for id in $ids; do
         curl -fsS -X DELETE -K "$CURL_CONFIG" "${API}/releases/assets/${id}" >/dev/null 2>&1 || true
     done
-    (( good == 0 ))
+    (( skip == 1 ))
 }
 
 upload_asset() {
