@@ -46,6 +46,7 @@ jobs:
     permissions:
       contents: write
       id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -147,19 +148,12 @@ jobs:
           sha256sum "$APPIMAGE_NAME" > "$SHA_NAME"
           sha256sum "$DEB_NAME" > "${DEB_NAME}.sha256"
 
-      - name: cosign kur
-        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Yayın kanıtı oluştur (GitHub Attestations)
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
         with:
-          cosign-release: v2.6.6
-
-      - name: Varlıkları imzala (cosign)
-        run: |
-          set -euo pipefail
-          for f in "$APPIMAGE_NAME" "$DEB_NAME"; do
-            cosign sign-blob --yes "$f" \
-              --output-signature "${f}.sig" \
-              --output-certificate "${f}.cert"
-          done
+          subject-path: |
+            ${{ env.APPIMAGE_NAME }}
+            ${{ env.DEB_NAME }}
 
       - name: GitHub release oluştur ve varlıkları yükle
         env:
@@ -167,9 +161,6 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           ASSETS=("$APPIMAGE_NAME" "$DEB_NAME" "$SHA_NAME" "${DEB_NAME}.sha256")
-          for f in "$APPIMAGE_NAME" "$DEB_NAME"; do
-            ASSETS+=("${f}.sig" "${f}.cert")
-          done
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
@@ -193,9 +184,5 @@ jobs:
             sha256sum -c "$f"
           done
           for f in "$APPIMAGE_NAME" "$DEB_NAME"; do
-            cosign verify-blob "$f" \
-              --certificate "${f}.cert" \
-              --signature "${f}.sig" \
-              --certificate-identity-regexp "https://github.com/${GH_REPO}/.+" \
-              --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+            gh attestation verify "$f" --repo "${{ github.repository }}"
           done
