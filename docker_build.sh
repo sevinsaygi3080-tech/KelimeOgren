@@ -123,7 +123,15 @@ chmod -R a+rX "${APPDIR}"
 echo "--- AppImage paketleniyor ---"
 # Konteynerde FUSE yok: appimagetool'un kendi AppImage runtime'ini
 # --appimage-extract-and-run ile aciyoruz.
-appimagetool --appimage-extract-and-run "${APPDIR}" "/app/${APP_NAME}"
+appimagetool --appimage-extract-and-run \
+    -u "gh-releases-zsync|sevinsaygi3080-tech|KelimeOgren|latest|KelimeOgren-*platform-independent-x86_64.AppImage.zsync" \
+    "${APPDIR}" "/app/${APP_NAME}"
+echo "OK: AppImage ve zsync olusturuldu"
+if [ -f "/app/${APP_NAME}.zsync" ]; then
+    ls -lh "/app/${APP_NAME}.zsync"
+else
+    echo "UYARI: .zsync dosyasi olusturulamadi." >&2
+fi
 echo "OK: AppImage olusturuldu"
 INNER_SCRIPT
 

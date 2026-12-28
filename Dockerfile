@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        git wget ca-certificates file \
+        git wget ca-certificates file zsync \
         tk8.6 xvfb xauth \
     && rm -rf /var/lib/apt/lists/*
 
