@@ -79,7 +79,7 @@ kelimeogren
 python src/main.py
 
 # AppImage kullan
-./KelimeOgren-v109-platform-independent-x86_64.AppImage
+./KelimeOgren-v1010-platform-independent-x86_64.AppImage
 ```
 
 ## 🔑 API Anahtarları
@@ -120,8 +120,8 @@ NVIDIA NIM, OpenAI uyumlu `https://integrate.api.nvidia.com/v1` endpoint'i üzer
 # Docker ile (temiz, tutarlı ortam)
 ./docker_build.sh
 
-# Sonuç (dosya adı etiketten gelir; ör. v1.0.9)
-KelimeOgren-v109-platform-independent-x86_64.AppImage  (≈194 MB)
+# Sonuç (dosya adı etiketten gelir; ör. v1.0.10)
+KelimeOgren-v1010-platform-independent-x86_64.AppImage  (≈194 MB)
 ```
 
 ### Otomatik Sürüm
@@ -138,43 +138,43 @@ Bu komut `src/__init__.py` ve `README.md` içindeki sürümü birlikte güncelle
 AppImage ve SHA-256 dosyasını oluşturur ve GitHub release'e yükler:
 
 ```bash
-git tag v1.0.9
-git push origin v1.0.9
+git tag v1.0.10
+git push origin v1.0.10
 ```
 
-Dosya adları etiketteki sürümden üretilir: `v1.0.9` etiketi
-`KelimeOgren-v109-platform-independent-x86_64.AppImage` ve
-`KelimeOgren-v109.sha256` dosyalarını oluşturur.
+Dosya adları etiketteki sürümden üretilir: `v1.0.10` etiketi
+`KelimeOgren-v1010-platform-independent-x86_64.AppImage` ve
+`KelimeOgren-v1010.sha256` dosyalarını oluşturur.
 
 ### AppImage İndirme ve Doğrulama
 
-v1.0.9 sürümünün dosyaları GitHub release sayfasındadır:
+v1.0.10 sürümünün dosyaları GitHub release sayfasındadır:
 
-- `KelimeOgren-v109-platform-independent-x86_64.AppImage`
-- `KelimeOgren-v109.sha256`
+- `KelimeOgren-v1010-platform-independent-x86_64.AppImage`
+- `KelimeOgren-v1010.sha256`
 
 SHA-256 dosyasını ve AppImage'ı aynı klasöre indirin. Ardından özeti doğrulayın:
 
 ```bash
-chmod +x KelimeOgren-v109-platform-independent-x86_64.AppImage
-sha256sum -c KelimeOgren-v109.sha256
+chmod +x KelimeOgren-v1010-platform-independent-x86_64.AppImage
+sha256sum -c KelimeOgren-v1010.sha256
 ```
 
-Beklenen SHA-256 değeri release sayfasındaki `KelimeOgren-v109.sha256` dosyasında bulunur.
+Beklenen SHA-256 değeri release sayfasındaki `KelimeOgren-v1010.sha256` dosyasında bulunur.
 
 ### İmza Doğrulama (cosign)
 
 Release dosyaları GitHub Actions içinde cosign ile imzalanır. AppImage ve `.deb` için `.sig` (imza) ve `.cert` (sertifika) dosyaları yayınlanır:
 
-- `KelimeOgren-v109-platform-independent-x86_64.AppImage.sig` / `.cert`
-- `KelimeOgren-v109-x86_64.deb.sig` / `.cert`
+- `KelimeOgren-v1010-platform-independent-x86_64.AppImage.sig` / `.cert`
+- `KelimeOgren-v1010-x86_64.deb.sig` / `.cert`
 
 [cosign](https://docs.sigstore.dev/cosign/system_config/installation) kurun ve dosyayı doğrulayın (AppImage örneği):
 
 ```bash
-cosign verify-blob KelimeOgren-v109-platform-independent-x86_64.AppImage \
-  --signature KelimeOgren-v109-platform-independent-x86_64.AppImage.sig \
-  --certificate KelimeOgren-v109-platform-independent-x86_64.AppImage.cert \
+cosign verify-blob KelimeOgren-v1010-platform-independent-x86_64.AppImage \
+  --signature KelimeOgren-v1010-platform-independent-x86_64.AppImage.sig \
+  --certificate KelimeOgren-v1010-platform-independent-x86_64.AppImage.cert \
   --certificate-identity-regexp "https://github.com/sevinsaygi3080-tech/KelimeOgren/.+" \
   --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
 ```
@@ -185,10 +185,10 @@ Başarılı doğrulama `Verified OK` yazar. `.deb` paketi için aynı komutu dos
 
 ```bash
 # Doğrudan (GUI için X11 forwarding veya xvfb gerekir)
-xvfb-run -a ./KelimeOgren-v109-platform-independent-x86_64.AppImage
+xvfb-run -a ./KelimeOgren-v1010-platform-independent-x86_64.AppImage
 
 # Ya da normal X11 ortamında
-./KelimeOgren-v109-platform-independent-x86_64.AppImage
+./KelimeOgren-v1010-platform-independent-x86_64.AppImage
 ```
 
 ## 🔀 Çevrimdışı Çeviri Modeli
