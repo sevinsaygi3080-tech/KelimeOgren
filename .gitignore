@@ -10,6 +10,9 @@ archive/
 squashfs-root/
 rq
 *.AppImage
+*.deb
+KelimeOgren-*.sha256
+staging/
 
 # Kullanıcı verileri (çalışma ve test artıkları)
 data/user/

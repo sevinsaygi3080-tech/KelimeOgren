@@ -20,6 +20,13 @@ if _ROOT not in sys.path:
 if not os.environ.get("KELIMEOGREN_DATA_DIR"):
     os.environ["KELIMEOGREN_DATA_DIR"] = os.path.join(_ROOT, "data", "user")
 
+# Ekransız sürüm kontrolü: ağır modülleri yüklemeden sürümü yazdır.
+if sys.argv[1:] == ["--version"]:
+    from src import __version__
+
+    print(__version__)
+    raise SystemExit(0)
+
 from src.main import (
     AIAssistant,
     AdvancedFeaturesWindow,
