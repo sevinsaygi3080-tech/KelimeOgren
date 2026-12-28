@@ -2,7 +2,7 @@
 # Yerel release betiği.
 #
 # Kullanım:
-#   ./scripts/local_release.sh [--skip-build] [--skip-upload] [--dry-run] [--clean] [--allow-published]
+#   ./scripts/local_release.sh [--skip-build] [--skip-upload] [--dry-run] [--clean] [--allow-published] [--build-rpm] [--log-file YOL]
 #
 # Sürüm src/__init__.py içindeki __version__ değerinden alınır.
 # Yükleme için GITHUB_TOKEN veya GH_TOKEN gerekir.
@@ -17,6 +17,7 @@ cleanup() {
     rm -rf "$ROOT/staging"
     if [[ -n "${RESPONSE_FILE:-}" ]]; then rm -f "$RESPONSE_FILE"; fi
     if [[ -n "${CURL_CONFIG:-}" ]]; then rm -f "$CURL_CONFIG"; fi
+    if [[ -n "${RPM_TOP:-}" ]]; then rm -rf "$RPM_TOP"; fi
 }
 trap cleanup EXIT
 
@@ -37,24 +38,37 @@ SKIP_UPLOAD=0
 DRY_RUN=0
 CLEAN=0
 ALLOW_PUBLISHED=0
+BUILD_RPM=0
+LOG_FILE=""
 
-for arg in "$@"; do
-    case "$arg" in
-        --skip-build) SKIP_BUILD=1 ;;
-        --skip-upload) SKIP_UPLOAD=1 ;;
-        --dry-run) DRY_RUN=1 ;;
-        --clean) CLEAN=1 ;;
-        --allow-published) ALLOW_PUBLISHED=1 ;;
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --skip-build) SKIP_BUILD=1; shift ;;
+        --skip-upload) SKIP_UPLOAD=1; shift ;;
+        --dry-run) DRY_RUN=1; shift ;;
+        --clean) CLEAN=1; shift ;;
+        --allow-published) ALLOW_PUBLISHED=1; shift ;;
+        --build-rpm) BUILD_RPM=1; shift ;;
+        --log-file)
+            [[ $# -ge 2 ]] || { echo "HATA: --log-file bir yol bekliyor." >&2; exit 1; }
+            LOG_FILE="$2"; shift 2 ;;
+        --log-file=*)
+            LOG_FILE="${1#*=}"; shift ;;
         --help|-h)
             sed -n '1,20p' "$0"
             exit 0
             ;;
         *)
-            echo "HATA: Bilinmeyen argüman: $arg" >&2
+            echo "HATA: Bilinmeyen argüman: $1" >&2
             exit 1
             ;;
     esac
 done
+
+if [[ -n "$LOG_FILE" ]]; then
+    mkdir -p "$(dirname "$LOG_FILE")"
+    exec > >(tee "$LOG_FILE") 2>&1
+fi
 
 VERSION="$(sed -n 's/^__version__[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' src/__init__.py)"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
@@ -68,6 +82,8 @@ APPIMAGE="KelimeOgren-v${NODOT}-platform-independent-x86_64.AppImage"
 DEB="KelimeOgren-v${NODOT}-x86_64.deb"
 SHA="KelimeOgren-v${NODOT}.sha256"
 DEB_SHA="${DEB}.sha256"
+RPM="KelimeOgren-v${NODOT}-x86_64.rpm"
+RPM_SHA="${RPM}.sha256"
 
 echo "Sürüm: $VERSION"
 echo "Etiket: $TAG"
@@ -135,7 +151,7 @@ if [[ -n "$REMOTE_TAG_COMMIT" && "$REMOTE_TAG_COMMIT" != "$HEAD_COMMIT" ]]; then
     exit 1
 fi
 
-for cmd in git docker dpkg-deb sha256sum curl python3 timeout flock; do
+for cmd in git docker dpkg-deb sha256sum curl python3 timeout flock df; do
     command -v "$cmd" >/dev/null 2>&1 || {
         echo "HATA: Gerekli komut yok: $cmd" >&2
         exit 1
@@ -174,6 +190,16 @@ fi
 if [[ -z "$REMOTE_TAG_COMMIT" ]]; then
     echo "Etiket uzak depoya gönderiliyor..."
     git push "$REMOTE" "$TAG"
+fi
+
+if (( ! SKIP_BUILD )); then
+    # Derlemeden önce yeterli disk alanı olduğundan emin ol.
+    MIN_DISK_BYTES="${MIN_DISK_BYTES:-2147483648}"
+    AVAILABLE_BYTES="$(df -B1 "$ROOT" | awk 'NR==2 { print $4 }')"
+    if [[ -z "$AVAILABLE_BYTES" || "$AVAILABLE_BYTES" -lt "$MIN_DISK_BYTES" ]]; then
+        echo "HATA: Yetersiz disk alanı. Gerekli: $((MIN_DISK_BYTES / 1024 / 1024)) MB, mevcut: $((AVAILABLE_BYTES / 1024 / 1024)) MB." >&2
+        exit 1
+    fi
 fi
 
 if (( SKIP_BUILD )); then
@@ -227,9 +253,72 @@ if ! grep -q 'usr/bin/kelimeogren$' <<<"$DEB_FILES"; then
 fi
 echo ".deb doğru: $DEB_PACKAGE $DEB_VERSION ($DEB_ARCH)"
 
+if (( BUILD_RPM )); then
+    echo "=== RPM derleme ==="
+    command -v rpmbuild >/dev/null 2>&1 || { echo "HATA: rpmbuild bulunamadı." >&2; exit 1; }
+    RPM_TOP="$(mktemp -d)"
+    mkdir -p "$RPM_TOP"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
+    mkdir -p "$RPM_TOP/BUILDROOT/usr/bin"
+    install -m 0755 "$APPIMAGE" "$RPM_TOP/BUILDROOT/usr/bin/kelimeogren"
+    cat > "$RPM_TOP/SPECS/kelimeogren.spec" <<EOF
+Name: kelimeogren
+Version: ${VERSION}
+Release: 1
+Summary: Kelime Ogren
+License: MIT
+BuildArch: x86_64
+
+%description
+Kelime Ogren - AI destekli kelime ogrenme uygulamasi
+
+%files
+/usr/bin/kelimeogren
+EOF
+    rpmbuild --define "_topdir $RPM_TOP" -bb "$RPM_TOP/SPECS/kelimeogren.spec"
+    RPM_BUILT="$(find "$RPM_TOP/RPMS" -name '*.rpm' | head -n 1)"
+    [[ -n "$RPM_BUILT" && -f "$RPM_BUILT" ]] || { echo "HATA: RPM üretilemedi." >&2; exit 1; }
+    mv "$RPM_BUILT" "$ROOT/$RPM"
+    rm -rf "$RPM_TOP"
+    RPM_TOP=""
+    echo "RPM üretildi: $RPM"
+fi
+
 echo "=== Checksum ==="
 sha256sum "$APPIMAGE" > "$SHA"
 sha256sum "$DEB" > "$DEB_SHA"
+if (( BUILD_RPM )); then
+    sha256sum "$RPM" > "$RPM_SHA"
+fi
+
+CHECKSUM_PAIRS=("$APPIMAGE:$SHA" "$DEB:$DEB_SHA")
+if (( BUILD_RPM )); then
+    CHECKSUM_PAIRS+=("$RPM:$RPM_SHA")
+fi
+
+echo "=== Checksum dosyaları doğrulanıyor ==="
+for pair in "${CHECKSUM_PAIRS[@]}"; do
+    file="${pair%%:*}"
+    shafile="${pair##*:}"
+    [[ -f "$shafile" ]] || { echo "HATA: Checksum dosyası yok: $shafile" >&2; exit 1; }
+    if [[ "$(wc -l < "$shafile")" -ne 1 ]]; then
+        echo "HATA: Checksum dosyası tek satır olmalı: $shafile" >&2
+        exit 1
+    fi
+    if ! grep -Eq '^[0-9a-f]{64}  .+' "$shafile"; then
+        echo "HATA: Checksum dosyası biçimi geçersiz: $shafile" >&2
+        exit 1
+    fi
+    if ! sha256sum -c "$shafile" >/dev/null 2>&1; then
+        echo "HATA: Checksum doğrulaması başarısız: $shafile" >&2
+        exit 1
+    fi
+done
+echo "Checksum dosyaları geçerli."
+
+ASSETS=("$APPIMAGE" "$SHA" "$DEB" "$DEB_SHA")
+if (( BUILD_RPM )); then
+    ASSETS+=("$RPM" "$RPM_SHA")
+fi
 
 if (( SKIP_UPLOAD )); then
     echo "Yükleme atlandı."
@@ -336,10 +425,9 @@ PY
     return 1
 }
 
-upload_asset "$APPIMAGE"
-upload_asset "$SHA"
-upload_asset "$DEB"
-upload_asset "$DEB_SHA"
+for asset in "${ASSETS[@]}"; do
+    upload_asset "$asset"
+done
 
 if [[ "$IS_DRAFT" == 1 ]]; then
     echo "=== Release yayınlanıyor ==="
@@ -351,7 +439,7 @@ fi
 
 echo "=== Release doğrulama ==="
 curl -fsS -K "$CURL_CONFIG" "${API}/releases/${RELEASE_ID}" -o "$RESPONSE_FILE"
-python3 - "$RESPONSE_FILE" "$APPIMAGE" "$SHA" "$DEB" "$DEB_SHA" <<'PY'
+python3 - "$RESPONSE_FILE" "${ASSETS[@]}" <<'PY'
 import hashlib, json, os, sys
 path = sys.argv[1]
 files = sys.argv[2:]
@@ -381,8 +469,19 @@ for file in files:
 print(f"Release doğrulandı: taslak değil, {len(files)} varlık yüklü.")
 PY
 
+echo "=== Özet ==="
+echo "Sürüm: $VERSION"
+echo "Etiket: $TAG"
+echo "Release: https://github.com/${OWNER}/${REPO}/releases/tag/${TAG}"
+echo "Varlıklar:"
+for asset in "${ASSETS[@]}"; do
+    if [[ -f "$asset" ]]; then
+        echo "  - $(basename "$asset")"
+    fi
+done
+
 echo "Tamamlandı: https://github.com/${OWNER}/${REPO}/releases/tag/${TAG}"
 
 if (( CLEAN )); then
-    rm -f "$APPIMAGE" "$SHA" "$DEB" "$DEB_SHA"
+    rm -f "${ASSETS[@]}"
 fi
