@@ -79,7 +79,7 @@ kelimeogren
 python src/main.py
 
 # AppImage kullan
-./KelimeOgren-v1016-platform-independent-x86_64.AppImage
+./KelimeOgren-v1017-platform-independent-x86_64.AppImage
 ```
 
 ## 🔑 API Anahtarları
@@ -120,8 +120,8 @@ NVIDIA NIM, OpenAI uyumlu `https://integrate.api.nvidia.com/v1` endpoint'i üzer
 # Docker ile (temiz, tutarlı ortam)
 ./docker_build.sh
 
-# Sonuç (dosya adı etiketten gelir; ör. v1.0.16)
-KelimeOgren-v1016-platform-independent-x86_64.AppImage  (≈194 MB)
+# Sonuç (dosya adı etiketten gelir; ör. v1.0.17)
+KelimeOgren-v1017-platform-independent-x86_64.AppImage  (≈194 MB)
 ```
 
 ### Otomatik Sürüm
@@ -138,36 +138,39 @@ Bu komut `src/__init__.py` ve `README.md` içindeki sürümü birlikte güncelle
 AppImage ve SHA-256 dosyasını oluşturur ve GitHub release'e yükler:
 
 ```bash
-git tag v1.0.16
-git push origin v1.0.16
+git tag v1.0.17
+git push origin v1.0.17
 ```
 
-Dosya adları etiketteki sürümden üretilir: `v1.0.16` etiketi
-`KelimeOgren-v1016-platform-independent-x86_64.AppImage` ve
-`KelimeOgren-v1016.sha256` dosyalarını oluşturur.
+Dosya adları etiketteki sürümden üretilir: `v1.0.17` etiketi
+`KelimeOgren-v1017-platform-independent-x86_64.AppImage` ve
+`KelimeOgren-v1017.sha256` dosyalarını oluşturur.
 
 ### AppImage İndirme ve Doğrulama
 
-v1.0.16 sürümünün dosyaları GitHub release sayfasındadır:
+v1.0.17 sürümünün dosyaları GitHub release sayfasındadır:
 
-- `KelimeOgren-v1016-platform-independent-x86_64.AppImage`
-- `KelimeOgren-v1016.sha256`
+- `KelimeOgren-v1017-platform-independent-x86_64.AppImage`
+- `KelimeOgren-v1017-platform-independent-x86_64.AppImage.zsync`
+- `KelimeOgren-v1017.sha256`
 
 SHA-256 dosyasını ve AppImage'ı aynı klasöre indirin. Ardından özeti doğrulayın:
 
 ```bash
-chmod +x KelimeOgren-v1016-platform-independent-x86_64.AppImage
-sha256sum -c KelimeOgren-v1016.sha256
+chmod +x KelimeOgren-v1017-platform-independent-x86_64.AppImage
+sha256sum -c KelimeOgren-v1017.sha256
 ```
 
-Beklenen SHA-256 değeri release sayfasındaki `KelimeOgren-v1016.sha256` dosyasında bulunur.
+Beklenen SHA-256 değeri release sayfasındaki `KelimeOgren-v1017.sha256` dosyasında bulunur.
+
+AppImage, gömülü güncelleme bilgisi sayesinde AppImageUpdate ile delta güncelleme alabilir; `.zsync` dosyası aynı sürümde yayınlanır.
 
 ### Yayın Kanıtı Doğrulama (GitHub Attestations)
 
 Release dosyaları GitHub Actions içinde imzalı yayın kanıtı (provenance) ile doğrulanabilir. [GitHub CLI](https://cli.github.com/) kurun ve dosyayı doğrulayın (AppImage örneği):
 
 ```bash
-gh attestation verify KelimeOgren-v1016-platform-independent-x86_64.AppImage \
+gh attestation verify KelimeOgren-v1017-platform-independent-x86_64.AppImage \
   --repo sevinsaygi3080-tech/KelimeOgren
 ```
 
@@ -177,10 +180,10 @@ Başarılı doğrulama `✓ Verification succeeded` yazar. `.deb` paketi için a
 
 ```bash
 # Doğrudan (GUI için X11 forwarding veya xvfb gerekir)
-xvfb-run -a ./KelimeOgren-v1016-platform-independent-x86_64.AppImage
+xvfb-run -a ./KelimeOgren-v1017-platform-independent-x86_64.AppImage
 
 # Ya da normal X11 ortamında
-./KelimeOgren-v1016-platform-independent-x86_64.AppImage
+./KelimeOgren-v1017-platform-independent-x86_64.AppImage
 ```
 
 ## 🔀 Çevrimdışı Çeviri Modeli

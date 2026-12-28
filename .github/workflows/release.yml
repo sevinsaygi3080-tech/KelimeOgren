@@ -80,7 +80,7 @@ jobs:
           echo "ZSYNC_NAME=${APPIMAGE_NAME}.zsync" >> "$GITHUB_ENV"
           echo "PKG_VERSION=${VERSION}" >> "$GITHUB_ENV"
           APPIMAGE_NAME="${APPIMAGE_NAME}" ./docker_build.sh
-          test -f "${APPIMAGE_NAME}.zsync" || { echo "HATA: zsync dosyasi olusturulamadi." >&2; exit 1; }
+          test -s "${APPIMAGE_NAME}.zsync" || { echo "HATA: zsync dosyasi olusturulamadi." >&2; exit 1; }
 
       - name: AppImage duman testi
         run: |
@@ -149,7 +149,6 @@ jobs:
         run: |
           sha256sum "$APPIMAGE_NAME" > "$SHA_NAME"
           sha256sum "$DEB_NAME" > "${DEB_NAME}.sha256"
-          sha256sum "$ZSYNC_NAME" > "${ZSYNC_NAME}.sha256"
 
       - name: Yayın kanıtı oluştur (GitHub Attestations)
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
@@ -164,7 +163,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          ASSETS=("$APPIMAGE_NAME" "$DEB_NAME" "$SHA_NAME" "${DEB_NAME}.sha256" "$ZSYNC_NAME" "${ZSYNC_NAME}.sha256")
+          ASSETS=("$APPIMAGE_NAME" "$DEB_NAME" "$SHA_NAME" "${DEB_NAME}.sha256" "$ZSYNC_NAME")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
@@ -183,7 +182,7 @@ jobs:
           trap 'rm -rf "$VERIFY_DIR"' EXIT
           cd "$VERIFY_DIR"
           gh release download "$TAG" --repo "${{ github.repository }}" --dir .
-          for f in "$SHA_NAME" "${DEB_NAME}.sha256" "${ZSYNC_NAME}.sha256"; do
+          for f in "$SHA_NAME" "${DEB_NAME}.sha256"; do
             sha256sum -c "$f"
           done
           for f in "$APPIMAGE_NAME" "$DEB_NAME" "$ZSYNC_NAME"; do

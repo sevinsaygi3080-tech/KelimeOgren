@@ -21,6 +21,7 @@ from .ui_learning import UiLearningMixin
 from .ui_maintenance import UiMaintenanceMixin
 from .ui_offline import UiOfflineMixin
 from .ui_provider_settings import UiProviderSettingsMixin
+from .ui_updates import UiUpdatesMixin
 
 __all__ = [
     "AdvancedFeaturesWindow",
@@ -33,6 +34,7 @@ class MainApp(
     UiBackupMixin,
     UiMaintenanceMixin,
     UiProviderSettingsMixin,
+    UiUpdatesMixin,
     UiOfflineMixin,
     UiFileLoadingMixin,
     UiLayoutMixin,

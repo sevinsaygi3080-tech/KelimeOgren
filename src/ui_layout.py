@@ -162,6 +162,8 @@ class UiLayoutMixin:
                  font=("Arial", 10), bg="#16a085", fg="white", width=20, height=1).pack(side=tk.LEFT, padx=5)
         tk.Button(btn_frame3, text="📜 Analiz Geçmişi", command=self.open_analysis_history,
                  font=("Arial", 10), bg="#2980b9", fg="white", width=18, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame3, text="🔄 Güncelle", command=self.check_for_updates,
+                 font=("Arial", 10), bg="#7f8c8d", fg="white", width=12, height=1).pack(side=tk.LEFT, padx=5)
 
         # 4. Satır - Yedekleme
         btn_frame4 = tk.Frame(quick_frame, bg="#e8f4fd")
