@@ -13,11 +13,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-cleanup() {
-    if [[ -n "${CURL_CONFIG:-}" ]]; then rm -f "$CURL_CONFIG"; fi
-}
-trap cleanup EXIT
-
 OWNER="sevinsaygi3080-tech"
 REPO="KelimeOgren"
 REMOTE="git@github.com:${OWNER}/${REPO}.git"
@@ -58,8 +53,6 @@ TAG="v${VERSION}"
 
 echo "Sürüm: $VERSION"
 echo "Etiket: $TAG"
-
-command -v git >/dev/null 2>&1 || { echo "HATA: git yok." >&2; exit 1; }
 
 HEAD_COMMIT="$(git rev-parse HEAD)"
 DIRTY="$(git status --porcelain)"

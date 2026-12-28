@@ -37,11 +37,9 @@ jobs:
           VERSION_NODOT="${VERSION//./}"
           APPIMAGE_NAME="KelimeOgren-v${VERSION_NODOT}-platform-independent-x86_64.AppImage"
           DEB_NAME="KelimeOgren-v${VERSION_NODOT}-x86_64.deb"
-          RPM_NAME="KelimeOgren-v${VERSION_NODOT}-x86_64.rpm"
           SHA_NAME="KelimeOgren-v${VERSION_NODOT}.sha256"
           echo "APPIMAGE_NAME=${APPIMAGE_NAME}" >> "$GITHUB_ENV"
           echo "DEB_NAME=${DEB_NAME}" >> "$GITHUB_ENV"
-          echo "RPM_NAME=${RPM_NAME}" >> "$GITHUB_ENV"
           echo "SHA_NAME=${SHA_NAME}" >> "$GITHUB_ENV"
           echo "PKG_VERSION=${VERSION}" >> "$GITHUB_ENV"
           APPIMAGE_NAME="${APPIMAGE_NAME}" ./docker_build.sh
@@ -70,10 +68,10 @@ jobs:
             exit "$code"
           '
 
-      - name: .deb ve .rpm paketlerini oluştur
+      - name: .deb paketini oluştur
         run: |
           sudo apt-get update
-          sudo apt-get install -y ruby ruby-dev build-essential rpm
+          sudo apt-get install -y ruby ruby-dev build-essential
           sudo gem install fpm --no-document
           rm -rf staging
           mkdir -p staging/usr/bin
@@ -85,25 +83,18 @@ jobs:
             --description "Kelime Öğren - AI destekli kelime öğrenme uygulaması" \
             --maintainer "Kelime Öğren Geliştirme Ekibi" \
             -p "$DEB_NAME"
-          fpm -s dir -t rpm -n kelimeogren -v "$PKG_VERSION" \
-            -C staging \
-            --architecture x86_64 \
-            --description "Kelime Öğren - AI destekli kelime öğrenme uygulaması" \
-            --maintainer "Kelime Öğren Geliştirme Ekibi" \
-            -p "$RPM_NAME"
 
       - name: SHA-256 dosyalarını oluştur
         run: |
           sha256sum "$APPIMAGE_NAME" > "$SHA_NAME"
           sha256sum "$DEB_NAME" > "${DEB_NAME}.sha256"
-          sha256sum "$RPM_NAME" > "${RPM_NAME}.sha256"
 
       - name: GitHub release oluştur ve varlıkları yükle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          ASSETS=("$APPIMAGE_NAME" "$SHA_NAME" "$DEB_NAME" "${DEB_NAME}.sha256" "$RPM_NAME" "${RPM_NAME}.sha256")
+          ASSETS=("$APPIMAGE_NAME" "$SHA_NAME" "$DEB_NAME" "${DEB_NAME}.sha256")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
