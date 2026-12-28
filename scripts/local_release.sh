@@ -77,8 +77,14 @@ if [[ "$TAG_COMMIT" != "$HEAD_COMMIT" ]]; then
     fi
 fi
 
+if git ls-remote "$REMOTE" "refs/tags/${TAG}" 2>/dev/null | grep -q "refs/tags/${TAG}"; then
+    REMOTE_TAG=1
+else
+    REMOTE_TAG=0
+fi
+
 if (( DRY_RUN )); then
-    if git ls-remote "$REMOTE" "refs/tags/${TAG}" 2>/dev/null | grep -q "refs/tags/${TAG}"; then
+    if (( REMOTE_TAG )); then
         echo "Uzak etiket mevcut."
     else
         echo "UYARI: Uzak etiket yok." >&2
@@ -95,7 +101,7 @@ if (( ! SKIP_UPLOAD )); then
     }
 fi
 
-if ! git ls-remote "$REMOTE" "refs/tags/${TAG}" 2>/dev/null | grep -q "refs/tags/${TAG}"; then
+if (( ! REMOTE_TAG )); then
     echo "Etiket uzak depoya gönderiliyor..."
     git push "$REMOTE" "$TAG"
 fi
@@ -151,14 +157,13 @@ fi
 
 RELEASE_ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$RESPONSE_FILE")"
 
-upload_asset() {
-    local file="$1" name expected_size ids
-    name="$(basename "$file")"
-    expected_size="$(python3 -c 'import os,sys; print(os.path.getsize(sys.argv[1]))' "$file")"
+# Deletes stale assets with the same name.
+# Returns 0 when a complete asset already exists.
+delete_stale_assets() {
+    local name="$1" expected_size="$2" ids id
 
     # GitHub release asset upload does not support resumable uploads.
-    # A good existing asset is kept. Stale assets with the same name are deleted.
-    ids="$(curl -fsS "${AUTH[@]}" "${API}/releases/${RELEASE_ID}/assets" |
+    if ids="$(curl -fsS "${AUTH[@]}" "${API}/releases/${RELEASE_ID}/assets" |
         python3 -c 'import json,sys
 name, expected = sys.argv[1], int(sys.argv[2])
 good = False
@@ -169,22 +174,27 @@ for a in json.load(sys.stdin):
         good = True
     else:
         print(a.get("id"))
-if good:
-    print("GOOD")' "$name" "$expected_size")"
-
-    if grep -qx 'GOOD' <<<"$ids"; then
-        echo "Zaten yüklü, atlanıyor: $name"
+sys.exit(0 if good else 1)' "$name" "$expected_size")"; then
         return 0
     fi
 
-    while IFS= read -r id; do
-        [[ -n $id && $id != GOOD ]] || continue
+    for id in $ids; do
         curl -fsS -X DELETE "${AUTH[@]}" "${API}/releases/assets/${id}" >/dev/null 2>&1 || true
-    done <<<"$ids"
+    done
+    return 1
+}
+
+upload_asset() {
+    local file="$1" name expected_size attempt
+    name="$(basename "$file")"
+    expected_size="$(python3 -c 'import os,sys; print(os.path.getsize(sys.argv[1]))' "$file")"
 
     echo "Yükleniyor: $name"
-    local attempt
     for attempt in 1 2 3; do
+        if delete_stale_assets "$name" "$expected_size"; then
+            echo "Zaten yüklü: $name"
+            return 0
+        fi
         echo "Deneme $attempt/3: tam dosya yükleniyor..."
         if curl -f -S --progress-bar -X POST "${AUTH[@]}" \
             -H "Content-Type: application/octet-stream" \
@@ -211,19 +221,10 @@ PY
                 return 0
             fi
         fi
-        echo "HATA: yükleme başarısız, tam dosya yeniden denenecek ($attempt/3)..." >&2
-        # A failed attempt may leave a stale asset with the same name.
-        curl -fsS "${AUTH[@]}" "${API}/releases/${RELEASE_ID}/assets" 2>/dev/null |
-            python3 -c 'import json,sys
-name, expected = sys.argv[1], int(sys.argv[2])
-for a in json.load(sys.stdin):
-    if a.get("name") == name and not (a.get("state") == "uploaded" and a.get("size") == expected):
-        print(a.get("id"))' "$name" "$expected_size" |
-            while IFS= read -r id; do
-                [[ -n $id ]] || continue
-                curl -fsS -X DELETE "${AUTH[@]}" "${API}/releases/assets/${id}" >/dev/null 2>&1 || true
-            done
-        sleep $((attempt * 5))
+        echo "HATA: yükleme başarısız ($attempt/3)." >&2
+        if (( attempt < 3 )); then
+            sleep $((attempt * 5))
+        fi
     done
 
     echo "HATA: yükleme başarısız: $name" >&2
@@ -239,5 +240,4 @@ echo "Tamamlandı: https://github.com/${OWNER}/${REPO}/releases/tag/${TAG}"
 
 if (( CLEAN )); then
     rm -f "$APPIMAGE" "$SHA" "$DEB" "$DEB_SHA"
-    rm -rf staging
 fi
