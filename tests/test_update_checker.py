@@ -111,15 +111,12 @@ def _run_update(monkeypatch, is_appimage_flag, zsync_url, which_result,
         results["success"] = success
         results["message"] = message
 
-    class FakePopen:
-        def __init__(self, cmd, stdout=None, stderr=None, text=None, **kw):
-            self.cmd = cmd
+    # Sahte subprocess.run sonucu
+    class FakeResult:
+        def __init__(self):
             self.returncode = proc_returncode
-            self._output = proc_output
-            self.stdout = io.StringIO(proc_output)
-
-        def wait(self, timeout=None):
-            return self.returncode
+            self.stdout = ""
+            self.stderr = proc_output
 
     # threading.Thread'ü senkron çalıştır
     class SyncThread:
@@ -131,7 +128,7 @@ def _run_update(monkeypatch, is_appimage_flag, zsync_url, which_result,
                 self.target()
 
     monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
-    monkeypatch.setattr("src.update_checker.subprocess.Popen", FakePopen)
+    monkeypatch.setattr("src.update_checker.subprocess.run", lambda *a, **k: FakeResult())
     monkeypatch.setattr("src.update_checker.is_appimage", lambda: is_appimage_flag)
     monkeypatch.setattr("src.update_checker.appimage_path", lambda: "/tmp/old.AppImage")
     monkeypatch.setattr("src.update_checker.shutil.which", lambda name: which_result)

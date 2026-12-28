@@ -39,7 +39,7 @@ class UiUpdatesMixin:
             progress_win.title("Güncelleme")
             progress_win.transient(self.root)
             progress_win.resizable(False, False)
-            progress_label = tk.Label(
+            tk.Label(
                 progress_win,
                 text="Delta güncelleme indiriliyor...",
                 font=("Arial", 10),
@@ -47,14 +47,7 @@ class UiUpdatesMixin:
                 pady=15,
                 wraplength=420,
                 justify="left",
-            )
-            progress_label.pack()
-
-            def progress_cb(text):
-                try:
-                    progress_label.config(text=text[:200])
-                except tk.TclError:
-                    pass
+            ).pack()
 
             def on_done(success, message):
                 try:
@@ -67,4 +60,4 @@ class UiUpdatesMixin:
                     UpdateChecker.open_release_page(info)
                     messagebox.showwarning("Güncelleme", "%s\nTarayıcıdan indirme sayfası açıldı." % message)
 
-            checker.apply_delta_update(info, on_done=on_done, progress_cb=progress_cb)
+            checker.apply_delta_update(info, on_done=on_done)

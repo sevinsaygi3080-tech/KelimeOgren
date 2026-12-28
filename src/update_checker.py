@@ -120,8 +120,7 @@ class UpdateChecker:
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def apply_delta_update(self, info: Dict, on_done: Optional[Callable[[bool, str], None]] = None,
-                          progress_cb: Optional[Callable[[str], None]] = None):
+    def apply_delta_update(self, info: Dict, on_done: Optional[Callable[[bool, str], None]] = None):
         """zsync ile fark tabanlı güncelleme dener; sonuç on_done ile bildirilir."""
         if not is_appimage():
             self._finish(on_done, False, "Uygulama AppImage olarak çalışmıyor; elle indirme gerekir.")
@@ -146,20 +145,10 @@ class UpdateChecker:
             except OSError:
                 pass
             try:
-                proc = subprocess.Popen(
+                proc = subprocess.run(
                     [zsync_bin, "-i", current, "-o", output, zsync_url],
-                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                    capture_output=True, text=True, timeout=600,
                 )
-                collected = []
-                if proc.stdout is not None:
-                    for line in proc.stdout:
-                        line = line.rstrip("\r\n")
-                        if not line:
-                            continue
-                        collected.append(line)
-                        if progress_cb is not None:
-                            self._notify(progress_cb, line)
-                proc.wait(timeout=600)
                 if proc.returncode == 0 and os.path.exists(output) and os.path.getsize(output) > 0:
                     try:
                         os.chmod(output, 0o755)
@@ -173,7 +162,8 @@ class UpdateChecker:
                             os.remove(output)
                     except OSError:
                         pass
-                    message = "Delta güncelleme başarısız: %s" % ("\n".join(collected).strip() or "bilinmeyen hata")
+                    err = (proc.stderr or proc.stdout or "").strip()
+                    message = "Delta güncelleme başarısız: %s" % (err or "bilinmeyen hata")
             except Exception as exc:
                 logger.warning("Delta güncelleme hatası: %s", exc)
                 try:
