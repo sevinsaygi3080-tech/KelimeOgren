@@ -9,8 +9,43 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  security:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+          cache: 'pip'
+          cache-dependency-path: requirements-dev.lock
+
+      - name: Gizli anahtar taraması (gitleaks)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks detect --source . --redact
+          if git ls-files --error-unmatch api_keys.toml >/dev/null 2>&1; then
+            echo "HATA: api_keys.toml depoda izleniyor." >&2
+            exit 1
+          fi
+
+      - name: Python bağımlılıkları
+        run: |
+          pip install -r requirements-dev.lock
+          pip install pip-audit==2.10.1
+
+      - name: Bağımlılık güvenlik taraması
+        run: pip-audit
+
+  release:
+    needs: security
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -84,17 +119,57 @@ jobs:
             --maintainer "Kelime Öğren Geliştirme Ekibi" \
             -p "$DEB_NAME"
 
+      - name: .deb kurulum duman testi
+        env:
+          DEB_NAME: ${{ env.DEB_NAME }}
+        run: |
+          docker run --rm -e DEB_NAME="$DEB_NAME" -v "$PWD:/work:ro" ubuntu:22.04 bash -lc '
+            set -euo pipefail
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends ca-certificates >/dev/null
+            dpkg -i "/work/$DEB_NAME"
+            command -v kelimeogren
+            set +e
+            timeout 45s env APPIMAGE_EXTRACT_AND_RUN=1 kelimeogren --version >/tmp/deb.log 2>&1
+            code=$?
+            set -e
+            tail -n 20 /tmp/deb.log || true
+            if [ "$code" -eq 124 ] || [ "$code" -eq 0 ]; then
+              echo "Duman testi geçti: .deb kuruldu ve çalıştı (çıkış kodu: $code)."
+              exit 0
+            fi
+            echo "HATA: .deb kurulumu/çalıştırma başarısız (çıkış kodu: $code)." >&2
+            exit "$code"
+          '
+
       - name: SHA-256 dosyalarını oluştur
         run: |
           sha256sum "$APPIMAGE_NAME" > "$SHA_NAME"
           sha256sum "$DEB_NAME" > "${DEB_NAME}.sha256"
+
+      - name: cosign kur
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v2.6.6
+
+      - name: Varlıkları imzala (cosign)
+        run: |
+          set -euo pipefail
+          for f in "$APPIMAGE_NAME" "$DEB_NAME"; do
+            cosign sign-blob --yes "$f" \
+              --output-signature "${f}.sig" \
+              --output-certificate "${f}.cert"
+          done
 
       - name: GitHub release oluştur ve varlıkları yükle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          ASSETS=("$APPIMAGE_NAME" "$SHA_NAME" "$DEB_NAME" "${DEB_NAME}.sha256")
+          ASSETS=("$APPIMAGE_NAME" "$DEB_NAME" "$SHA_NAME" "${DEB_NAME}.sha256")
+          for f in "$APPIMAGE_NAME" "$DEB_NAME"; do
+            ASSETS+=("${f}.sig" "${f}.cert")
+          done
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
@@ -102,3 +177,25 @@ jobs:
               --title "$TAG" \
               --generate-notes
           fi
+
+      - name: Yayın sonrası doğrulama
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERIFY_DIR="$(mktemp -d)"
+          trap 'rm -rf "$VERIFY_DIR"' EXIT
+          cd "$VERIFY_DIR"
+          gh release download "$TAG" --dir .
+          for f in "$SHA_NAME" "${DEB_NAME}.sha256"; do
+            sha256sum -c "$f"
+          done
+          for f in "$APPIMAGE_NAME" "$DEB_NAME"; do
+            cosign verify-blob "$f" \
+              --certificate "${f}.cert" \
+              --signature "${f}.sig" \
+              --certificate-identity-regexp "https://github.com/${GH_REPO}/.+" \
+              --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+          done
