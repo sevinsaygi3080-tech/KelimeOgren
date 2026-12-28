@@ -80,7 +80,7 @@ jobs:
           echo "ZSYNC_NAME=${APPIMAGE_NAME}.zsync" >> "$GITHUB_ENV"
           echo "PKG_VERSION=${VERSION}" >> "$GITHUB_ENV"
           APPIMAGE_NAME="${APPIMAGE_NAME}" ./docker_build.sh
-          test -f "$ZSYNC_NAME" || { echo "HATA: zsync dosyasi olusturulamadi." >&2; exit 1; }
+          test -f "${APPIMAGE_NAME}.zsync" || { echo "HATA: zsync dosyasi olusturulamadi." >&2; exit 1; }
 
       - name: AppImage duman testi
         run: |
