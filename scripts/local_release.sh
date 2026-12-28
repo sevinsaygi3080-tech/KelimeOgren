@@ -2,7 +2,7 @@
 # Yerel release betiği.
 #
 # Kullanım:
-#   ./scripts/local_release.sh [--skip-build] [--skip-upload] [--dry-run] [--clean] [--allow-published] [--build-rpm] [--log-file YOL]
+#   ./scripts/local_release.sh [--skip-build] [--skip-upload] [--dry-run] [--clean] [--allow-published] [--log-file YOL]
 #
 # Sürüm src/__init__.py içindeki __version__ değerinden alınır.
 # Yükleme için GITHUB_TOKEN veya GH_TOKEN gerekir.
@@ -17,7 +17,6 @@ cleanup() {
     rm -rf "$ROOT/staging"
     if [[ -n "${RESPONSE_FILE:-}" ]]; then rm -f "$RESPONSE_FILE"; fi
     if [[ -n "${CURL_CONFIG:-}" ]]; then rm -f "$CURL_CONFIG"; fi
-    if [[ -n "${RPM_TOP:-}" ]]; then rm -rf "$RPM_TOP"; fi
 }
 trap cleanup EXIT
 
@@ -38,7 +37,6 @@ SKIP_UPLOAD=0
 DRY_RUN=0
 CLEAN=0
 ALLOW_PUBLISHED=0
-BUILD_RPM=0
 LOG_FILE=""
 
 while [[ $# -gt 0 ]]; do
@@ -48,7 +46,6 @@ while [[ $# -gt 0 ]]; do
         --dry-run) DRY_RUN=1; shift ;;
         --clean) CLEAN=1; shift ;;
         --allow-published) ALLOW_PUBLISHED=1; shift ;;
-        --build-rpm) BUILD_RPM=1; shift ;;
         --log-file)
             [[ $# -ge 2 ]] || { echo "HATA: --log-file bir yol bekliyor." >&2; exit 1; }
             LOG_FILE="$2"; shift 2 ;;
@@ -82,8 +79,6 @@ APPIMAGE="KelimeOgren-v${NODOT}-platform-independent-x86_64.AppImage"
 DEB="KelimeOgren-v${NODOT}-x86_64.deb"
 SHA="KelimeOgren-v${NODOT}.sha256"
 DEB_SHA="${DEB}.sha256"
-RPM="KelimeOgren-v${NODOT}-x86_64.rpm"
-RPM_SHA="${RPM}.sha256"
 
 echo "Sürüm: $VERSION"
 echo "Etiket: $TAG"
@@ -253,47 +248,11 @@ if ! grep -q 'usr/bin/kelimeogren$' <<<"$DEB_FILES"; then
 fi
 echo ".deb doğru: $DEB_PACKAGE $DEB_VERSION ($DEB_ARCH)"
 
-if (( BUILD_RPM )); then
-    echo "=== RPM derleme ==="
-    command -v rpmbuild >/dev/null 2>&1 || { echo "HATA: rpmbuild bulunamadı." >&2; exit 1; }
-    RPM_TOP="$(mktemp -d)"
-    mkdir -p "$RPM_TOP"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
-    mkdir -p "$RPM_TOP/BUILDROOT/usr/bin"
-    install -m 0755 "$APPIMAGE" "$RPM_TOP/BUILDROOT/usr/bin/kelimeogren"
-    cat > "$RPM_TOP/SPECS/kelimeogren.spec" <<EOF
-Name: kelimeogren
-Version: ${VERSION}
-Release: 1
-Summary: Kelime Ogren
-License: MIT
-BuildArch: x86_64
-
-%description
-Kelime Ogren - AI destekli kelime ogrenme uygulamasi
-
-%files
-/usr/bin/kelimeogren
-EOF
-    rpmbuild --define "_topdir $RPM_TOP" -bb "$RPM_TOP/SPECS/kelimeogren.spec"
-    RPM_BUILT="$(find "$RPM_TOP/RPMS" -name '*.rpm' | head -n 1)"
-    [[ -n "$RPM_BUILT" && -f "$RPM_BUILT" ]] || { echo "HATA: RPM üretilemedi." >&2; exit 1; }
-    mv "$RPM_BUILT" "$ROOT/$RPM"
-    rm -rf "$RPM_TOP"
-    RPM_TOP=""
-    echo "RPM üretildi: $RPM"
-fi
-
 echo "=== Checksum ==="
 sha256sum "$APPIMAGE" > "$SHA"
 sha256sum "$DEB" > "$DEB_SHA"
-if (( BUILD_RPM )); then
-    sha256sum "$RPM" > "$RPM_SHA"
-fi
 
 CHECKSUM_PAIRS=("$APPIMAGE:$SHA" "$DEB:$DEB_SHA")
-if (( BUILD_RPM )); then
-    CHECKSUM_PAIRS+=("$RPM:$RPM_SHA")
-fi
 
 echo "=== Checksum dosyaları doğrulanıyor ==="
 for pair in "${CHECKSUM_PAIRS[@]}"; do
@@ -316,9 +275,6 @@ done
 echo "Checksum dosyaları geçerli."
 
 ASSETS=("$APPIMAGE" "$SHA" "$DEB" "$DEB_SHA")
-if (( BUILD_RPM )); then
-    ASSETS+=("$RPM" "$RPM_SHA")
-fi
 
 if (( SKIP_UPLOAD )); then
     echo "Yükleme atlandı."
