@@ -3,11 +3,7 @@
 import tkinter as tk
 from tkinter import messagebox
 
-from .update_checker import (
-    UpdateChecker,
-    current_version,
-    is_appimage,
-)
+from .update_checker import UpdateChecker, current_version, is_appimage
 
 
 class UiUpdatesMixin:
@@ -24,40 +20,51 @@ class UiUpdatesMixin:
                 return
             info = result.get("info") or {}
             if not result.get("available"):
-                messagebox.showinfo(
-                    "Güncelleme",
-                    "Uygulama güncel (v%s)." % current_version(),
-                )
+                messagebox.showinfo("Güncelleme", "Uygulama güncel (v%s)." % current_version())
                 return
 
             tag = info.get("tag") or "yeni sürüm"
-            wants = messagebox.askyesno(
+            if not messagebox.askyesno(
                 "Güncelleme",
                 "Yeni sürüm %s mevcut (şu an v%s).\nGüncellemek ister misiniz?" % (tag, current_version()),
-            )
-            if not wants:
+            ):
                 return
 
             if not is_appimage():
-                # AppImage değilse tarayıcıdan indirme öner
                 UpdateChecker.open_release_page(info)
-                messagebox.showinfo(
-                    "Güncelleme",
-                    "Yeni sürüm tarayıcıda açıldı. İndirip kurun.",
-                )
+                messagebox.showinfo("Güncelleme", "Yeni sürüm tarayıcıda açıldı. İndirip kurun.")
                 return
 
-            # Delta güncelleme dene
+            progress_win = tk.Toplevel(self.root)
+            progress_win.title("Güncelleme")
+            progress_win.transient(self.root)
+            progress_win.resizable(False, False)
+            progress_label = tk.Label(
+                progress_win,
+                text="Delta güncelleme indiriliyor...",
+                font=("Arial", 10),
+                padx=20,
+                pady=15,
+                wraplength=420,
+                justify="left",
+            )
+            progress_label.pack()
+
+            def progress_cb(text):
+                try:
+                    progress_label.config(text=text[:200])
+                except tk.TclError:
+                    pass
+
             def on_done(success, message):
+                try:
+                    progress_win.destroy()
+                except tk.TclError:
+                    pass
                 if success:
                     messagebox.showinfo("Güncelleme", message + "\nUygulamayı kapatıp yeni dosyayı çalıştırın.")
                 else:
-                    # Delta başarısızsa tarayıcıya düş
                     UpdateChecker.open_release_page(info)
-                    messagebox.showwarning(
-                        "Güncelleme",
-                        "%s\nTarayıcıdan indirme sayfası açıldı." % message,
-                    )
+                    messagebox.showwarning("Güncelleme", "%s\nTarayıcıdan indirme sayfası açıldı." % message)
 
-            checker.apply_delta_update(info, on_done=on_done)
-            messagebox.showinfo("Güncelleme", "Delta güncelleme indiriliyor, lütfen bekleyin...")
+            checker.apply_delta_update(info, on_done=on_done, progress_cb=progress_cb)

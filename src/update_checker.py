@@ -48,36 +48,25 @@ def is_newer(latest: str, current: str) -> bool:
     return _parse_version(latest) > _parse_version(current)
 
 
-def is_appimage() -> bool:
-    path = os.environ.get("APPIMAGE") or ""
-    if path.lower().endswith(".appimage"):
-        return True
-    exe = sys.executable or ""
-    return exe.lower().endswith(".appimage")
-
-
 def appimage_path() -> Optional[str]:
-    path = os.environ.get("APPIMAGE") or sys.executable
-    if path and path.lower().endswith(".appimage"):
-        return path
-    return None
+    path = os.environ.get("APPIMAGE") or sys.executable or ""
+    return path if path.lower().endswith(".appimage") else None
+
+
+def is_appimage() -> bool:
+    return appimage_path() is not None
 
 
 def fetch_latest_release(timeout: int = 15) -> Dict:
-    url = RELEASES_API
-    req = urllib.request.Request(url, headers={"User-Agent": "KelimeOgren/%s" % current_version()})
+    req = urllib.request.Request(
+        RELEASES_API, headers={"User-Agent": "KelimeOgren/%s" % current_version()}
+    )
     with urllib.request.urlopen(req, timeout=timeout) as response:
         data = json.load(response)
 
     assets = data.get("assets") or []
-    zsync_asset = None
-    appimage_asset = None
-    for asset in assets:
-        name = (asset.get("name") or "").lower()
-        if name.endswith(".zsync") and zsync_asset is None:
-            zsync_asset = asset
-        if name.endswith(".appimage") and appimage_asset is None:
-            appimage_asset = asset
+    zsync_asset = next((a for a in assets if (a.get("name") or "").endswith(".zsync")), None)
+    appimage_asset = next((a for a in assets if (a.get("name") or "").endswith(".AppImage")), None)
 
     return {
         "tag": data.get("tag_name") or "",
@@ -97,6 +86,23 @@ class UpdateChecker:
     def __init__(self, parent=None):
         self.parent = parent
 
+    def _notify(self, callback, *args):
+        try:
+            if self.parent is not None and hasattr(self.parent, "after"):
+                self.parent.after(0, lambda a=args: callback(*a))
+            else:
+                callback(*args)
+        except Exception:
+            try:
+                callback(*args)
+            except Exception:
+                pass
+
+    def _finish(self, on_done, success, message):
+        if on_done is None:
+            return
+        self._notify(on_done, success, message)
+
     def check_async(self, callback: Callable[[Dict], None]):
         def worker():
             try:
@@ -107,69 +113,77 @@ class UpdateChecker:
                     "info": info,
                     "current": current_version(),
                 }
-            except Exception as exc:  # ağ/JSON hataları
+            except Exception as exc:
                 logger.warning("Güncelleme denetimi başarısız: %s", exc)
                 result = {"ok": False, "error": str(exc)}
-            try:
-                if self.parent is not None and hasattr(self.parent, "after"):
-                    self.parent.after(0, lambda r=result: callback(r))
-                else:
-                    callback(result)
-            except Exception:
-                try:
-                    callback(result)
-                except Exception:
-                    pass
+            self._notify(callback, result)
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def apply_delta_update(self, info: Dict, on_done: Optional[Callable[[bool, str], None]] = None):
+    def apply_delta_update(self, info: Dict, on_done: Optional[Callable[[bool, str], None]] = None,
+                          progress_cb: Optional[Callable[[str], None]] = None):
         """zsync ile fark tabanlı güncelleme dener; sonuç on_done ile bildirilir."""
+        if not is_appimage():
+            self._finish(on_done, False, "Uygulama AppImage olarak çalışmıyor; elle indirme gerekir.")
+            return
+        zsync_url = info.get("zsync_url")
+        if not zsync_url:
+            self._finish(on_done, False, "Yayınlanan .zsync dosyası bulunamadı.")
+            return
+        zsync_bin = shutil.which("zsync")
+        if not zsync_bin:
+            self._finish(on_done, False, "zsync komutu bulunamadı. Lütfen AppImageUpdate/zsync kurun.")
+            return
 
         def worker():
             success = False
             message = ""
+            current = appimage_path()
+            output = (current or "KelimeOgren.AppImage") + ".new"
             try:
-                if not is_appimage():
-                    message = "Uygulama AppImage olarak çalışmıyor; elle indirme gerekir."
+                if os.path.exists(output):
+                    os.remove(output)
+            except OSError:
+                pass
+            try:
+                proc = subprocess.Popen(
+                    [zsync_bin, "-i", current, "-o", output, zsync_url],
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                )
+                collected = []
+                if proc.stdout is not None:
+                    for line in proc.stdout:
+                        line = line.rstrip("\r\n")
+                        if not line:
+                            continue
+                        collected.append(line)
+                        if progress_cb is not None:
+                            self._notify(progress_cb, line)
+                proc.wait(timeout=600)
+                if proc.returncode == 0 and os.path.exists(output) and os.path.getsize(output) > 0:
+                    try:
+                        os.chmod(output, 0o755)
+                    except OSError:
+                        pass
+                    success = True
+                    message = "Güncelleme indirildi: %s" % output
                 else:
-                    zsync_url = info.get("zsync_url")
-                    if not zsync_url:
-                        message = "Yayınlanan .zsync dosyası bulunamadı."
-                    else:
-                        zsync_bin = shutil.which("zsync")
-                        if not zsync_bin:
-                            message = "zsync komutu bulunamadı. Lütfen AppImageUpdate/zsync kurun."
-                        else:
-                            current = appimage_path()
-                            output = (current or "KelimeOgren.AppImage") + ".new"
-                            cmd = [zsync_bin, "-i", current, "-o", output, zsync_url]
-                            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
-                            if proc.returncode == 0 and os.path.exists(output) and os.path.getsize(output) > 0:
-                                try:
-                                    os.chmod(output, 0o755)
-                                except OSError:
-                                    pass
-                                success = True
-                                message = "Güncelleme indirildi: %s" % output
-                            else:
-                                err = (proc.stderr or proc.stdout or "").strip()
-                                message = "Delta güncelleme başarısız: %s" % (err or "bilinmeyen hata")
+                    try:
+                        if os.path.exists(output):
+                            os.remove(output)
+                    except OSError:
+                        pass
+                    message = "Delta güncelleme başarısız: %s" % ("\n".join(collected).strip() or "bilinmeyen hata")
             except Exception as exc:
                 logger.warning("Delta güncelleme hatası: %s", exc)
+                try:
+                    if os.path.exists(output):
+                        os.remove(output)
+                except OSError:
+                    pass
                 message = "Delta güncelleme hatası: %s" % exc
 
-            if on_done is not None:
-                try:
-                    if self.parent is not None and hasattr(self.parent, "after"):
-                        self.parent.after(0, lambda s=success, m=message: on_done(s, m))
-                    else:
-                        on_done(success, message)
-                except Exception:
-                    try:
-                        on_done(success, message)
-                    except Exception:
-                        pass
+            self._finish(on_done, success, message)
 
         threading.Thread(target=worker, daemon=True).start()
 
@@ -181,4 +195,3 @@ class UpdateChecker:
                 webbrowser.open(url)
             except Exception as exc:
                 logger.warning("Tarayıcı açılamadı: %s", exc)
-        return None
