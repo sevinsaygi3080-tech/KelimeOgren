@@ -146,19 +146,12 @@ if [[ -n "$REMOTE_TAG_COMMIT" && "$REMOTE_TAG_COMMIT" != "$HEAD_COMMIT" ]]; then
     exit 1
 fi
 
-for cmd in git docker dpkg-deb sha256sum curl python3 timeout flock df; do
+for cmd in git docker dpkg-deb sha256sum curl python3 timeout df; do
     command -v "$cmd" >/dev/null 2>&1 || {
         echo "HATA: Gerekli komut yok: $cmd" >&2
         exit 1
     }
 done
-
-LOCK_FILE="${TMPDIR:-/tmp}/kelimeogren-release-${OWNER}-${REPO}-${TAG}.lock"
-exec 9>"$LOCK_FILE"
-if ! flock -n 9; then
-    echo "HATA: Bu sürüm için başka bir release betiği çalışıyor: $LOCK_FILE" >&2
-    exit 1
-fi
 
 if (( ! SKIP_UPLOAD )); then
     TOKEN="${GITHUB_TOKEN:-${GH_TOKEN:-}}"
@@ -189,7 +182,7 @@ fi
 
 if (( ! SKIP_BUILD )); then
     # Derlemeden önce yeterli disk alanı olduğundan emin ol.
-    MIN_DISK_BYTES="${MIN_DISK_BYTES:-2147483648}"
+    MIN_DISK_BYTES=2147483648
     AVAILABLE_BYTES="$(df -B1 "$ROOT" | awk 'NR==2 { print $4 }')"
     if [[ -z "$AVAILABLE_BYTES" || "$AVAILABLE_BYTES" -lt "$MIN_DISK_BYTES" ]]; then
         echo "HATA: Yetersiz disk alanı. Gerekli: $((MIN_DISK_BYTES / 1024 / 1024)) MB, mevcut: $((AVAILABLE_BYTES / 1024 / 1024)) MB." >&2
@@ -252,10 +245,8 @@ echo "=== Checksum ==="
 sha256sum "$APPIMAGE" > "$SHA"
 sha256sum "$DEB" > "$DEB_SHA"
 
-CHECKSUM_PAIRS=("$APPIMAGE:$SHA" "$DEB:$DEB_SHA")
-
 echo "=== Checksum dosyaları doğrulanıyor ==="
-for pair in "${CHECKSUM_PAIRS[@]}"; do
+for pair in "$APPIMAGE:$SHA" "$DEB:$DEB_SHA"; do
     file="${pair%%:*}"
     shafile="${pair##*:}"
     [[ -f "$shafile" ]] || { echo "HATA: Checksum dosyası yok: $shafile" >&2; exit 1; }
