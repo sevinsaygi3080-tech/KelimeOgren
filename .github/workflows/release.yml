@@ -126,7 +126,7 @@ jobs:
           docker run --rm -e DEB_NAME="$DEB_NAME" -v "$PWD:/work:ro" ubuntu:22.04 bash -lc '
             set -euo pipefail
             apt-get update -qq
-            apt-get install -y -qq --no-install-recommends ca-certificates >/dev/null
+            apt-get install -y -qq --no-install-recommends ca-certificates python3 >/dev/null
             dpkg -i "/work/$DEB_NAME"
             command -v kelimeogren
             set +e
