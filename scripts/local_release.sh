@@ -179,7 +179,7 @@ if good:
 
     while IFS= read -r id; do
         [[ -n $id && $id != GOOD ]] || continue
-        curl -fsS -X DELETE "${AUTH[@]}" "${API}/assets/${id}" >/dev/null 2>&1 || true
+        curl -fsS -X DELETE "${AUTH[@]}" "${API}/releases/assets/${id}" >/dev/null 2>&1 || true
     done <<<"$ids"
 
     echo "Yükleniyor: $name"
@@ -221,7 +221,7 @@ for a in json.load(sys.stdin):
         print(a.get("id"))' "$name" "$expected_size" |
             while IFS= read -r id; do
                 [[ -n $id ]] || continue
-                curl -fsS -X DELETE "${AUTH[@]}" "${API}/assets/${id}" >/dev/null 2>&1 || true
+                curl -fsS -X DELETE "${AUTH[@]}" "${API}/releases/assets/${id}" >/dev/null 2>&1 || true
             done
         sleep $((attempt * 5))
     done
