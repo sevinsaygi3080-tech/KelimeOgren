@@ -219,6 +219,7 @@ def _run_update(monkeypatch, asset_url="https://x/app.AppImage", download_error=
             raise verify_error
 
     monkeypatch.setattr("src.update_checker._verify_sha256", fake_verify)
+    monkeypatch.setattr("src.update_checker._verify_signature", lambda path, url: None)
 
     monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: asset_url)
     monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
@@ -296,6 +297,7 @@ def test_apply_move_failure(monkeypatch):
     assert res["replaced"] == []
 
 
+
 # --- SHA-256 doğrulaması ----------------------------------------------------
 
 
@@ -346,6 +348,98 @@ def test_verify_sha256_rejects_mismatch_and_missing_url(tmp_path, monkeypatch):
         update_checker._verify_sha256(str(target), "https://x/app.sha256")
     with pytest.raises(ValueError):
         update_checker._verify_sha256(str(target), None)
+
+
+def test_verify_signature_accepts_valid(tmp_path, monkeypatch):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    target = tmp_path / "app.AppImage"
+    target.write_bytes(b"content")
+    private_key = Ed25519PrivateKey.generate()
+    signature = private_key.sign(b"content")
+    monkeypatch.setattr(
+        update_checker,
+        "_UPDATE_SIGNING_PUBLIC_KEY",
+        private_key.public_key().public_bytes_raw(),
+    )
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return signature
+
+    monkeypatch.setattr(update_checker, "_open_url", lambda url, timeout=30: FakeResponse())
+    update_checker._verify_signature(str(target), "https://x/app.AppImage.sig")
+
+
+def test_verify_signature_rejects_bad_signature(tmp_path, monkeypatch):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    target = tmp_path / "app.AppImage"
+    target.write_bytes(b"content")
+    private_key = Ed25519PrivateKey.generate()
+    signature = private_key.sign(b"other")
+    monkeypatch.setattr(
+        update_checker,
+        "_UPDATE_SIGNING_PUBLIC_KEY",
+        private_key.public_key().public_bytes_raw(),
+    )
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return signature
+
+    monkeypatch.setattr(update_checker, "_open_url", lambda url, timeout=30: FakeResponse())
+    with pytest.raises(ValueError):
+        update_checker._verify_signature(str(target), "https://x/app.AppImage.sig")
+
+
+def test_apply_signature_failure_blocks_install(monkeypatch):
+    def fake_verify(path, url):
+        raise ValueError("İmza doğrulanamadı")
+
+    results = {}
+
+    class SyncThread:
+        def __init__(self, target=None, daemon=None):
+            self.target = target
+
+        def start(self):
+            if self.target:
+                self.target()
+
+    monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
+    monkeypatch.setattr(
+        "src.update_checker._download_file",
+        lambda url, dest, timeout=600: open(dest, "wb").write(b"x"),
+    )
+    monkeypatch.setattr("src.update_checker._verify_sha256", lambda path, url: None)
+    monkeypatch.setattr("src.update_checker._verify_signature", fake_verify)
+    monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: "https://x/app.AppImage")
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
+    monkeypatch.setattr("src.update_checker.appimage_path", lambda: _BASE)
+    monkeypatch.setattr("src.update_checker.os.replace", lambda *a, **k: None)
+    monkeypatch.setattr("src.update_checker.os.remove", lambda *a, **k: None)
+
+    checker = update_checker.UpdateChecker(parent=None)
+    checker.apply_update(
+        {"asset_url": "https://x/app.AppImage", "sha256_url": "https://x/app.sha256"},
+        on_done=lambda success, message: results.update(success=success, message=message),
+    )
+    assert results["success"] is False
+    assert "doğrulanamadı" in results["message"]
 
 
 # --- check_async -------------------------------------------------------------

@@ -129,9 +129,17 @@ class MainApp(
 
     def run(self):
         try:
-            from .update_checker import startup_health_check
+            from .update_checker import rollback_did_occur, startup_health_check
 
             startup_health_check()
+            if rollback_did_occur():
+                try:
+                    messagebox.showinfo(
+                        "Güncelleme",
+                        "Güncelleme başarısız oldu; önceki sürüme dönüldü.",
+                    )
+                except Exception:  # nosec B110
+                    pass
         except Exception as exc:
             logger.error("Başlatma anı sağlık kontrolü hatası: %s", exc)
         self.root.mainloop()

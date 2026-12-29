@@ -5,8 +5,10 @@ SHA-256 ile doğrular ve atomik taşıma uygular.
 Ağ hataları sessizce ele alınır; uygulama çalışmaya devam eder.
 """
 
+import base64
 import hashlib
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -20,6 +22,9 @@ from typing import Callable, Dict, Optional
 
 from .common import logger
 
+# Yayın imzasını doğrulamak için gömülü Ed25519 açık anahtar.
+_UPDATE_SIGNING_PUBLIC_KEY = base64.b64decode("KgCitX5j65fMqfEK5o3CRajKTSbh2H21v5XaSbZbvXQ=")
+
 GITHUB_OWNER = "sevinsaygi3080-tech"
 GITHUB_REPO = "KelimeOgren"
 RELEASES_API = "https://api.github.com/repos/%s/%s/releases/latest" % (GITHUB_OWNER, GITHUB_REPO)
@@ -32,16 +37,8 @@ def current_version() -> str:
 
 
 def _parse_version(value: str):
-    value = (value or "").strip().lstrip("vV")
-    parts = []
-    for chunk in value.split("."):
-        digits = ""
-        for ch in chunk:
-            if ch.isdigit():
-                digits += ch
-            else:
-                break
-        parts.append(int(digits) if digits else 0)
+    digits = re.findall(r"\d+", value or "")
+    parts = [int(x) for x in digits[:3]]
     while len(parts) < 3:
         parts.append(0)
     return tuple(parts[:3])
@@ -148,10 +145,53 @@ def _verify_sha256(path: str, sha256_url: Optional[str]) -> None:
         raise ValueError("SHA-256 eşleşmiyor: beklenen %s, bulunan %s" % (expected, actual))
 
 
+def _decode_signature(data: bytes) -> bytes:
+    if len(data) == 64:
+        return data
+    text = data.decode("utf-8", "replace").strip()
+    try:
+        return base64.b64decode(text, validate=True)
+    except Exception:
+        pass
+    try:
+        return bytes.fromhex(text)
+    except ValueError:
+        raise ValueError("İmza dosyası geçersiz")
+
+
+def _verify_signature(path: str, signature_url: Optional[str]) -> None:
+    if not signature_url:
+        raise ValueError("Yayınlanan imza dosyası bulunamadı")
+    with _open_url(signature_url, timeout=30) as response:
+        signature = _decode_signature(response.read())
+    if len(signature) != 64:
+        raise ValueError("İmza uzunluğu geçersiz")
+    with open(path, "rb") as fh:
+        payload = fh.read()
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+        Ed25519PublicKey.from_public_bytes(_UPDATE_SIGNING_PUBLIC_KEY).verify(signature, payload)
+    except Exception as exc:
+        raise ValueError("İmza doğrulanamadı: %s" % exc)
 
 
 
 
+
+
+
+
+def _can_install_in_place(current: str) -> bool:
+    return (
+        bool(current)
+        and not sys.platform.startswith("win")
+        and os.path.isfile(current)
+        and not current.lower().endswith((".py", "python", "python3"))
+    )
+
+
+PRIMARY_DOWNLOAD_RETRIES = 3
 
 
 def _install_in_place(tmp_output: str, current: str):
@@ -187,10 +227,12 @@ def _rollback_to_previous(current: Optional[str] = None) -> bool:
     old_path = current + ".old"
     if not os.path.exists(old_path):
         return False
+    global _rollback_occurred
     try:
         os.replace(old_path, current)
     except OSError:
         return False
+    _rollback_occurred = True
     try:
         if os.path.exists(current + ".pending"):
             os.remove(current + ".pending")
@@ -199,42 +241,17 @@ def _rollback_to_previous(current: Optional[str] = None) -> bool:
     return True
 
 
-rollback_to_previous = _rollback_to_previous
+_rollback_occurred = False
 
 
-def _startup_health_check(path: Optional[str] = None) -> bool:
-    """Yeni sürümün başlangıçta (smoke test) açılıp açılmadığını denetler.
+def rollback_did_occur() -> bool:
+    return _rollback_occurred
 
-    path verilmezse mevcut çalıştırılabilir için başlatma anı sağlık kontrolü yapar:
-    bekleyen güncelleme varsa smoke test eder; başarısızsa geri alır.
-    """
-    if not path:
-        current = appimage_path() or sys.executable or ""
-        if not current:
-            return True
-        pending = current + ".pending"
-        old_path = current + ".old"
-        if os.path.exists(pending):
-            if not _startup_health_check(current):
-                return _rollback_to_previous(current)
-            # Başarılı: işaretleyicileri ve yedeği temizle.
-            for marker in (pending, old_path):
-                try:
-                    if os.path.exists(marker):
-                        os.remove(marker)
-                except OSError:
-                    pass
-            return True
-        if os.path.exists(old_path):
-            # Güncelleme başarılı; eski sürümü temizle.
-            try:
-                os.remove(old_path)
-            except OSError:
-                pass
-        return True
+
+def _smoke_test(path: str) -> bool:
+    """Verilen çalıştırılabilirin `--version` ile açılıp açılmadığını denetler."""
     if not os.path.exists(path) or os.path.getsize(path) <= 0:
         return False
-
     try:
         result = subprocess.run(
             [path, "--version"],
@@ -247,12 +264,37 @@ def _startup_health_check(path: Optional[str] = None) -> bool:
         return False
     except Exception:
         return False
-    rc = getattr(result, "returncode", 1)
-    # Sinyal/çökme: bozuk güncelleme.
-    return rc >= 0
+    # Sinyal/çökme (negatif kod) bozuk güncellemeyi işaret eder.
+    return getattr(result, "returncode", 1) >= 0
 
 
-startup_health_check = _startup_health_check
+def startup_health_check() -> bool:
+    """Açılış anı sağlık kontrolü: bekleyen güncelleme varsa smoke test eder."""
+    global _rollback_occurred
+    _rollback_occurred = False
+    current = appimage_path() or sys.executable or ""
+    if not current:
+        return True
+    pending = current + ".pending"
+    old_path = current + ".old"
+    if os.path.exists(pending):
+        if not _smoke_test(current):
+            return _rollback_to_previous(current)
+        # Başarılı: işaretleyicileri ve yedeği temizle.
+        for marker in (pending, old_path):
+            try:
+                if os.path.exists(marker):
+                    os.remove(marker)
+            except OSError:
+                pass
+        return True
+    if os.path.exists(old_path):
+        # Güncelleme başarılı; eski sürümü temizle.
+        try:
+            os.remove(old_path)
+        except OSError:
+            pass
+    return True
 
 
 
@@ -369,6 +411,10 @@ class UpdateChecker:
         else:
             sha256_url = info.get("sha256_url")
 
+        signature_url = info.get("signature_url") or info.get("sig_url")
+        if not signature_url:
+            signature_url = asset_url + ".sig"
+
         current = appimage_path()
         if not current:
             current = sys.executable or ""
@@ -385,63 +431,73 @@ class UpdateChecker:
         def worker():
             success = False
             message = ""
-            for path in cleanup_paths:
-                try:
-                    if os.path.exists(path):
-                        os.remove(path)
-                except OSError:
-                    pass
-            try:
-                _download_file(asset_url, tmp_output, timeout=600)
-                if not _has_content(tmp_output):
-                    raise OSError("indirilen dosya boş veya eksik")
-                try:
-                    _verify_sha256(tmp_output, sha256_url)
-                except Exception as verify_exc:
-                    success = False
-                    message = "Güncelleme doğrulanamadı (SHA-256): %s" % verify_exc
-                else:
-                    try:
-                        os.chmod(tmp_output, 0o755)
-                    except OSError:
-                        pass
-                    can_install = (
-                        bool(current)
-                        and not sys.platform.startswith("win")
-                        and os.path.isfile(current)
-                        and not current.lower().endswith((".py", "python", "python3"))
-                    )
-                    if can_install:
-                        success, message = _install_in_place(tmp_output, current)
-                    else:
-                        try:
-                            os.replace(tmp_output, output)
-                        except OSError as move_exc:
-                            success = False
-                            message = "Güncelleme taşınamadı: %s" % move_exc
-                        else:
-                            success = True
-                            message = "Güncelleme indirildi: %s" % output
-            except Exception as exc:
-                logger.warning("Güncelleme indirme hatası: %s", exc)
-                success = False
-                if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
-                    message = "Ağ hatası: %s" % exc
-                else:
-                    message = "Güncelleme indirme hatası: %s" % exc
-            finally:
-                for path in cleanup_paths[1:]:
+            last_exc = None
+            # Birincil adres birkaç kez denenir.
+            attempts = [(asset_url, sha256_url)] * PRIMARY_DOWNLOAD_RETRIES
+            for cand_url, cand_sha in attempts:
+                for path in cleanup_paths:
                     try:
                         if os.path.exists(path):
                             os.remove(path)
                     except OSError:
                         pass
-                if not success:
+                try:
+                    _download_file(cand_url, tmp_output, timeout=600)
+                    if not _has_content(tmp_output):
+                        raise OSError("indirilen dosya boş veya eksik")
                     try:
-                        if os.path.exists(output):
-                            os.remove(output)
-                    except OSError:
-                        pass
+                        _verify_sha256(tmp_output, cand_sha)
+                        _verify_signature(tmp_output, signature_url)
+                    except Exception as verify_exc:
+                        success = False
+                        message = "Güncelleme doğrulanamadı (SHA-256): %s" % verify_exc
+                        last_exc = verify_exc
+                    else:
+                        try:
+                            os.chmod(tmp_output, 0o755)
+                        except OSError:
+                            pass
+                        can_install = _can_install_in_place(current)
+                        if can_install:
+                            ok, msg = _install_in_place(tmp_output, current)
+                        else:
+                            try:
+                                os.replace(tmp_output, output)
+                            except OSError as move_exc:
+                                ok, msg = False, "Güncelleme taşınamadı: %s" % move_exc
+                            else:
+                                ok, msg = True, "Güncelleme indirildi: %s" % output
+                        if ok:
+                            success = True
+                            message = msg
+                        else:
+                            success = False
+                            message = msg
+                except Exception as exc:
+                    logger.warning("Güncelleme indirme hatası: %s", exc)
+                    last_exc = exc
+                    if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
+                        message = "Ağ hatası: %s" % exc
+                    else:
+                        message = "Güncelleme indirme hatası: %s" % exc
+                finally:
+                    for path in cleanup_paths[1:]:
+                        try:
+                            if os.path.exists(path):
+                                os.remove(path)
+                        except OSError:
+                            pass
+                    if not success:
+                        try:
+                            if os.path.exists(output):
+                                os.remove(output)
+                        except OSError:
+                            pass
+                if success:
+                    break
+
+            if not success and message == "" and last_exc is not None:
+                message = "Güncelleme indirme hatası: %s" % last_exc
 
             self._finish(on_done, success, message)
 
