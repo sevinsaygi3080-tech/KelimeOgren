@@ -1,6 +1,5 @@
 """Kelime Öğren - uygulama içi güncelleme denetimi arayüzü (mixin)."""
 
-import os
 import subprocess  # nosec B404
 import sys
 import tkinter as tk
