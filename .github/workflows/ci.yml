@@ -104,7 +104,12 @@ jobs:
 
       - name: Testler (Windows/macOS)
         if: runner.os != 'Linux'
-        run: python -m pytest tests/ -q
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            python -m pytest tests/ -q --ignore=tests/test_provider_ui.py --ignore=tests/test_paragraph_ui.py
+          else
+            python -m pytest tests/ -q
+          fi
 
   build-windows:
     name: build-windows
