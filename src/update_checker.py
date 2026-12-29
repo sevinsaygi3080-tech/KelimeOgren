@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import threading
 import urllib.error
@@ -148,6 +149,113 @@ def _verify_sha256(path: str, sha256_url: Optional[str]) -> None:
 
 
 
+
+
+
+
+
+def _install_in_place(tmp_output: str, current: str):
+    """Yeni sürümü yerinde kurar; (başarı, mesaj) döner."""
+    old_path = current + ".old"
+    try:
+        if os.path.exists(old_path):
+            os.remove(old_path)
+        os.replace(current, old_path)
+        os.replace(tmp_output, current)
+    except OSError as exc:
+        try:
+            if (not os.path.exists(current)
+                    and os.path.exists(old_path)):
+                os.replace(old_path, current)
+        except OSError:
+            pass
+        return False, "Güncelleme kurulamadı: %s" % exc
+    try:
+        with open(current + ".pending", "w"):
+            pass
+    except OSError:
+        pass
+    return True, "Güncelleme kuruldu: %s" % current
+
+
+def _rollback_to_previous(current: Optional[str] = None) -> bool:
+    """Önceki sürüme geri döner (.old varsa)."""
+    if not current:
+        current = appimage_path() or sys.executable or ""
+    if not current:
+        return False
+    old_path = current + ".old"
+    if not os.path.exists(old_path):
+        return False
+    try:
+        os.replace(old_path, current)
+    except OSError:
+        return False
+    try:
+        if os.path.exists(current + ".pending"):
+            os.remove(current + ".pending")
+    except OSError:
+        pass
+    return True
+
+
+rollback_to_previous = _rollback_to_previous
+
+
+def _startup_health_check(path: Optional[str] = None) -> bool:
+    """Yeni sürümün başlangıçta (smoke test) açılıp açılmadığını denetler.
+
+    path verilmezse mevcut çalıştırılabilir için başlatma anı sağlık kontrolü yapar:
+    bekleyen güncelleme varsa smoke test eder; başarısızsa geri alır.
+    """
+    if not path:
+        current = appimage_path() or sys.executable or ""
+        if not current:
+            return True
+        pending = current + ".pending"
+        old_path = current + ".old"
+        if os.path.exists(pending):
+            if not _startup_health_check(current):
+                return _rollback_to_previous(current)
+            # Başarılı: işaretleyicileri ve yedeği temizle.
+            for marker in (pending, old_path):
+                try:
+                    if os.path.exists(marker):
+                        os.remove(marker)
+                except OSError:
+                    pass
+            return True
+        if os.path.exists(old_path):
+            # Güncelleme başarılı; eski sürümü temizle.
+            try:
+                os.remove(old_path)
+            except OSError:
+                pass
+        return True
+    if not os.path.exists(path) or os.path.getsize(path) <= 0:
+        return False
+
+    try:
+        result = subprocess.run(
+            [path, "--version"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=30,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    except Exception:
+        return False
+    rc = getattr(result, "returncode", 1)
+    # Sinyal/çökme: bozuk güncelleme.
+    return rc >= 0
+
+
+startup_health_check = _startup_health_check
+
+
+
 def fetch_latest_release(timeout: int = 15) -> Dict:
     with _open_url(RELEASES_API, timeout=timeout) as response:
         data = json.load(response)
@@ -250,12 +358,6 @@ class UpdateChecker:
         """Yayın varlığını HTTPS üzerinden indirir, SHA-256 ile doğrular ve atomik taşır."""
         asset_url = preferred_asset_url(info)
         if not asset_url:
-            for key in ("asset_url", "download_url", "url", "appimage_url", "deb_url", "windows_url"):
-                candidate = info.get(key)
-                if candidate:
-                    asset_url = candidate
-                    break
-        if not asset_url:
             self._finish(on_done, False, "Yayınlanan güncelleme varlığı bulunamadı.")
             return
 
@@ -278,19 +380,11 @@ class UpdateChecker:
             current = name or "KelimeOgren-update"
         output = current + ".new"
         tmp_output = output + ".download"
-        backup_output = output + ".bak"
-        cleanup_paths = (tmp_output, tmp_output + ".part")
+        cleanup_paths = (output, tmp_output, tmp_output + ".part")
 
         def worker():
             success = False
             message = ""
-            try:
-                if os.path.exists(backup_output):
-                    os.remove(backup_output)
-                if os.path.exists(output):
-                    os.replace(output, backup_output)
-            except OSError:
-                pass
             for path in cleanup_paths:
                 try:
                     if os.path.exists(path):
@@ -311,18 +405,23 @@ class UpdateChecker:
                         os.chmod(tmp_output, 0o755)
                     except OSError:
                         pass
-                    try:
-                        os.replace(tmp_output, output)
-                        success = True
-                        message = "Güncelleme indirildi: %s" % output
+                    can_install = (
+                        bool(current)
+                        and not sys.platform.startswith("win")
+                        and os.path.isfile(current)
+                        and not current.lower().endswith((".py", "python", "python3"))
+                    )
+                    if can_install:
+                        success, message = _install_in_place(tmp_output, current)
+                    else:
                         try:
-                            if os.path.exists(backup_output):
-                                os.remove(backup_output)
-                        except OSError:
-                            pass
-                    except OSError as move_exc:
-                        success = False
-                        message = "Güncelleme taşınamadı: %s" % move_exc
+                            os.replace(tmp_output, output)
+                        except OSError as move_exc:
+                            success = False
+                            message = "Güncelleme taşınamadı: %s" % move_exc
+                        else:
+                            success = True
+                            message = "Güncelleme indirildi: %s" % output
             except Exception as exc:
                 logger.warning("Güncelleme indirme hatası: %s", exc)
                 success = False
@@ -331,7 +430,7 @@ class UpdateChecker:
                 else:
                     message = "Güncelleme indirme hatası: %s" % exc
             finally:
-                for path in cleanup_paths:
+                for path in cleanup_paths[1:]:
                     try:
                         if os.path.exists(path):
                             os.remove(path)
@@ -339,19 +438,14 @@ class UpdateChecker:
                         pass
                 if not success:
                     try:
-                        if os.path.exists(backup_output) and not os.path.exists(output):
-                            os.replace(backup_output, output)
-                        elif os.path.exists(backup_output):
-                            os.remove(backup_output)
+                        if os.path.exists(output):
+                            os.remove(output)
                     except OSError:
                         pass
 
             self._finish(on_done, success, message)
 
         threading.Thread(target=worker, daemon=True).start()
-
-    # Geriye dönük takma ad
-    apply_delta_update = apply_update
 
     @staticmethod
     def _open_in_browser(url: Optional[str]) -> None:

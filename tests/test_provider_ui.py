@@ -19,6 +19,7 @@ if ROOT not in sys.path:
 from src.ai_providers import FALLBACK_PROVIDER_NOTICE
 from src.table_viewer import EnhancedTableViewer
 from src.ui_provider_settings import UiProviderSettingsMixin
+from src.ui_updates import UiUpdatesMixin
 
 
 def _walk(widget):
@@ -451,3 +452,38 @@ class TestFallbackProviderWarningScreens(_TkTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestUpdateRestartPrompt(_TkTestCase):
+    def _make(self):
+        class Dummy(UiUpdatesMixin):
+            def __init__(self, root):
+                self.root = root
+                self._restarted = False
+
+            def _restart_after_update(self):
+                self._restarted = True
+
+        return Dummy(self.root)
+
+    def test_in_place_message_offers_restart(self):
+        import tkinter as tk
+        from tkinter import messagebox
+
+        dummy = self._make()
+        with patch.object(messagebox, "askyesno", return_value=True) as ask, \
+             patch.object(messagebox, "showinfo") as info:
+            dummy._handle_update_done(None, {}, True, "Güncelleme kuruldu: /tmp/app")
+        self.assertTrue(dummy._restarted)
+        ask.assert_called_once()
+
+    def test_staged_message_does_not_offer_restart(self):
+        import tkinter as tk
+        from tkinter import messagebox
+
+        dummy = self._make()
+        with patch.object(messagebox, "askyesno", return_value=True) as ask, \
+             patch.object(messagebox, "showinfo") as info:
+            dummy._handle_update_done(None, {}, True, "Güncelleme indirildi: /tmp/app.new")
+        self.assertFalse(dummy._restarted)
+        ask.assert_not_called()

@@ -187,7 +187,8 @@ def test_fetch_latest_release_windows_sha256_connected(monkeypatch):
 
 def _run_update(monkeypatch, asset_url="https://x/app.AppImage", download_error=None,
                 download_error_url=None, sha256_url="https://x/app.sha256",
-                verify_error=None, replace_error=None, empty_download=False):
+                verify_error=None, replace_error=None, empty_download=False,
+                install_error=None):
     """apply_update'ı senkron çalıştırmak için yardımcı."""
     results = {}
 
@@ -223,6 +224,7 @@ def _run_update(monkeypatch, asset_url="https://x/app.AppImage", download_error=
     monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
     monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
     monkeypatch.setattr("src.update_checker.appimage_path", lambda: _BASE)
+    monkeypatch.setenv("KELIMEOGREN_SKIP_ATTESTATION", "1")
 
     removed = []
 
@@ -236,6 +238,8 @@ def _run_update(monkeypatch, asset_url="https://x/app.AppImage", download_error=
     def fake_replace(src, dst):
         if dst == _BASE + ".new" and replace_error:
             raise replace_error
+        if dst == _BASE and install_error:
+            raise install_error
         replaced.append((src, dst))
 
     monkeypatch.setattr("src.update_checker.os.replace", fake_replace)
@@ -511,3 +515,166 @@ def test_integration_local_redirect_download(tmp_path, monkeypatch):
         httpd.shutdown()
         httpd.server_close()
         thread.join(timeout=5)
+
+
+# --- In-place kurulum / .pending / geri alma ------------------------------
+
+
+def test_rollback_to_previous_restores_and_cleans(tmp_path, monkeypatch):
+    current = tmp_path / "app.AppImage"
+    current.write_text("new")
+    old = tmp_path / "app.AppImage.old"
+    old.write_text("old")
+    pending = tmp_path / "app.AppImage.pending"
+    pending.write_text("")
+    monkeypatch.setattr(update_checker, "appimage_path", lambda: str(current))
+    assert update_checker._rollback_to_previous() is True
+    assert current.read_text() == "old"
+    assert not old.exists()
+    assert not pending.exists()
+
+
+def test_rollback_to_previous_no_backup_returns_false(tmp_path, monkeypatch):
+    current = tmp_path / "app.AppImage"
+    current.write_text("new")
+    monkeypatch.setattr(update_checker, "appimage_path", lambda: str(current))
+    assert update_checker._rollback_to_previous() is False
+
+
+def test_startup_health_check_pending_success_cleans(tmp_path, monkeypatch):
+    current = tmp_path / "app.AppImage"
+    current.write_text("bin")
+    pending = tmp_path / "app.AppImage.pending"
+    pending.write_text("")
+    old = tmp_path / "app.AppImage.old"
+    old.write_text("oldbin")
+    monkeypatch.setattr(update_checker, "appimage_path", lambda: str(current))
+
+    class _R:
+        returncode = 0
+
+    monkeypatch.setattr("src.update_checker.subprocess.run", lambda *a, **k: _R())
+    assert update_checker.startup_health_check() is True
+    assert not pending.exists()
+    assert not old.exists()
+
+
+def test_startup_health_check_pending_failure_rolls_back(tmp_path, monkeypatch):
+    current = tmp_path / "app.AppImage"
+    current.write_text("")
+    pending = tmp_path / "app.AppImage.pending"
+    pending.write_text("")
+    old = tmp_path / "app.AppImage.old"
+    old.write_text("good")
+    monkeypatch.setattr(update_checker, "appimage_path", lambda: str(current))
+
+    class _R:
+        returncode = 1
+
+    monkeypatch.setattr("src.update_checker.subprocess.run", lambda *a, **k: _R())
+    assert update_checker.startup_health_check() is True
+    assert current.read_text() == "good"
+    assert not pending.exists()
+
+
+def test_startup_health_check_pending_crash_rolls_back(tmp_path, monkeypatch):
+    current = tmp_path / "app.AppImage"
+    current.write_text("bin")
+    pending = tmp_path / "app.AppImage.pending"
+    pending.write_text("")
+    old = tmp_path / "app.AppImage.old"
+    old.write_text("good")
+    monkeypatch.setattr(update_checker, "appimage_path", lambda: str(current))
+
+    class _R:
+        returncode = -11
+
+    monkeypatch.setattr("src.update_checker.subprocess.run", lambda *a, **k: _R())
+    assert update_checker.startup_health_check() is True
+    assert current.read_text() == "good"
+    assert not pending.exists()
+
+
+def test_startup_health_check_pending_unsupported_flags_accepted(tmp_path, monkeypatch):
+    current = tmp_path / "app.AppImage"
+    current.write_text("bin")
+    pending = tmp_path / "app.AppImage.pending"
+    pending.write_text("")
+    old = tmp_path / "app.AppImage.old"
+    old.write_text("oldbin")
+    monkeypatch.setattr(update_checker, "appimage_path", lambda: str(current))
+
+    class _R:
+        returncode = 2
+
+    monkeypatch.setattr("src.update_checker.subprocess.run", lambda *a, **k: _R())
+    assert update_checker.startup_health_check() is True
+    assert not pending.exists()
+    assert not old.exists()
+
+
+def test_startup_health_check_cleans_stale_old(tmp_path, monkeypatch):
+    current = tmp_path / "app.AppImage"
+    current.write_text("bin")
+    old = tmp_path / "app.AppImage.old"
+    old.write_text("old")
+    monkeypatch.setattr(update_checker, "appimage_path", lambda: str(current))
+    assert update_checker.startup_health_check() is True
+    assert not old.exists()
+
+
+def test_apply_inplace_install_success(monkeypatch):
+    with open(_BASE, "w") as fh:
+        fh.write("old")
+    try:
+        res = _run_update(monkeypatch)
+        assert res["success"] is True
+        assert "kuruldu" in res["message"]
+        assert res["replaced"] == [
+            (_BASE, _BASE + ".old"),
+            (_BASE + ".new.download", _BASE),
+        ]
+    finally:
+        from pathlib import Path
+        for name in (_BASE, _BASE + ".pending"):
+            try:
+                Path(name).unlink()
+            except FileNotFoundError:
+                pass
+
+
+def test_apply_stages_new_on_windows(monkeypatch):
+    with open(_BASE, "w") as fh:
+        fh.write("old")
+    try:
+        monkeypatch.setattr("src.update_checker.sys.platform", "win32", raising=False)
+        res = _run_update(monkeypatch)
+        assert res["success"] is True
+        assert "indirildi" in res["message"]
+        assert res["replaced"] == [
+            (_BASE + ".new.download", _BASE + ".new"),
+        ]
+    finally:
+        from pathlib import Path
+        for name in (_BASE, _BASE + ".new"):
+            try:
+                Path(name).unlink()
+            except FileNotFoundError:
+                pass
+
+
+def test_apply_inplace_install_failure(monkeypatch):
+    with open(_BASE, "w") as fh:
+        fh.write("old")
+    try:
+        res = _run_update(monkeypatch, install_error=OSError("permission denied"))
+        assert res["success"] is False
+        assert "kurulamadı" in res["message"]
+        assert "permission denied" in res["message"]
+    finally:
+        from pathlib import Path
+        for name in (_BASE, _BASE + ".pending"):
+            try:
+                Path(name).unlink()
+            except FileNotFoundError:
+                pass

@@ -128,5 +128,11 @@ class MainApp(
 
 
     def run(self):
+        try:
+            from .update_checker import startup_health_check
+
+            startup_health_check()
+        except Exception as exc:
+            logger.error("Başlatma anı sağlık kontrolü hatası: %s", exc)
         self.root.mainloop()
 

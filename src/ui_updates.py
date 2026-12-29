@@ -1,10 +1,14 @@
 """Kelime Öğren - uygulama içi güncelleme denetimi arayüzü (mixin)."""
 
+import os
+import subprocess  # nosec B404
+import sys
 import tkinter as tk
 from tkinter import messagebox
 
 from .update_checker import (
     UpdateChecker,
+    appimage_path,
     current_version,
     installed_package_type,
     is_appimage,
@@ -66,14 +70,45 @@ class UiUpdatesMixin:
             ).pack()
 
             def on_done(success, message):
-                try:
-                    progress_win.destroy()
-                except tk.TclError:
-                    pass
-                if success:
-                    messagebox.showinfo("Güncelleme", message + "\nUygulamayı kapatıp yeni dosyayı çalıştırın.")
-                else:
-                    UpdateChecker.open_release_page(info)
-                    messagebox.showwarning("Güncelleme", "%s\nTarayıcıdan indirme sayfası açıldı." % message)
+                self._handle_update_done(progress_win, info, success, message)
 
             checker.apply_update(info, on_done=on_done)
+
+    def _handle_update_done(self, progress_win, info, success, message):
+        try:
+            if progress_win is not None:
+                progress_win.destroy()
+        except tk.TclError:
+            pass
+        if success:
+            in_place = message.startswith("Güncelleme kuruldu:")
+            if in_place and messagebox.askyesno(
+                "Güncelleme",
+                message + "\nYeni sürümü hemen etkinleştirmek için yeniden başlatılsın mı?",
+            ):
+                self._restart_after_update()
+                return
+            messagebox.showinfo("Güncelleme", "Uygulamayı kapatıp yeni dosyayı çalıştırın.")
+        else:
+            UpdateChecker.open_release_page(info)
+            messagebox.showwarning("Güncelleme", "%s\nTarayıcıdan indirme sayfası açıldı." % message)
+
+    def _restart_after_update(self):
+        """Güncelleme sonrası uygulamayı yeniden başlatır."""
+        target = appimage_path() or sys.executable
+        if not target:
+            return
+        try:
+            subprocess.Popen([target], close_fds=True)  # nosec B603
+        except Exception as exc:
+            from .common import logger
+
+            logger.warning("Yeniden başlatma başarısız: %s", exc)
+            messagebox.showwarning(
+                "Güncelleme", "Yeniden başlatma başarısız oldu. Lütfen uygulamayı manuel kapatıp açın."
+            )
+            return
+        try:
+            self.root.destroy()
+        except tk.TclError:
+            pass
