@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "generated_at": "2026-12-29T05:39:41Z",
+  "generated_at": "2026-12-29T06:18:44Z",
   "metrics": {
     "_totals": {
       "CONFIDENCE.HIGH": 18,
@@ -11,7 +11,7 @@
       "SEVERITY.LOW": 15,
       "SEVERITY.MEDIUM": 1,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 10834,
+      "loc": 10891,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -219,7 +219,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 74,
+      "loc": 73,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -1012,7 +1012,7 @@
       "SEVERITY.LOW": 3,
       "SEVERITY.MEDIUM": 1,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 202,
+      "loc": 260,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -1316,7 +1316,7 @@
       "test_name": "try_except_continue"
     },
     {
-      "code": "10 import shutil\n11 import subprocess\n12 import sys\n",
+      "code": "11 import shutil\n12 import subprocess\n13 import sys\n",
       "col_offset": 0,
       "end_col_offset": 17,
       "filename": "src/update_checker.py",
@@ -1327,16 +1327,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Consider possible security implications associated with the subprocess module.",
-      "line_number": 11,
+      "line_number": 12,
       "line_range": [
-        11
+        12
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
       "test_id": "B404",
       "test_name": "blacklist"
     },
     {
-      "code": "134                 callback(*args)\n135             except Exception:\n136                 pass\n137 \n",
+      "code": "187                 callback(*args)\n188             except Exception:\n189                 pass\n190 \n",
       "col_offset": 12,
       "end_col_offset": 20,
       "filename": "src/update_checker.py",
@@ -1347,17 +1347,17 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Try, Except, Pass detected.",
-      "line_number": 135,
+      "line_number": 188,
       "line_range": [
-        135,
-        136
+        188,
+        189
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b110_try_except_pass.html",
       "test_id": "B110",
       "test_name": "try_except_pass"
     },
     {
-      "code": "194                 out_dir = os.path.dirname(os.path.abspath(output))\n195                 proc = subprocess.run(\n196                     [zsync_bin, \"-i\", current, \"-u\", target_url, \"-o\", output, control],\n197                     capture_output=True, text=True, timeout=600,\n198                     cwd=out_dir,\n199                 )\n200                 if proc.returncode == 0 and os.path.exists(output) and os.path.getsize(output) > 0:\n",
+      "code": "250                 out_dir = os.path.dirname(os.path.abspath(output))\n251                 proc = subprocess.run(\n252                     [zsync_bin, \"-i\", current, \"-u\", target_url, \"-o\", tmp_output, control],\n253                     capture_output=True, text=True, timeout=600,\n254                     cwd=out_dir,\n255                 )\n256                 if proc.returncode == 0 and os.path.exists(tmp_output) and os.path.getsize(tmp_output) > 0:\n",
       "col_offset": 23,
       "end_col_offset": 17,
       "filename": "src/update_checker.py",
@@ -1368,22 +1368,22 @@
       },
       "issue_severity": "LOW",
       "issue_text": "subprocess call - check for execution of untrusted input.",
-      "line_number": 195,
+      "line_number": 251,
       "line_range": [
-        195,
-        196,
-        197,
-        198,
-        199
+        251,
+        252,
+        253,
+        254,
+        255
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
       "test_id": "B603",
       "test_name": "subprocess_without_shell_equals_true"
     },
     {
-      "code": "217                     try:\n218                         os.chmod(output, 0o755)\n219                     except OSError:\n",
-      "col_offset": 24,
-      "end_col_offset": 47,
+      "code": "279                         try:\n280                             os.chmod(tmp_output, 0o755)\n281                         except OSError:\n",
+      "col_offset": 28,
+      "end_col_offset": 55,
       "filename": "src/update_checker.py",
       "issue_confidence": "HIGH",
       "issue_cwe": {
@@ -1391,10 +1391,10 @@
         "link": "https://cwe.mitre.org/data/definitions/732.html"
       },
       "issue_severity": "MEDIUM",
-      "issue_text": "Chmod setting a permissive mask 0o755 on file (output).",
-      "line_number": 218,
+      "issue_text": "Chmod setting a permissive mask 0o755 on file (tmp_output).",
+      "line_number": 280,
       "line_range": [
-        218
+        280
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b103_set_bad_file_permissions.html",
       "test_id": "B103",
