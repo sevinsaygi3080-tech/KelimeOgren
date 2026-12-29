@@ -721,6 +721,7 @@ def test_apply_inplace_install_success(monkeypatch):
     with open(_BASE, "w") as fh:
         fh.write("old")
     try:
+        monkeypatch.setattr("src.update_checker.sys.platform", "linux", raising=False)
         res = _run_update(monkeypatch)
         assert res["success"] is True
         assert "kuruldu" in res["message"]
@@ -761,6 +762,7 @@ def test_apply_inplace_install_failure(monkeypatch):
     with open(_BASE, "w") as fh:
         fh.write("old")
     try:
+        monkeypatch.setattr("src.update_checker.sys.platform", "linux", raising=False)
         res = _run_update(monkeypatch, install_error=OSError("permission denied"))
         assert res["success"] is False
         assert "kurulamadı" in res["message"]
