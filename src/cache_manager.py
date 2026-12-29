@@ -4,8 +4,6 @@ import os
 import threading
 from typing import Any, Optional
 
-import tomllib as tomli
-
 from .common import data_path, logger
 
 class CacheManager:

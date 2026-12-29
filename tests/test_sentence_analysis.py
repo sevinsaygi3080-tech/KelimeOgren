@@ -9,6 +9,7 @@ import unittest
 import sys
 import os
 import hashlib
+import tempfile
 
 # Tests dizinini path'e ekle
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -110,42 +111,34 @@ class TestAtomicFileOperations(unittest.TestCase):
     
     def test_atomic_write(self):
         """Atomik yazma işlemi doğru çalışıyor."""
-        import tempfile as tf
+        import json
         test_content = "test content for atomic write"
         
-        fd, temp_path = tf.mkstemp(suffix='.toml')
-        os.close(fd)
-        
-        try:
+        with tempfile.TemporaryDirectory() as tmp:
+            temp_path = os.path.join(tmp, 'atomic.toml')
             # Atomik yazma
             with open(temp_path, 'w') as f:
-                import json
                 json.dump({'test': test_content}, f)
-            os.sync()  # Sistem yazılarını zorla
+            if hasattr(os, 'sync'):
+                os.sync()  # Sistem yazılarını zorla
             
             # Doğrulama
             with open(temp_path, 'r') as f:
-                import json
                 data = json.load(f)
             
             self.assertEqual(data['test'], test_content)
-        
-        finally:
-            if os.path.exists(temp_path):
-                os.unlink(temp_path)
     
     def test_backup_file_creation(self):
         """Yedek dosya oluşturma."""
-        original_path = "/tmp/test_backup_original.toml"
-        
-        try:
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            original_path = os.path.join(tmp, "test_backup_original.toml")
+            backup_path = original_path + ".backup"
             # Orijinal dosyayı oluştur
             with open(original_path, 'w') as f:
                 f.write("original content")
             
             # Yedek al
-            import shutil
-            backup_path = original_path + ".backup"
             shutil.copy2(original_path, backup_path)
             
             # Doğrulama
@@ -154,11 +147,6 @@ class TestAtomicFileOperations(unittest.TestCase):
             with open(backup_path, 'r') as f:
                 backup_content = f.read()
             self.assertEqual(backup_content, "original content")
-        
-        finally:
-            for path in [original_path, original_path + ".backup"]:
-                if os.path.exists(path):
-                    os.unlink(path)
 
 
 class TestChunkLanguageValidation(unittest.TestCase):

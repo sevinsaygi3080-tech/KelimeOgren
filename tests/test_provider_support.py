@@ -455,6 +455,7 @@ class TestProviderFallbackNotice(unittest.TestCase):
 
 
 class TestApiKeyStorage(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "Windows chmod izinlerini uygulamaz")
     def test_save_api_keys_writes_owner_only_file(self):
         import stat
         import tempfile
