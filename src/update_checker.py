@@ -146,17 +146,9 @@ def _verify_sha256(path: str, sha256_url: Optional[str]) -> None:
 
 
 def _decode_signature(data: bytes) -> bytes:
-    if len(data) == 64:
-        return data
-    text = data.decode("utf-8", "replace").strip()
-    try:
-        return base64.b64decode(text, validate=True)
-    except Exception:
-        pass
-    try:
-        return bytes.fromhex(text)
-    except ValueError:
+    if len(data) != 64:
         raise ValueError("İmza dosyası geçersiz")
+    return data
 
 
 def _verify_signature(path: str, signature_url: Optional[str]) -> None:
@@ -327,15 +319,6 @@ def fetch_latest_release(timeout: int = 15) -> Dict:
             (a for a in assets if (a.get("name") or "") == windows_name + ".sha256"),
             None,
         )
-    if windows_sha256_asset is None:
-        windows_sha256_asset = next(
-            (
-                a
-                for a in assets
-                if (a.get("name") or "").lower().endswith((".exe.sha256", ".msi.sha256"))
-            ),
-            None,
-        )
 
     return {
         "tag": data.get("tag_name") or "",
@@ -429,7 +412,6 @@ class UpdateChecker:
         def worker():
             success = False
             message = ""
-            last_exc = None
             for path in cleanup_paths:
                 try:
                     if os.path.exists(path):
@@ -440,51 +422,43 @@ class UpdateChecker:
                 _download_file(asset_url, tmp_output, timeout=600)
                 if not _has_content(tmp_output):
                     raise OSError("indirilen dosya boş veya eksik")
-                sha_ok = False
                 try:
                     _verify_sha256(tmp_output, sha256_url)
-                    sha_ok = True
                 except Exception as sha_exc:
-                    success = False
                     message = "Güncelleme doğrulanamadı (SHA-256): %s" % sha_exc
-                    last_exc = sha_exc
-                if sha_ok:
-                    try:
-                        _verify_signature(tmp_output, signature_url)
-                    except Exception as sig_exc:
-                        success = False
-                        message = "Güncelleme doğrulanamadı (imza): %s" % sig_exc
-                        last_exc = sig_exc
-                    else:
-                        try:
-                            os.chmod(tmp_output, 0o755)
-                        except OSError:
-                            pass
-                        can_install = _can_install_in_place(current)
-                        if can_install:
-                            ok, msg = _install_in_place(tmp_output, current)
-                        else:
-                            try:
-                                os.replace(tmp_output, output)
-                            except OSError as move_exc:
-                                ok, msg = False, "Güncelleme taşınamadı: %s" % move_exc
-                            else:
-                                ok, msg = True, "Güncelleme indirildi: %s" % output
-                        if ok:
-                            success = True
-                            message = msg
-                        else:
-                            success = False
-                            message = msg
-            except Exception as exc:
-                logger.warning("Güncelleme indirme hatası: %s", exc)
-                last_exc = exc
-                if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
-                    message = "Ağ hatası: %s" % exc
+                    raise
+                try:
+                    _verify_signature(tmp_output, signature_url)
+                except Exception as sig_exc:
+                    message = "Güncelleme doğrulanamadı (imza): %s" % sig_exc
+                    raise
+                try:
+                    os.chmod(tmp_output, 0o755)
+                except OSError:
+                    pass
+                can_install = _can_install_in_place(current)
+                if can_install:
+                    ok, msg = _install_in_place(tmp_output, current)
                 else:
-                    message = "Güncelleme indirme hatası: %s" % exc
+                    try:
+                        os.replace(tmp_output, output)
+                        ok, msg = True, "Güncelleme indirildi: %s" % output
+                    except OSError as move_exc:
+                        ok, msg = False, "Güncelleme taşınamadı: %s" % move_exc
+                if ok:
+                    success = True
+                    message = msg
+                else:
+                    message = msg
+            except Exception as exc:
+                if not message:
+                    logger.warning("Güncelleme hatası: %s", exc)
+                    if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
+                        message = "Ağ hatası: %s" % exc
+                    else:
+                        message = "Güncelleme indirme hatası: %s" % exc
             finally:
-                for path in cleanup_paths[1:]:
+                for path in (tmp_output, tmp_output + ".part"):
                     try:
                         if os.path.exists(path):
                             os.remove(path)
@@ -496,9 +470,6 @@ class UpdateChecker:
                             os.remove(output)
                     except OSError:
                         pass
-
-            if not success and message == "" and last_exc is not None:
-                message = "Güncelleme indirme hatası: %s" % last_exc
 
             self._finish(on_done, success, message)
 
