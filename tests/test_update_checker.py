@@ -225,7 +225,6 @@ def _run_update(monkeypatch, asset_url="https://x/app.AppImage", download_error=
     monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
     monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
     monkeypatch.setattr("src.update_checker.appimage_path", lambda: _BASE)
-    monkeypatch.setenv("KELIMEOGREN_SKIP_ATTESTATION", "1")
 
     removed = []
 
