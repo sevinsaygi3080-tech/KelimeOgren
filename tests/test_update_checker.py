@@ -116,12 +116,16 @@ def test_fetch_latest_release(monkeypatch):
         "assets": [
             {"name": "foo.sha256", "browser_download_url": "https://x/foo.sha256"},
             {
-                "name": "KelimeOgren-v1018-platform-independent-x86_64.AppImage.zsync",
-                "browser_download_url": "https://x/app.zsync",
-            },
-            {
                 "name": "KelimeOgren-v1018-platform-independent-x86_64.AppImage",
                 "browser_download_url": "https://x/app.AppImage",
+            },
+            {
+                "name": "KelimeOgren-v1018-x86_64.deb",
+                "browser_download_url": "https://x/app.deb",
+            },
+            {
+                "name": "KelimeOgren-v1018-x86_64.deb.sha256",
+                "browser_download_url": "https://x/app.deb.sha256",
             },
         ],
     }
@@ -131,33 +135,62 @@ def test_fetch_latest_release(monkeypatch):
     )
     info = update_checker.fetch_latest_release()
     assert info["tag"] == "v1.0.18"
-    assert info["zsync_url"] == "https://x/app.zsync"
     assert info["appimage_url"] == "https://x/app.AppImage"
+    assert info["deb_url"] == "https://x/app.deb"
     assert info["sha256_url"] == "https://x/foo.sha256"
+    assert info["deb_sha256_url"] == "https://x/app.deb.sha256"
 
 
-# --- apply_delta_update hata yolları ----------------------------------------
+def test_fetch_latest_release_windows_excludes_zip(monkeypatch):
+    payload = {
+        "tag_name": "v1.0.18",
+        "name": "v1.0.18",
+        "body": "notes",
+        "html_url": "https://example.com/release",
+        "assets": [
+            {"name": "app.zip", "browser_download_url": "https://x/app.zip"},
+            {"name": "app.exe", "browser_download_url": "https://x/app.exe"},
+        ],
+    }
+    monkeypatch.setattr(
+        "src.update_checker._open_url",
+        lambda url, timeout=15: _fake_urlopen(payload),
+    )
+    info = update_checker.fetch_latest_release()
+    assert info["windows_url"] == "https://x/app.exe"
 
 
-def _run_update(monkeypatch, is_appimage_flag, zsync_url, which_result,
-                proc_returncode=1, proc_output="", output_exists=False, output_size=0,
-                appimage_url=None, download_error=None, download_error_url=None,
-                sha256_url="https://x/app.sha256", verify_error=None, replace_error=None):
-    """apply_delta_update'ı senkron çalıştırmak için yardımcı."""
+def test_fetch_latest_release_windows_sha256_connected(monkeypatch):
+    payload = {
+        "tag_name": "v1.0.18",
+        "name": "v1.0.18",
+        "body": "notes",
+        "html_url": "https://example.com/release",
+        "assets": [
+            {"name": "app.exe", "browser_download_url": "https://x/app.exe"},
+            {"name": "app.exe.sha256", "browser_download_url": "https://x/app.exe.sha256"},
+        ],
+    }
+    monkeypatch.setattr(
+        "src.update_checker._open_url",
+        lambda url, timeout=15: _fake_urlopen(payload),
+    )
+    info = update_checker.fetch_latest_release()
+    assert info["windows_sha256_url"] == "https://x/app.exe.sha256"
+
+# --- apply_update hata yolları ---------------------------------------------
+
+
+def _run_update(monkeypatch, asset_url="https://x/app.AppImage", download_error=None,
+                download_error_url=None, sha256_url="https://x/app.sha256",
+                verify_error=None, replace_error=None, empty_download=False):
+    """apply_update'ı senkron çalıştırmak için yardımcı."""
     results = {}
 
     def on_done(success, message):
         results["success"] = success
         results["message"] = message
 
-    # Sahte subprocess.run sonucu
-    class FakeResult:
-        def __init__(self):
-            self.returncode = proc_returncode
-            self.stdout = ""
-            self.stderr = proc_output
-
-    # threading.Thread'ü senkron çalıştır
     class SyncThread:
         def __init__(self, target=None, daemon=None):
             self.target = target
@@ -167,172 +200,96 @@ def _run_update(monkeypatch, is_appimage_flag, zsync_url, which_result,
                 self.target()
 
     monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
-    monkeypatch.setattr("src.update_checker.subprocess.run", lambda *a, **k: FakeResult())
+
     def fake_download(url, dest, timeout=600):
-        if download_error and url == (download_error_url or zsync_url):
+        if download_error and url == (download_error_url or asset_url):
             raise download_error
+        with open(dest, "wb") as fh:
+            fh.write(b"" if empty_download else b"x")
 
     monkeypatch.setattr("src.update_checker._download_file", fake_download)
+
     def fake_verify(path, url):
         if verify_error:
             raise verify_error
 
     monkeypatch.setattr("src.update_checker._verify_sha256", fake_verify)
-    rewritten = []
-    monkeypatch.setattr(
-        "src.update_checker._rewrite_control_url",
-        lambda path, url: rewritten.append((path, url)),
-    )
-    monkeypatch.setattr("src.update_checker._resolve_redirect", lambda url, timeout=30: url)
-    monkeypatch.setattr("src.update_checker.is_appimage", lambda: is_appimage_flag)
-    monkeypatch.setattr("src.update_checker.appimage_path", lambda: "/tmp/old.AppImage")
-    monkeypatch.setattr("src.update_checker.shutil.which", lambda name: which_result)
 
-    # os.path.exists / getsize / remove patch
-    monkeypatch.setattr("src.update_checker.os.path.exists", lambda p: output_exists)
-    monkeypatch.setattr("src.update_checker.os.path.getsize", lambda p: output_size)
+    monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: asset_url)
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
+    monkeypatch.setattr("src.update_checker.appimage_path", lambda: "/tmp/old.AppImage")
+
     removed = []
-    monkeypatch.setattr("src.update_checker.os.remove", removed.append)
+
+    def fake_remove(path):
+        removed.append(path)
+
+    monkeypatch.setattr("src.update_checker.os.remove", fake_remove)
+
     replaced = []
+
     def fake_replace(src, dst):
-        if replace_error:
+        if dst == "/tmp/old.AppImage.new" and replace_error:
             raise replace_error
         replaced.append((src, dst))
 
     monkeypatch.setattr("src.update_checker.os.replace", fake_replace)
 
     checker = update_checker.UpdateChecker(parent=None)
-    info = {"zsync_url": zsync_url, "appimage_url": appimage_url, "sha256_url": sha256_url}
-    checker.apply_delta_update(info, on_done=on_done)
+    info = {"asset_url": asset_url, "sha256_url": sha256_url}
+    checker.apply_update(info, on_done=on_done)
     results["removed"] = removed
-    results["rewritten"] = rewritten
     results["replaced"] = replaced
     return results
 
 
-def test_apply_not_appimage(monkeypatch):
-    res = _run_update(monkeypatch, False, "https://x/app.zsync", "/usr/bin/zsync", None)
+def test_apply_no_asset_url(monkeypatch):
+    res = _run_update(monkeypatch, asset_url=None, sha256_url="https://x/app.sha256")
     assert res["success"] is False
-    assert "AppImage olarak çalışmıyor" in res["message"]
+    assert "bulunamadı" in res["message"]
 
 
-def test_apply_no_zsync_url(monkeypatch):
-    res = _run_update(monkeypatch, True, None, "/usr/bin/zsync", None)
+def test_apply_download_failure(monkeypatch):
+    res = _run_update(monkeypatch, download_error=OSError("network down"))
     assert res["success"] is False
-    assert ".zsync dosyası bulunamadı" in res["message"]
+    assert "Ağ hatası" in res["message"] or "indirme hatası" in res["message"]
+    assert "network down" in res["message"]
 
 
-def test_apply_no_zsync_binary(monkeypatch):
-    res = _run_update(monkeypatch, True, "https://x/app.zsync", None, None)
+def test_apply_download_empty(monkeypatch):
+    res = _run_update(monkeypatch, empty_download=True)
     assert res["success"] is False
-    assert "zsync komutu bulunamadı" in res["message"]
+    assert "boş veya eksik" in res["message"]
 
 
-def test_apply_subprocess_failure(monkeypatch):
-    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
-                      proc_returncode=1, proc_output="boom", output_exists=False)
-    assert res["success"] is False
-    assert "Delta güncelleme başarısız" in res["message"]
-    assert "boom" in res["message"]
-
-
-def test_apply_error_message_from_relative_appimage_url(monkeypatch):
-    # .zsync URL'sinden hedef AppImage URL'si türetilir ve tam indirme dener.
-    res = _run_update(monkeypatch, True, "https://x/app.AppImage.zsync", "/usr/bin/zsync",
-                      proc_returncode=1, proc_output="zsync failed", output_exists=True, output_size=100)
-    assert res["success"] is True
-    assert "tam indirme" in res["message"]
-
-
-def test_apply_subprocess_success(monkeypatch):
-    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
-                      proc_returncode=0, proc_output="", output_exists=True, output_size=100,
-                      appimage_url="https://x/app.AppImage")
+def test_apply_success(monkeypatch):
+    res = _run_update(monkeypatch)
     assert res["success"] is True
     assert "Güncelleme indirildi" in res["message"]
-    assert res["rewritten"] == [
-        ("/tmp/old.AppImage.new.zsync", "https://x/app.AppImage")
-    ]
     assert res["replaced"] == [
-        ("/tmp/old.AppImage.new.download", "/tmp/old.AppImage.new")
-    ]
-    assert res["removed"][-3:] == [
-        "/tmp/old.AppImage.new.download",
-        "/tmp/old.AppImage.new.download.part",
-        "/tmp/old.AppImage.new.zsync",
+        ("/tmp/old.AppImage.new.download", "/tmp/old.AppImage.new"),
     ]
 
 
-def test_rewrite_control_url_replaces_relative_line(tmp_path):
-    control = tmp_path / "app.zsync"
-    body = b"zsync: 0.6.2\nURL: KelimeOgren.AppImage\nBlocksize: 2048\n\n" + b"\x00\x01binary"
-    control.write_bytes(body)
-    update_checker._rewrite_control_url(
-        str(control), "https://example.com/app.AppImage?token=abc"
-    )
-    data = control.read_bytes()
-    assert b"URL: https://example.com/app.AppImage?token=abc\n" in data
-    assert b"URL: KelimeOgren.AppImage\n" not in data
-    assert data.endswith(b"\n\n\x00\x01binary")
-
-
-def test_apply_control_download_failure(monkeypatch):
-    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
-                      download_error=OSError("redirect loop"))
+def test_apply_hash_mismatch(monkeypatch):
+    res = _run_update(monkeypatch, verify_error=ValueError("SHA-256 eşleşmiyor"))
     assert res["success"] is False
-    assert "Delta güncelleme hatası" in res["message"]
-    assert "redirect loop" in res["message"]
+    assert "doğrulanamadı" in res["message"]
+    assert "SHA-256 eşleşmiyor" in res["message"]
+    assert "/tmp/old.AppImage.new.download" in res["removed"]
 
 
-def test_apply_full_download_fallback(monkeypatch):
-    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
-                      proc_returncode=1, proc_output="zsync failed",
-                      appimage_url="https://x/app.AppImage", output_exists=True, output_size=100)
-    assert res["success"] is True
-    assert "tam indirme" in res["message"]
-
-
-def test_apply_full_download_fallback_failure(monkeypatch):
-    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
-                      proc_returncode=1, proc_output="zsync failed",
-                      appimage_url="https://x/app.AppImage", output_exists=False,
-                      download_error=OSError("download failed"),
-                      download_error_url="https://x/app.AppImage")
-    assert res["success"] is False
-    assert "Delta güncelleme başarısız" in res["message"]
-    assert "tam indirme hatası" in res["message"]
-    assert "download failed" in res["message"]
-    assert res["replaced"] == []
-
-
-def test_apply_move_failure_reports_error(monkeypatch):
-    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
-                      proc_returncode=0, proc_output="", output_exists=True, output_size=100,
-                      replace_error=OSError("disk full"))
+def test_apply_move_failure(monkeypatch):
+    res = _run_update(monkeypatch, replace_error=OSError("disk full"))
     assert res["success"] is False
     assert "taşınamadı" in res["message"]
     assert "disk full" in res["message"]
     assert res["replaced"] == []
 
 
-def test_apply_subprocess_success_empty_output(monkeypatch):
-    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
-                      proc_returncode=0, proc_output="", output_exists=True, output_size=0)
-    assert res["success"] is False
-    assert "Delta güncelleme başarısız" in res["message"]
+# --- SHA-256 doğrulaması ----------------------------------------------------
 
-
-def test_apply_rejects_hash_mismatch(monkeypatch):
-    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
-                      proc_returncode=0, proc_output="", output_exists=True, output_size=100,
-                      verify_error=ValueError("SHA-256 eşleşmiyor"))
-    assert res["success"] is False
-    assert "doğrulanamadı" in res["message"]
-    assert "SHA-256 eşleşmiyor" in res["message"]
-    assert "/tmp/old.AppImage.new" in res["removed"]
-
-
-# --- SHA-256 doğrulaması ------------------------------------------------
 
 def test_parse_sha256_accepts_valid_and_rejects_invalid():
     digest = "a" * 64
@@ -438,3 +395,115 @@ def test_check_async_error(monkeypatch):
     checker.check_async(lambda r: results.update(r))
     assert results.get("ok") is False
     assert "network down" in results.get("error", "")
+
+
+# --- installed_package_type --------------------------------------------------
+
+
+def test_installed_package_type_appimage(monkeypatch):
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
+    assert update_checker.installed_package_type() == "appimage"
+
+
+def test_installed_package_type_deb(monkeypatch):
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: False)
+    monkeypatch.setattr("src.update_checker.sys.platform", "linux", raising=False)
+    monkeypatch.setattr("src.update_checker.os.path.exists", lambda p: p == "/etc/debian_version")
+    assert update_checker.installed_package_type() == "deb"
+
+
+def test_installed_package_type_windows(monkeypatch):
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: False)
+    monkeypatch.setattr("src.update_checker.sys.platform", "win32", raising=False)
+    monkeypatch.setattr("src.update_checker.os.path.exists", lambda p: False)
+    assert update_checker.installed_package_type() == "windows"
+
+
+def test_installed_package_type_generic(monkeypatch):
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: False)
+    monkeypatch.setattr("src.update_checker.sys.platform", "darwin", raising=False)
+    monkeypatch.setattr("src.update_checker.os.path.exists", lambda p: False)
+    assert update_checker.installed_package_type() == "generic"
+
+
+# --- preferred_asset_url -----------------------------------------------------
+
+
+def test_preferred_asset_url_deb(monkeypatch):
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "deb")
+    info = {"deb_url": "https://x/app.deb", "appimage_url": "https://x/app.AppImage"}
+    assert update_checker.preferred_asset_url(info) == "https://x/app.deb"
+
+
+def test_preferred_asset_url_deb_fallback(monkeypatch):
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "deb")
+    info = {"appimage_url": "https://x/app.AppImage"}
+    assert update_checker.preferred_asset_url(info) == "https://x/app.AppImage"
+
+
+def test_preferred_asset_url_windows(monkeypatch):
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "windows")
+    info = {"windows_url": "https://x/app.exe"}
+    assert update_checker.preferred_asset_url(info) == "https://x/app.exe"
+
+
+def test_preferred_asset_url_generic(monkeypatch):
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
+    info = {"windows_url": "https://x/app.exe"}
+    assert update_checker.preferred_asset_url(info) == "https://x/app.exe"
+
+
+# --- Entegrasyon: yerel HTTP sunucusu ile yönlendirme + indirme -----------
+
+
+def test_integration_local_redirect_download(tmp_path, monkeypatch):
+    import hashlib
+    import http.server
+    import socketserver
+    import threading
+
+    content = b"hello world"
+    digest = hashlib.sha256(content).hexdigest()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path == "/file":
+                self.send_response(302)
+                self.send_header("Location", "/actual")
+                self.end_headers()
+            elif self.path == "/actual":
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.end_headers()
+                self.wfile.write(content)
+            elif self.path == "/file.sha256":
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(f"{digest}  file\n".encode("utf-8"))
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+        def log_request(self, *args, **kwargs):
+            pass
+
+    httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), Handler)
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+
+    monkeypatch.setattr(update_checker, "_require_https", lambda u: u)
+
+    try:
+        dest = tmp_path / "out.bin"
+        update_checker._download_file(
+            "http://127.0.0.1:%d/file" % port, str(dest)
+        )
+        assert dest.read_bytes() == content
+        update_checker._verify_sha256(
+            str(dest), "http://127.0.0.1:%d/file.sha256" % port
+        )
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        thread.join(timeout=5)

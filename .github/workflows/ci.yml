@@ -77,14 +77,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends tk8.6 xvfb xauth
 
+      - name: Kod kalitesi (ruff)
+        if: runner.os == 'Linux'
+        run: |
+          pip install ruff
+          ruff check src tests
+
       - name: Python bağımlılıkları
         run: |
           pip install -r requirements-dev.lock
           pip install -e . --no-deps
-
-      - name: Kod kalitesi (ruff)
-        if: runner.os == 'Linux' && matrix.python-version == '3.11'
-        run: ruff check src tests
 
       - name: Giriş noktası import kontrolü
         run: python -c "import src.main; print('import ok')"
@@ -103,3 +105,31 @@ jobs:
       - name: Testler (Windows/macOS)
         if: runner.os != 'Linux'
         run: python -m pytest tests/ -q
+
+  build-windows:
+    name: build-windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Python bağımlılıkları
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Windows varlığı oluştur
+        run: |
+          pyinstaller --noconfirm --onefile --name kelimeogren kelime_ogren-v101.py
+          $hash = (Get-FileHash -Algorithm SHA256 dist\kelimeogren.exe).Hash.ToLower()
+          "$hash  kelimeogren.exe" | Set-Content kelimeogren.exe.sha256
+
+      - name: Varlık kontrolü
+        run: |
+          if (-not (Test-Path dist\kelimeogren.exe)) { throw "exe missing" }
+          Get-FileHash -Algorithm SHA256 dist\kelimeogren.exe

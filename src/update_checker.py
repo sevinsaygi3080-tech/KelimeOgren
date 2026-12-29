@@ -1,17 +1,17 @@
 """Kelime Öğren - uygulama içi güncelleme denetleyicisi.
 
-Yayınlanan ``.zsync`` varlığını kullanarak en son sürümü denetler ve
-mümkün olduğunda ``zsync`` ile fark tabanlı (delta) güncelleme uygular.
-Ağ ve alt süreç hataları sessizce ele alınır; uygulama çalışmaya devam eder.
+En son sürümü denetler ve yayın varlığını HTTPS üzerinden indirir;
+SHA-256 ile doğrular ve atomik taşıma uygular.
+Ağ hataları sessizce ele alınır; uygulama çalışmaya devam eder.
 """
 
 import hashlib
 import json
 import os
 import shutil
-import subprocess
 import sys
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
@@ -59,6 +59,27 @@ def is_appimage() -> bool:
     return appimage_path() is not None
 
 
+def installed_package_type() -> str:
+    """Çalışma ortamının paket türünü döndürür: appimage, deb, windows veya generic."""
+    if is_appimage():
+        return "appimage"
+    if sys.platform.startswith("linux") and os.path.exists("/etc/debian_version"):
+        return "deb"
+    if sys.platform.startswith("win"):
+        return "windows"
+    return "generic"
+
+
+def preferred_asset_url(info: Dict) -> Optional[str]:
+    """Platforma uygun yayın varlığının indirme adresini döndürür."""
+    kind = installed_package_type()
+    if kind == "deb":
+        return info.get("deb_url") or info.get("appimage_url")
+    if kind == "windows":
+        return info.get("windows_url")
+    return info.get("appimage_url") or info.get("deb_url") or info.get("windows_url")
+
+
 def _require_https(url: str) -> str:
     parsed = urllib.parse.urlsplit(url or "")
     if parsed.scheme.lower() != "https" or not parsed.netloc:
@@ -85,22 +106,22 @@ def _open_url(url: str, timeout: int, headers: Optional[Dict[str, str]] = None):
 
 
 def _download_file(url: str, dest: str, timeout: int = 600):
-    with _open_url(url, timeout=timeout) as response, open(dest, "wb") as fh:
-        shutil.copyfileobj(response, fh)
-
-
-def _resolve_redirect(url: str, timeout: int = 30) -> str:
-    """GitHub varlık yönlendirmesini izleyip son URL'yi döndürür."""
+    tmp_dest = dest + ".part"
     try:
-        with _open_url(url, timeout=timeout, headers={"Range": "bytes=0-0"}) as response:
-            return response.geturl() or url
+        with _open_url(url, timeout=timeout) as response, open(tmp_dest, "wb") as fh:
+            shutil.copyfileobj(response, fh)
+        os.replace(tmp_dest, dest)
     except Exception:
-        return url
+        try:
+            if os.path.exists(tmp_dest):
+                os.remove(tmp_dest)
+        except OSError:
+            pass
+        raise
 
 
 def _has_content(path: str) -> bool:
     return os.path.exists(path) and os.path.getsize(path) > 0
-
 
 def _parse_sha256(text: str) -> str:
     parts = (text or "").split()
@@ -108,29 +129,12 @@ def _parse_sha256(text: str) -> str:
         raise ValueError("SHA-256 dosyası geçersiz")
     return parts[0].lower()
 
-
 def _file_sha256(path: str) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def _rewrite_control_url(path: str, target_url: str) -> None:
-    """Kontrol dosyasındaki URL: satırını tam hedef adresle değiştirir."""
-    with open(path, "rb") as fh:
-        data = fh.read()
-    lines = data.splitlines(keepends=True)
-    for i, line in enumerate(lines):
-        if line.startswith(b"URL:"):
-            newline = b"\r\n" if line.endswith(b"\r\n") else b"\n"
-            lines[i] = b"URL: " + target_url.encode("utf-8") + newline
-            break
-        if not line.strip():
-            break
-    with open(path, "wb") as fh:
-        fh.writelines(lines)
 
 
 def _verify_sha256(path: str, sha256_url: Optional[str]) -> None:
@@ -143,13 +147,18 @@ def _verify_sha256(path: str, sha256_url: Optional[str]) -> None:
         raise ValueError("SHA-256 eşleşmiyor: beklenen %s, bulunan %s" % (expected, actual))
 
 
+
 def fetch_latest_release(timeout: int = 15) -> Dict:
     with _open_url(RELEASES_API, timeout=timeout) as response:
         data = json.load(response)
 
     assets = data.get("assets") or []
-    zsync_asset = next((a for a in assets if (a.get("name") or "").endswith(".zsync")), None)
     appimage_asset = next((a for a in assets if (a.get("name") or "").endswith(".AppImage")), None)
+    deb_asset = next((a for a in assets if (a.get("name") or "").endswith(".deb")), None)
+    windows_asset = next(
+        (a for a in assets if (a.get("name") or "").lower().endswith((".exe", ".msi"))),
+        None,
+    )
     sha256_asset = next(
         (
             a
@@ -159,17 +168,41 @@ def fetch_latest_release(timeout: int = 15) -> Dict:
         ),
         None,
     )
+    deb_sha256_asset = next(
+        (a for a in assets if (a.get("name") or "").endswith(".deb.sha256")),
+        None,
+    )
+    windows_sha256_asset = None
+    if windows_asset:
+        windows_name = windows_asset.get("name") or ""
+        windows_sha256_asset = next(
+            (a for a in assets if (a.get("name") or "") == windows_name + ".sha256"),
+            None,
+        )
+    if windows_sha256_asset is None:
+        windows_sha256_asset = next(
+            (
+                a
+                for a in assets
+                if (a.get("name") or "").lower().endswith((".exe.sha256", ".msi.sha256"))
+            ),
+            None,
+        )
 
     return {
         "tag": data.get("tag_name") or "",
         "name": data.get("name") or "",
         "body": data.get("body") or "",
         "html_url": data.get("html_url") or "",
-        "zsync_url": (zsync_asset or {}).get("browser_download_url"),
-        "zsync_name": (zsync_asset or {}).get("name"),
         "appimage_url": (appimage_asset or {}).get("browser_download_url"),
         "appimage_name": (appimage_asset or {}).get("name"),
+        "deb_url": (deb_asset or {}).get("browser_download_url"),
+        "deb_name": (deb_asset or {}).get("name"),
+        "windows_url": (windows_asset or {}).get("browser_download_url"),
+        "windows_name": (windows_asset or {}).get("name"),
         "sha256_url": (sha256_asset or {}).get("browser_download_url"),
+        "deb_sha256_url": (deb_sha256_asset or {}).get("browser_download_url"),
+        "windows_sha256_url": (windows_sha256_asset or {}).get("browser_download_url"),
     }
 
 
@@ -213,32 +246,51 @@ class UpdateChecker:
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def apply_delta_update(self, info: Dict, on_done: Optional[Callable[[bool, str], None]] = None):
-        """zsync ile fark tabanlı güncelleme dener; sonuç on_done ile bildirilir."""
-        if not is_appimage():
-            self._finish(on_done, False, "Uygulama AppImage olarak çalışmıyor; elle indirme gerekir.")
+    def apply_update(self, info: Dict, on_done: Optional[Callable[[bool, str], None]] = None):
+        """Yayın varlığını HTTPS üzerinden indirir, SHA-256 ile doğrular ve atomik taşır."""
+        asset_url = preferred_asset_url(info)
+        if not asset_url:
+            for key in ("asset_url", "download_url", "url", "appimage_url", "deb_url", "windows_url"):
+                candidate = info.get(key)
+                if candidate:
+                    asset_url = candidate
+                    break
+        if not asset_url:
+            self._finish(on_done, False, "Yayınlanan güncelleme varlığı bulunamadı.")
             return
-        zsync_url = info.get("zsync_url")
-        if not zsync_url:
-            self._finish(on_done, False, "Yayınlanan .zsync dosyası bulunamadı.")
-            return
-        zsync_bin = shutil.which("zsync")
-        if not zsync_bin:
-            self._finish(on_done, False, "zsync komutu bulunamadı. Lütfen AppImageUpdate/zsync kurun.")
-            return
+
+        kind = installed_package_type()
+        if kind == "deb":
+            sha256_url = info.get("deb_sha256_url") or info.get("sha256_url")
+        elif kind == "windows":
+            sha256_url = info.get("windows_sha256_url") or info.get("sha256_url")
+        else:
+            sha256_url = info.get("sha256_url")
+
+        current = appimage_path()
+        if not current:
+            current = sys.executable or ""
+        if not current or current.lower().endswith((".py", "python", "python3")):
+            try:
+                name = urllib.parse.urlsplit(asset_url).path.rsplit("/", 1)[-1]
+            except Exception:
+                name = ""
+            current = name or "KelimeOgren-update"
+        output = current + ".new"
+        tmp_output = output + ".download"
+        backup_output = output + ".bak"
+        cleanup_paths = (tmp_output, tmp_output + ".part")
 
         def worker():
             success = False
             message = ""
-            current = appimage_path()
-            output = (current or "KelimeOgren.AppImage") + ".new"
-            tmp_output = output + ".download"
-            control = output + ".zsync"
-            sha256_url = info.get("sha256_url")
-            appimage_url = info.get("appimage_url")
-            if not appimage_url and zsync_url.endswith(".zsync"):
-                appimage_url = zsync_url[:-len(".zsync")]
-            cleanup_paths = (output, tmp_output, tmp_output + ".part", control)
+            try:
+                if os.path.exists(backup_output):
+                    os.remove(backup_output)
+                if os.path.exists(output):
+                    os.replace(output, backup_output)
+            except OSError:
+                pass
             for path in cleanup_paths:
                 try:
                     if os.path.exists(path):
@@ -246,56 +298,40 @@ class UpdateChecker:
                 except OSError:
                     pass
             try:
-                # zsync 0.6.2 HTTPS yönlendirmelerini izleyemez. Kontrol
-                # dosyasını ve hedef URL'yi urllib ile önce çöz.
-                _download_file(zsync_url, control, timeout=60)
-                target_url = _resolve_redirect(appimage_url) if appimage_url else zsync_url
-                if appimage_url:
-                    _rewrite_control_url(control, target_url)
-                out_dir = os.path.dirname(os.path.abspath(output))
-                proc = subprocess.run(
-                    [zsync_bin, "-i", current, "-u", target_url, "-o", tmp_output, control],
-                    capture_output=True, text=True, timeout=600,
-                    cwd=out_dir,
-                )
-                if proc.returncode == 0 and _has_content(tmp_output):
-                    success = True
-                    message = "Güncelleme indirildi: %s" % output
+                _download_file(asset_url, tmp_output, timeout=600)
+                if not _has_content(tmp_output):
+                    raise OSError("indirilen dosya boş veya eksik")
+                try:
+                    _verify_sha256(tmp_output, sha256_url)
+                except Exception as verify_exc:
+                    success = False
+                    message = "Güncelleme doğrulanamadı (SHA-256): %s" % verify_exc
                 else:
-                    err = (proc.stderr or proc.stdout or "").strip()
-                    if appimage_url:
-                        try:
-                            _download_file(appimage_url, tmp_output, timeout=600)
-                            if not _has_content(tmp_output):
-                                raise OSError("indirilen dosya boş veya eksik")
-                            success = True
-                            message = "Güncelleme indirildi (tam indirme): %s" % output
-                        except Exception as fallback_exc:
-                            err = "%s; tam indirme hatası: %s" % (err or "bilinmeyen hata", fallback_exc)
-                    if not success:
-                        message = "Delta güncelleme başarısız: %s" % (err or "bilinmeyen hata")
-                if success:
                     try:
-                        _verify_sha256(tmp_output, sha256_url)
-                    except Exception as verify_exc:
-                        success = False
-                        message = "Güncelleme doğrulanamadı: %s" % verify_exc
-                    else:
+                        os.chmod(tmp_output, 0o755)
+                    except OSError:
+                        pass
+                    try:
+                        os.replace(tmp_output, output)
+                        success = True
+                        message = "Güncelleme indirildi: %s" % output
                         try:
-                            os.chmod(tmp_output, 0o755)
+                            if os.path.exists(backup_output):
+                                os.remove(backup_output)
                         except OSError:
                             pass
-                        try:
-                            os.replace(tmp_output, output)
-                        except OSError as move_exc:
-                            success = False
-                            message = "Güncelleme taşınamadı: %s" % move_exc
+                    except OSError as move_exc:
+                        success = False
+                        message = "Güncelleme taşınamadı: %s" % move_exc
             except Exception as exc:
-                logger.warning("Delta güncelleme hatası: %s", exc)
+                logger.warning("Güncelleme indirme hatası: %s", exc)
                 success = False
-                message = "Delta güncelleme hatası: %s" % exc
+                if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
+                    message = "Ağ hatası: %s" % exc
+                else:
+                    message = "Güncelleme indirme hatası: %s" % exc
             finally:
-                for path in cleanup_paths[1:]:
+                for path in cleanup_paths:
                     try:
                         if os.path.exists(path):
                             os.remove(path)
@@ -303,8 +339,10 @@ class UpdateChecker:
                         pass
                 if not success:
                     try:
-                        if os.path.exists(output):
-                            os.remove(output)
+                        if os.path.exists(backup_output) and not os.path.exists(output):
+                            os.replace(backup_output, output)
+                        elif os.path.exists(backup_output):
+                            os.remove(backup_output)
                     except OSError:
                         pass
 
@@ -312,11 +350,21 @@ class UpdateChecker:
 
         threading.Thread(target=worker, daemon=True).start()
 
+    # Geriye dönük takma ad
+    apply_delta_update = apply_update
+
     @staticmethod
-    def open_release_page(info: Dict):
-        url = info.get("html_url")
+    def _open_in_browser(url: Optional[str]) -> None:
         if url:
             try:
                 webbrowser.open(url)
             except Exception as exc:
                 logger.warning("Tarayıcı açılamadı: %s", exc)
+
+    @staticmethod
+    def open_release_page(info: Dict):
+        UpdateChecker._open_in_browser(info.get("html_url"))
+
+    @staticmethod
+    def open_download_page(info: Dict):
+        UpdateChecker._open_in_browser(preferred_asset_url(info) or info.get("html_url"))

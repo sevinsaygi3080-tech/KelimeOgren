@@ -151,7 +151,6 @@ Dosya adları etiketteki sürümden üretilir: `v1.0.17` etiketi
 v1.0.17 sürümünün dosyaları GitHub release sayfasındadır:
 
 - `KelimeOgren-v1017-platform-independent-x86_64.AppImage`
-- `KelimeOgren-v1017-platform-independent-x86_64.AppImage.zsync`
 - `KelimeOgren-v1017.sha256`
 
 SHA-256 dosyasını ve AppImage'ı aynı klasöre indirin. Ardından özeti doğrulayın:
@@ -163,7 +162,7 @@ sha256sum -c KelimeOgren-v1017.sha256
 
 Beklenen SHA-256 değeri release sayfasındaki `KelimeOgren-v1017.sha256` dosyasında bulunur.
 
-AppImage, gömülü güncelleme bilgisi sayesinde AppImageUpdate ile delta güncelleme alabilir; `.zsync` dosyası aynı sürümde yayınlanır.
+Güncelleme, HTTPS üzerinden indirilir ve SHA-256 ile doğrulanır.
 
 ### Yayın Kanıtı Doğrulama (GitHub Attestations)
 

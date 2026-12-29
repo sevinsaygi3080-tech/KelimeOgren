@@ -40,8 +40,39 @@ jobs:
       - name: Bağımlılık güvenlik taraması
         run: pip-audit
 
-  release:
+  build-windows:
     needs: security
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Python bağımlılıkları
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Windows varlığı oluştur
+        run: |
+          pyinstaller --noconfirm --onefile --name kelimeogren kelime_ogren-v101.py
+          $hash = (Get-FileHash -Algorithm SHA256 dist\kelimeogren.exe).Hash.ToLower()
+          "$hash  kelimeogren.exe" | Set-Content kelimeogren.exe.sha256
+
+      - name: Varlıkları yükle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-asset
+          path: |
+            dist/kelimeogren.exe
+            kelimeogren.exe.sha256
+
+  release:
+    needs: [security, build-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -77,10 +108,8 @@ jobs:
           echo "APPIMAGE_NAME=${APPIMAGE_NAME}" >> "$GITHUB_ENV"
           echo "DEB_NAME=${DEB_NAME}" >> "$GITHUB_ENV"
           echo "SHA_NAME=${SHA_NAME}" >> "$GITHUB_ENV"
-          echo "ZSYNC_NAME=${APPIMAGE_NAME}.zsync" >> "$GITHUB_ENV"
           echo "PKG_VERSION=${VERSION}" >> "$GITHUB_ENV"
           APPIMAGE_NAME="${APPIMAGE_NAME}" ./docker_build.sh
-          test -s "${APPIMAGE_NAME}.zsync" || { echo "HATA: zsync dosyasi olusturulamadi." >&2; exit 1; }
 
       - name: AppImage duman testi
         run: |
@@ -156,14 +185,19 @@ jobs:
           subject-path: |
             ${{ env.APPIMAGE_NAME }}
             ${{ env.DEB_NAME }}
-            ${{ env.ZSYNC_NAME }}
+
+      - name: Windows varlığını indir
+        uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+        with:
+          name: windows-asset
+          path: windows
 
       - name: GitHub release oluştur ve varlıkları yükle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          ASSETS=("$APPIMAGE_NAME" "$DEB_NAME" "$SHA_NAME" "${DEB_NAME}.sha256" "$ZSYNC_NAME")
+          ASSETS=("$APPIMAGE_NAME" "$DEB_NAME" "$SHA_NAME" "${DEB_NAME}.sha256" "windows/kelimeogren.exe" "windows/kelimeogren.exe.sha256")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
@@ -185,6 +219,6 @@ jobs:
           for f in "$SHA_NAME" "${DEB_NAME}.sha256"; do
             sha256sum -c "$f"
           done
-          for f in "$APPIMAGE_NAME" "$DEB_NAME" "$ZSYNC_NAME"; do
+          for f in "$APPIMAGE_NAME" "$DEB_NAME" "windows/kelimeogren.exe"; do
             gh attestation verify "$f" --repo "${{ github.repository }}"
           done

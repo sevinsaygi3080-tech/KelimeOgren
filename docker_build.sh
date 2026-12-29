@@ -98,6 +98,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Paketlenmis bagimliliklar
 export PYTHONPATH="${HERE}/usr/lib/site-packages${PYTHONPATH:+:${PYTHONPATH}}"
+export PATH="${HERE}/usr/bin:${HERE}/bin:${PATH}"
 
 # Kullanici veri dizinleri (AppImage salt-okunur mount alanina yazmasin diye)
 export KELIMEOGREN_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/KelimeOgren/data/user"
@@ -124,11 +125,7 @@ echo "--- AppImage paketleniyor ---"
 # Konteynerde FUSE yok: appimagetool'un kendi AppImage runtime'ini
 # --appimage-extract-and-run ile aciyoruz.
 appimagetool --appimage-extract-and-run \
-    -u "gh-releases-zsync|sevinsaygi3080-tech|KelimeOgren|latest|KelimeOgren-*platform-independent-x86_64.AppImage.zsync" \
     "${APPDIR}" "/app/${APP_NAME}"
-echo "OK: AppImage ve zsync olusturuldu"
-test -s "/app/${APP_NAME}.zsync" || { echo "HATA: .zsync dosyasi olusturulamadi." >&2; exit 1; }
-ls -lh "/app/${APP_NAME}.zsync"
 echo "OK: AppImage olusturuldu"
 INNER_SCRIPT
 
