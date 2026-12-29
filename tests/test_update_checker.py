@@ -1,8 +1,12 @@
 """update_checker birim testleri."""
 
 import json
+import os
 import sys
+import tempfile
 from types import SimpleNamespace
+
+_BASE = os.path.join(tempfile.gettempdir(), "old.AppImage")
 
 import pytest
 
@@ -218,7 +222,7 @@ def _run_update(monkeypatch, asset_url="https://x/app.AppImage", download_error=
     monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: asset_url)
     monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
     monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
-    monkeypatch.setattr("src.update_checker.appimage_path", lambda: "/tmp/old.AppImage")
+    monkeypatch.setattr("src.update_checker.appimage_path", lambda: _BASE)
 
     removed = []
 
@@ -230,7 +234,7 @@ def _run_update(monkeypatch, asset_url="https://x/app.AppImage", download_error=
     replaced = []
 
     def fake_replace(src, dst):
-        if dst == "/tmp/old.AppImage.new" and replace_error:
+        if dst == _BASE + ".new" and replace_error:
             raise replace_error
         replaced.append((src, dst))
 
@@ -268,7 +272,7 @@ def test_apply_success(monkeypatch):
     assert res["success"] is True
     assert "Güncelleme indirildi" in res["message"]
     assert res["replaced"] == [
-        ("/tmp/old.AppImage.new.download", "/tmp/old.AppImage.new"),
+        (_BASE + ".new.download", _BASE + ".new"),
     ]
 
 
@@ -277,7 +281,7 @@ def test_apply_hash_mismatch(monkeypatch):
     assert res["success"] is False
     assert "doğrulanamadı" in res["message"]
     assert "SHA-256 eşleşmiyor" in res["message"]
-    assert "/tmp/old.AppImage.new.download" in res["removed"]
+    assert _BASE + ".new.download" in res["removed"]
 
 
 def test_apply_move_failure(monkeypatch):
