@@ -57,10 +57,29 @@ def is_appimage() -> bool:
     return appimage_path() is not None
 
 
+def _request(url: str, headers: Optional[Dict[str, str]] = None) -> urllib.request.Request:
+    all_headers = {"User-Agent": "KelimeOgren/%s" % current_version()}
+    if headers:
+        all_headers.update(headers)
+    return urllib.request.Request(url, headers=all_headers)
+
+
+def _download_file(url: str, dest: str, timeout: int = 600):
+    with urllib.request.urlopen(_request(url), timeout=timeout) as response, open(dest, "wb") as fh:
+        shutil.copyfileobj(response, fh)
+
+
+def _resolve_redirect(url: str, timeout: int = 30) -> str:
+    """GitHub varlık yönlendirmesini izleyip son URL'yi döndürür."""
+    try:
+        with urllib.request.urlopen(_request(url, {"Range": "bytes=0-0"}), timeout=timeout) as response:
+            return response.geturl() or url
+    except Exception:
+        return url
+
+
 def fetch_latest_release(timeout: int = 15) -> Dict:
-    req = urllib.request.Request(
-        RELEASES_API, headers={"User-Agent": "KelimeOgren/%s" % current_version()}
-    )
+    req = _request(RELEASES_API)
     with urllib.request.urlopen(req, timeout=timeout) as response:
         data = json.load(response)
 
@@ -139,39 +158,62 @@ class UpdateChecker:
             message = ""
             current = appimage_path()
             output = (current or "KelimeOgren.AppImage") + ".new"
+            control = output + ".zsync"
+            appimage_url = info.get("appimage_url")
+            if not appimage_url and zsync_url.endswith(".zsync"):
+                appimage_url = zsync_url[:-len(".zsync")]
+            for path in (output, control):
+                try:
+                    if os.path.exists(path):
+                        os.remove(path)
+                except OSError:
+                    pass
             try:
-                if os.path.exists(output):
-                    os.remove(output)
-            except OSError:
-                pass
-            try:
+                # zsync 0.6.2 HTTPS yönlendirmelerini izleyemez. Kontrol
+                # dosyasını ve hedef URL'yi urllib ile önce çöz.
+                _download_file(zsync_url, control, timeout=60)
+                target_url = _resolve_redirect(appimage_url) if appimage_url else zsync_url
+                out_dir = os.path.dirname(os.path.abspath(output))
                 proc = subprocess.run(
-                    [zsync_bin, "-i", current, "-o", output, zsync_url],
+                    [zsync_bin, "-i", current, "-u", target_url, "-o", output, control],
                     capture_output=True, text=True, timeout=600,
+                    cwd=out_dir,
                 )
                 if proc.returncode == 0 and os.path.exists(output) and os.path.getsize(output) > 0:
+                    success = True
+                    message = "Güncelleme indirildi: %s" % output
+                else:
+                    err = (proc.stderr or proc.stdout or "").strip()
+                    if appimage_url:
+                        try:
+                            _download_file(appimage_url, output, timeout=600)
+                            if not (os.path.exists(output) and os.path.getsize(output) > 0):
+                                raise OSError("indirilen dosya boş veya eksik")
+                            success = True
+                            message = "Güncelleme indirildi (tam indirme): %s" % output
+                        except Exception as fallback_exc:
+                            err = "%s; tam indirme hatası: %s" % (err or "bilinmeyen hata", fallback_exc)
+                    if not success:
+                        message = "Delta güncelleme başarısız: %s" % (err or "bilinmeyen hata")
+                if success:
                     try:
                         os.chmod(output, 0o755)
                     except OSError:
                         pass
-                    success = True
-                    message = "Güncelleme indirildi: %s" % output
-                else:
-                    try:
-                        if os.path.exists(output):
-                            os.remove(output)
-                    except OSError:
-                        pass
-                    err = (proc.stderr or proc.stdout or "").strip()
-                    message = "Delta güncelleme başarısız: %s" % (err or "bilinmeyen hata")
             except Exception as exc:
                 logger.warning("Delta güncelleme hatası: %s", exc)
+                success = False
+                message = "Delta güncelleme hatası: %s" % exc
+            finally:
                 try:
-                    if os.path.exists(output):
-                        os.remove(output)
+                    if os.path.exists(control):
+                        os.remove(control)
+                    if not success:
+                        for path in (output, output + ".part"):
+                            if os.path.exists(path):
+                                os.remove(path)
                 except OSError:
                     pass
-                message = "Delta güncelleme hatası: %s" % exc
 
             self._finish(on_done, success, message)
 

@@ -103,7 +103,8 @@ def test_fetch_latest_release(monkeypatch):
 
 
 def _run_update(monkeypatch, is_appimage_flag, zsync_url, which_result,
-                proc_returncode=1, proc_output="", output_exists=False, output_size=0):
+                proc_returncode=1, proc_output="", output_exists=False, output_size=0,
+                appimage_url=None, download_error=None, download_error_url=None):
     """apply_delta_update'ı senkron çalıştırmak için yardımcı."""
     results = {}
 
@@ -129,6 +130,12 @@ def _run_update(monkeypatch, is_appimage_flag, zsync_url, which_result,
 
     monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
     monkeypatch.setattr("src.update_checker.subprocess.run", lambda *a, **k: FakeResult())
+    def fake_download(url, dest, timeout=600):
+        if download_error and url == (download_error_url or zsync_url):
+            raise download_error
+
+    monkeypatch.setattr("src.update_checker._download_file", fake_download)
+    monkeypatch.setattr("src.update_checker._resolve_redirect", lambda url, timeout=30: url)
     monkeypatch.setattr("src.update_checker.is_appimage", lambda: is_appimage_flag)
     monkeypatch.setattr("src.update_checker.appimage_path", lambda: "/tmp/old.AppImage")
     monkeypatch.setattr("src.update_checker.shutil.which", lambda name: which_result)
@@ -139,7 +146,7 @@ def _run_update(monkeypatch, is_appimage_flag, zsync_url, which_result,
     monkeypatch.setattr("src.update_checker.os.remove", lambda p: None)
 
     checker = update_checker.UpdateChecker(parent=None)
-    info = {"zsync_url": zsync_url}
+    info = {"zsync_url": zsync_url, "appimage_url": appimage_url}
     checker.apply_delta_update(info, on_done=on_done)
     return results
 
@@ -170,11 +177,47 @@ def test_apply_subprocess_failure(monkeypatch):
     assert "boom" in res["message"]
 
 
+def test_apply_error_message_from_relative_appimage_url(monkeypatch):
+    # .zsync URL'sinden hedef AppImage URL'si türetilir ve tam indirme dener.
+    res = _run_update(monkeypatch, True, "https://x/app.AppImage.zsync", "/usr/bin/zsync",
+                      proc_returncode=1, proc_output="zsync failed", output_exists=True, output_size=100)
+    assert res["success"] is True
+    assert "tam indirme" in res["message"]
+
+
 def test_apply_subprocess_success(monkeypatch):
     res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
                       proc_returncode=0, proc_output="", output_exists=True, output_size=100)
     assert res["success"] is True
     assert "Güncelleme indirildi" in res["message"]
+
+
+def test_apply_control_download_failure(monkeypatch):
+    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
+                      download_error=OSError("redirect loop"))
+    assert res["success"] is False
+    assert "Delta güncelleme hatası" in res["message"]
+    assert "redirect loop" in res["message"]
+
+
+def test_apply_full_download_fallback(monkeypatch):
+    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
+                      proc_returncode=1, proc_output="zsync failed",
+                      appimage_url="https://x/app.AppImage", output_exists=True, output_size=100)
+    assert res["success"] is True
+    assert "tam indirme" in res["message"]
+
+
+def test_apply_full_download_fallback_failure(monkeypatch):
+    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
+                      proc_returncode=1, proc_output="zsync failed",
+                      appimage_url="https://x/app.AppImage", output_exists=False,
+                      download_error=OSError("download failed"),
+                      download_error_url="https://x/app.AppImage")
+    assert res["success"] is False
+    assert "Delta güncelleme başarısız" in res["message"]
+    assert "tam indirme hatası" in res["message"]
+    assert "download failed" in res["message"]
 
 
 def test_apply_subprocess_success_empty_output(monkeypatch):
