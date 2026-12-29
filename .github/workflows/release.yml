@@ -179,6 +179,35 @@ jobs:
           sha256sum "$APPIMAGE_NAME" > "$SHA_NAME"
           sha256sum "$DEB_NAME" > "${DEB_NAME}.sha256"
 
+      - name: Varlıkları imzala (Ed25519)
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet cryptography==43.0.0
+          python - <<'PY'
+          import base64
+          import os
+          from pathlib import Path
+          from cryptography.hazmat.primitives import serialization
+
+          raw = os.environ["UPDATE_SIGNING_KEY"]
+          try:
+              private_key = serialization.load_pem_private_key(raw.encode("utf-8"), password=None)
+          except ValueError:
+              private_key = serialization.load_pem_private_key(base64.b64decode(raw), password=None)
+
+          assets = [
+              os.environ["APPIMAGE_NAME"],
+              os.environ["DEB_NAME"],
+              "windows/kelimeogren.exe",
+          ]
+          for asset in assets:
+              path = Path(asset)
+              signature = private_key.sign(path.read_bytes())
+              Path(str(path) + ".sig").write_bytes(signature)
+          PY
+
       - name: Yayın kanıtı oluştur (GitHub Attestations)
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -197,7 +226,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          ASSETS=("$APPIMAGE_NAME" "$DEB_NAME" "$SHA_NAME" "${DEB_NAME}.sha256" "windows/kelimeogren.exe" "windows/kelimeogren.exe.sha256")
+          ASSETS=("$APPIMAGE_NAME" "$APPIMAGE_NAME.sig" "$DEB_NAME" "$DEB_NAME.sig" "$SHA_NAME" "${DEB_NAME}.sha256" "windows/kelimeogren.exe" "windows/kelimeogren.exe.sig" "windows/kelimeogren.exe.sha256")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
