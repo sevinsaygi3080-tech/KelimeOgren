@@ -106,6 +106,7 @@ jobs:
         if: runner.os != 'Linux'
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then
+            pip install pytest-timeout==2.4.0
             python -m pytest tests/ -q --ignore=tests/test_provider_ui.py --ignore=tests/test_paragraph_ui.py --timeout=60
           else
             python -m pytest tests/ -q
