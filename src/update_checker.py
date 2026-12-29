@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import urllib.parse
 import urllib.request
 import webbrowser
 from typing import Callable, Dict, Optional
@@ -57,30 +58,47 @@ def is_appimage() -> bool:
     return appimage_path() is not None
 
 
-def _request(url: str, headers: Optional[Dict[str, str]] = None) -> urllib.request.Request:
+def _require_https(url: str) -> str:
+    parsed = urllib.parse.urlsplit(url or "")
+    if parsed.scheme.lower() != "https" or not parsed.netloc:
+        raise ValueError("Yalnızca HTTPS adresine izin verilir: %r" % (url,))
+    return url
+
+
+class _HttpsOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        _require_https(target)
+        return super().redirect_request(req, fp, code, msg, headers, target)
+
+
+_URL_OPENER = urllib.request.build_opener(_HttpsOnlyRedirectHandler())
+
+
+def _open_url(url: str, timeout: int, headers: Optional[Dict[str, str]] = None):
     all_headers = {"User-Agent": "KelimeOgren/%s" % current_version()}
     if headers:
         all_headers.update(headers)
-    return urllib.request.Request(url, headers=all_headers)
+    request = urllib.request.Request(_require_https(url), headers=all_headers)
+    return _URL_OPENER.open(request, timeout=timeout)
 
 
 def _download_file(url: str, dest: str, timeout: int = 600):
-    with urllib.request.urlopen(_request(url), timeout=timeout) as response, open(dest, "wb") as fh:
+    with _open_url(url, timeout=timeout) as response, open(dest, "wb") as fh:
         shutil.copyfileobj(response, fh)
 
 
 def _resolve_redirect(url: str, timeout: int = 30) -> str:
     """GitHub varlık yönlendirmesini izleyip son URL'yi döndürür."""
     try:
-        with urllib.request.urlopen(_request(url, {"Range": "bytes=0-0"}), timeout=timeout) as response:
+        with _open_url(url, timeout=timeout, headers={"Range": "bytes=0-0"}) as response:
             return response.geturl() or url
     except Exception:
         return url
 
 
 def fetch_latest_release(timeout: int = 15) -> Dict:
-    req = _request(RELEASES_API)
-    with urllib.request.urlopen(req, timeout=timeout) as response:
+    with _open_url(RELEASES_API, timeout=timeout) as response:
         data = json.load(response)
 
     assets = data.get("assets") or []
@@ -162,7 +180,7 @@ class UpdateChecker:
             appimage_url = info.get("appimage_url")
             if not appimage_url and zsync_url.endswith(".zsync"):
                 appimage_url = zsync_url[:-len(".zsync")]
-            for path in (output, control):
+            for path in (output, output + ".part", control):
                 try:
                     if os.path.exists(path):
                         os.remove(path)
@@ -208,10 +226,10 @@ class UpdateChecker:
                 try:
                     if os.path.exists(control):
                         os.remove(control)
-                    if not success:
-                        for path in (output, output + ".part"):
-                            if os.path.exists(path):
-                                os.remove(path)
+                    if os.path.exists(output + ".part"):
+                        os.remove(output + ".part")
+                    if not success and os.path.exists(output):
+                        os.remove(output)
                 except OSError:
                     pass
 

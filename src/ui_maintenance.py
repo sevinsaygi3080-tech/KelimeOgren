@@ -133,7 +133,7 @@ class UiMaintenanceMixin:
                         continue
                     
                     try:
-                        import tomli as tomllib
+                        import tomli
                         parsed_response = tomli.loads(response)
                     except (tomli.TOMLDecodeError, ValueError, TypeError) as e:
                         logger.error(f"Section {section_id}: TOML parse hatası: {e}")

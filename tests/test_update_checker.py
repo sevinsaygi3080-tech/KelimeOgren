@@ -1,12 +1,8 @@
 """update_checker birim testleri."""
 
-import io
 import json
-import os
-import subprocess
 import sys
-import threading
-from unittest.mock import patch
+from types import SimpleNamespace
 
 import pytest
 
@@ -68,6 +64,46 @@ def test_is_appimage_false(monkeypatch):
     assert update_checker.appimage_path() is None
 
 
+# --- HTTPS kuralı -----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://example.com/app.AppImage",
+        "file:///etc/passwd",
+        "ftp://example.com/app.AppImage",
+    ],
+)
+def test_require_https_rejects_non_https(url):
+    with pytest.raises(ValueError):
+        update_checker._require_https(url)
+    with pytest.raises(ValueError):
+        update_checker._open_url(url, timeout=5)
+
+
+def test_require_https_accepts_https(monkeypatch):
+    seen = []
+
+    class FakeOpener:
+        def open(self, request, timeout=None):
+            seen.append((request.full_url, timeout))
+            return "response"
+
+    monkeypatch.setattr(update_checker, "_URL_OPENER", FakeOpener())
+    assert update_checker._open_url("https://example.com/app", timeout=5) == "response"
+    assert seen == [("https://example.com/app", 5)]
+
+
+def test_redirect_from_https_to_http_rejected():
+    handler = update_checker._HttpsOnlyRedirectHandler()
+    req = SimpleNamespace(full_url="https://example.com/app")
+    with pytest.raises(ValueError):
+        handler.redirect_request(
+            req, None, 302, "Found", {}, "http://example.com/app"
+        )
+
+
 # --- Ağ (fetch_latest_release) ---------------------------------------------
 
 
@@ -90,7 +126,7 @@ def test_fetch_latest_release(monkeypatch):
         ],
     }
     monkeypatch.setattr(
-        "src.update_checker.urllib.request.urlopen",
+        "src.update_checker._open_url",
         lambda url, timeout=15: _fake_urlopen(payload),
     )
     info = update_checker.fetch_latest_release()
@@ -143,11 +179,13 @@ def _run_update(monkeypatch, is_appimage_flag, zsync_url, which_result,
     # os.path.exists / getsize / remove patch
     monkeypatch.setattr("src.update_checker.os.path.exists", lambda p: output_exists)
     monkeypatch.setattr("src.update_checker.os.path.getsize", lambda p: output_size)
-    monkeypatch.setattr("src.update_checker.os.remove", lambda p: None)
+    removed = []
+    monkeypatch.setattr("src.update_checker.os.remove", removed.append)
 
     checker = update_checker.UpdateChecker(parent=None)
     info = {"zsync_url": zsync_url, "appimage_url": appimage_url}
     checker.apply_delta_update(info, on_done=on_done)
+    results["removed"] = removed
     return results
 
 
@@ -220,6 +258,13 @@ def test_apply_full_download_fallback_failure(monkeypatch):
     assert "download failed" in res["message"]
 
 
+def test_apply_subprocess_success_removes_part_and_control(monkeypatch):
+    res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
+                      proc_returncode=0, proc_output="", output_exists=True, output_size=100)
+    assert res["success"] is True
+    assert res["removed"][-2:] == ["/tmp/old.AppImage.new.zsync", "/tmp/old.AppImage.new.part"]
+
+
 def test_apply_subprocess_success_empty_output(monkeypatch):
     res = _run_update(monkeypatch, True, "https://x/app.zsync", "/usr/bin/zsync",
                       proc_returncode=0, proc_output="", output_exists=True, output_size=0)
@@ -237,7 +282,7 @@ def test_check_async_ok(monkeypatch):
         "html_url": "https://example.com/release",
     }
     monkeypatch.setattr(
-        "src.update_checker.urllib.request.urlopen",
+        "src.update_checker._open_url",
         lambda url, timeout=15: _fake_urlopen(payload),
     )
     monkeypatch.setattr("src.update_checker.current_version", lambda: "1.0.17")
@@ -264,7 +309,7 @@ def test_check_async_error(monkeypatch):
     def boom(url, timeout=15):
         raise OSError("network down")
 
-    monkeypatch.setattr("src.update_checker.urllib.request.urlopen", boom)
+    monkeypatch.setattr("src.update_checker._open_url", boom)
 
     results = {}
 
