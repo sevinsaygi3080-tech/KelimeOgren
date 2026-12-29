@@ -184,7 +184,7 @@ jobs:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          python -m pip install --quiet cryptography==43.0.0
+          python -m pip install --quiet cryptography==46.0.5
           python - <<'PY'
           import base64
           import os
