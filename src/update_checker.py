@@ -118,9 +118,6 @@ def _download_file(url: str, dest: str, timeout: int = 600):
         raise
 
 
-def _has_content(path: str) -> bool:
-    return os.path.exists(path) and os.path.getsize(path) > 0
-
 def _parse_sha256(text: str) -> str:
     parts = (text or "").split()
     if not parts or len(parts[0]) != 64 or any(c not in "0123456789abcdefABCDEF" for c in parts[0]):
@@ -145,19 +142,13 @@ def _verify_sha256(path: str, sha256_url: Optional[str]) -> None:
         raise ValueError("SHA-256 eşleşmiyor: beklenen %s, bulunan %s" % (expected, actual))
 
 
-def _decode_signature(data: bytes) -> bytes:
-    if len(data) != 64:
-        raise ValueError("İmza dosyası geçersiz")
-    return data
-
-
 def _verify_signature(path: str, signature_url: Optional[str]) -> None:
     if not signature_url:
         raise ValueError("Yayınlanan imza dosyası bulunamadı")
     with _open_url(signature_url, timeout=30) as response:
-        signature = _decode_signature(response.read())
+        signature = response.read()
     if len(signature) != 64:
-        raise ValueError("İmza uzunluğu geçersiz")
+        raise ValueError("İmza dosyası geçersiz")
     with open(path, "rb") as fh:
         payload = fh.read()
     try:
@@ -168,12 +159,6 @@ def _verify_signature(path: str, signature_url: Optional[str]) -> None:
         raise ValueError("İmza doğrulanamadı: %s" % exc)
 
 
-
-
-
-
-
-
 def _can_install_in_place(current: str) -> bool:
     return (
         bool(current)
@@ -181,7 +166,6 @@ def _can_install_in_place(current: str) -> bool:
         and os.path.isfile(current)
         and not current.lower().endswith((".py", "python", "python3"))
     )
-
 
 
 def _install_in_place(tmp_output: str, current: str):
@@ -285,7 +269,6 @@ def startup_health_check() -> bool:
         except OSError:
             pass
     return True
-
 
 
 def fetch_latest_release(timeout: int = 15) -> Dict:
@@ -420,7 +403,7 @@ class UpdateChecker:
                     pass
             try:
                 _download_file(asset_url, tmp_output, timeout=600)
-                if not _has_content(tmp_output):
+                if not (os.path.exists(tmp_output) and os.path.getsize(tmp_output) > 0):
                     raise OSError("indirilen dosya boş veya eksik")
                 try:
                     _verify_sha256(tmp_output, sha256_url)
