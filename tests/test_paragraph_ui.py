@@ -36,6 +36,9 @@ class TestParagraphContextUI(unittest.TestCase):
     def setUpClass(cls):
         import tkinter as tk
 
+        if sys.platform == "darwin":
+            raise unittest.SkipTest("macOS'ta pencere sunucusu yok; GUI testleri atlanıyor")
+
         try:
             cls.root = tk.Tk()
         except tk.TclError as e:
