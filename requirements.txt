@@ -4,7 +4,7 @@ groq==1.7.0
 openai==3.76.1
 cohere==7.4.0
 requests==2.34.2
-cryptography==46.0.5
+cryptography==51.0.1
 toml==0.10.2
 tomli-w==1.2.0
 wordfreq==3.1.1

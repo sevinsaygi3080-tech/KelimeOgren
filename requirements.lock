@@ -44,7 +44,7 @@ confection==1.3.4
     #   spacy
     #   thinc
     #   weasel
-cryptography==46.0.5
+cryptography==51.0.1
     # via -r requirements.txt
 ctranslate2==4.9.5
     # via -r requirements.txt
