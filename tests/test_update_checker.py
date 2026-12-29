@@ -439,7 +439,7 @@ def test_apply_signature_failure_blocks_install(monkeypatch):
         on_done=lambda success, message: results.update(success=success, message=message),
     )
     assert results["success"] is False
-    assert "doğrulanamadı" in results["message"]
+    assert "(imza)" in results["message"]
 
 
 # --- check_async -------------------------------------------------------------

@@ -191,8 +191,6 @@ def _can_install_in_place(current: str) -> bool:
     )
 
 
-PRIMARY_DOWNLOAD_RETRIES = 3
-
 
 def _install_in_place(tmp_output: str, current: str):
     """Yeni sürümü yerinde kurar; (başarı, mesaj) döner."""
@@ -432,26 +430,31 @@ class UpdateChecker:
             success = False
             message = ""
             last_exc = None
-            # Birincil adres birkaç kez denenir.
-            attempts = [(asset_url, sha256_url)] * PRIMARY_DOWNLOAD_RETRIES
-            for cand_url, cand_sha in attempts:
-                for path in cleanup_paths:
-                    try:
-                        if os.path.exists(path):
-                            os.remove(path)
-                    except OSError:
-                        pass
+            for path in cleanup_paths:
                 try:
-                    _download_file(cand_url, tmp_output, timeout=600)
-                    if not _has_content(tmp_output):
-                        raise OSError("indirilen dosya boş veya eksik")
+                    if os.path.exists(path):
+                        os.remove(path)
+                except OSError:
+                    pass
+            try:
+                _download_file(asset_url, tmp_output, timeout=600)
+                if not _has_content(tmp_output):
+                    raise OSError("indirilen dosya boş veya eksik")
+                sha_ok = False
+                try:
+                    _verify_sha256(tmp_output, sha256_url)
+                    sha_ok = True
+                except Exception as sha_exc:
+                    success = False
+                    message = "Güncelleme doğrulanamadı (SHA-256): %s" % sha_exc
+                    last_exc = sha_exc
+                if sha_ok:
                     try:
-                        _verify_sha256(tmp_output, cand_sha)
                         _verify_signature(tmp_output, signature_url)
-                    except Exception as verify_exc:
+                    except Exception as sig_exc:
                         success = False
-                        message = "Güncelleme doğrulanamadı (SHA-256): %s" % verify_exc
-                        last_exc = verify_exc
+                        message = "Güncelleme doğrulanamadı (imza): %s" % sig_exc
+                        last_exc = sig_exc
                     else:
                         try:
                             os.chmod(tmp_output, 0o755)
@@ -473,28 +476,26 @@ class UpdateChecker:
                         else:
                             success = False
                             message = msg
-                except Exception as exc:
-                    logger.warning("Güncelleme indirme hatası: %s", exc)
-                    last_exc = exc
-                    if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
-                        message = "Ağ hatası: %s" % exc
-                    else:
-                        message = "Güncelleme indirme hatası: %s" % exc
-                finally:
-                    for path in cleanup_paths[1:]:
-                        try:
-                            if os.path.exists(path):
-                                os.remove(path)
-                        except OSError:
-                            pass
-                    if not success:
-                        try:
-                            if os.path.exists(output):
-                                os.remove(output)
-                        except OSError:
-                            pass
-                if success:
-                    break
+            except Exception as exc:
+                logger.warning("Güncelleme indirme hatası: %s", exc)
+                last_exc = exc
+                if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
+                    message = "Ağ hatası: %s" % exc
+                else:
+                    message = "Güncelleme indirme hatası: %s" % exc
+            finally:
+                for path in cleanup_paths[1:]:
+                    try:
+                        if os.path.exists(path):
+                            os.remove(path)
+                    except OSError:
+                        pass
+                if not success:
+                    try:
+                        if os.path.exists(output):
+                            os.remove(output)
+                    except OSError:
+                        pass
 
             if not success and message == "" and last_exc is not None:
                 message = "Güncelleme indirme hatası: %s" % last_exc
