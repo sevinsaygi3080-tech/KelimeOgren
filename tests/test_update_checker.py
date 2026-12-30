@@ -974,3 +974,133 @@ def test_apply_update_cancellation_removes_partial_and_temp_files(monkeypatch, t
     assert not (tmp_path / "old.AppImage.new.download").exists()
     assert not (tmp_path / "old.AppImage.new.download.part").exists()
     assert not (tmp_path / "old.AppImage.new").exists()
+
+def test_apply_update_cancel_during_sha256_reports_cancelled(monkeypatch, tmp_path):
+    """SHA-256 sırasında iptal edilirse mesaj iptal olmalı ve dosyalar temizlenmeli."""
+    current = tmp_path / "old.AppImage"
+    current.write_text("old")
+    base = str(current)
+    monkeypatch.setattr("src.update_checker.appimage_path", lambda: base)
+
+    results = {}
+
+    class SyncThread:
+        def __init__(self, target=None, daemon=None):
+            self.target = target
+        def start(self):
+            if self.target:
+                self.target()
+
+    monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
+    monkeypatch.setattr(
+        "src.update_checker._download_file",
+        lambda url, dest, timeout=600, on_progress=None, should_cancel=None, **kw: open(dest, "wb").write(b"x"),
+    )
+
+    def fake_sha(path, url, should_cancel=None):
+        # simulate cancellation detected during verification
+        raise RuntimeError("Güncelleme iptal edildi.")
+
+    monkeypatch.setattr("src.update_checker._verify_sha256", fake_sha)
+    monkeypatch.setattr("src.update_checker._verify_signature", lambda *a, **k: None)
+    monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: "https://x/app.AppImage")
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
+
+    checker = update_checker.UpdateChecker(parent=None)
+    checker.apply_update(
+        {"asset_url": "https://x/app.AppImage", "sha256_url": "https://x/app.sha256"},
+        on_done=lambda ok, msg: results.update(ok=ok, msg=msg),
+        should_cancel=lambda: True,
+    )
+    assert results["ok"] is False
+    assert results["msg"] == "Güncelleme iptal edildi."
+    assert not (tmp_path / "old.AppImage.new.download").exists()
+    assert not (tmp_path / "old.AppImage.new").exists()
+
+
+def test_apply_update_cancel_during_signature_reports_cancelled(monkeypatch, tmp_path):
+    """İmza doğrulama sırasında iptal edilirse mesaj iptal olmalı ve dosyalar temizlenmeli."""
+    current = tmp_path / "old.AppImage"
+    current.write_text("old")
+    base = str(current)
+    monkeypatch.setattr("src.update_checker.appimage_path", lambda: base)
+
+    results = {}
+
+    class SyncThread:
+        def __init__(self, target=None, daemon=None):
+            self.target = target
+        def start(self):
+            if self.target:
+                self.target()
+
+    monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
+    monkeypatch.setattr(
+        "src.update_checker._download_file",
+        lambda url, dest, timeout=600, on_progress=None, should_cancel=None, **kw: open(dest, "wb").write(b"x"),
+    )
+    monkeypatch.setattr("src.update_checker._verify_sha256", lambda *a, **k: None)
+
+    def fake_sig(path, url, should_cancel=None):
+        raise RuntimeError("Güncelleme iptal edildi.")
+
+    monkeypatch.setattr("src.update_checker._verify_signature", fake_sig)
+    monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: "https://x/app.AppImage")
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
+
+    checker = update_checker.UpdateChecker(parent=None)
+    checker.apply_update(
+        {"asset_url": "https://x/app.AppImage", "sha256_url": "https://x/app.sha256"},
+        on_done=lambda ok, msg: results.update(ok=ok, msg=msg),
+        should_cancel=lambda: True,
+    )
+    assert results["ok"] is False
+    assert results["msg"] == "Güncelleme iptal edildi."
+    assert not (tmp_path / "old.AppImage.new.download").exists()
+    assert not (tmp_path / "old.AppImage.new").exists()
+
+
+def test_apply_update_cancel_during_install_reports_cancelled(monkeypatch, tmp_path):
+    """Kurulum sırasında iptal edilirse mesaj iptal olmalı ve geçici dosyalar temizlenmeli."""
+    current = tmp_path / "old.AppImage"
+    current.write_text("old")
+    base = str(current)
+    monkeypatch.setattr("src.update_checker.appimage_path", lambda: base)
+
+    results = {}
+
+    class SyncThread:
+        def __init__(self, target=None, daemon=None):
+            self.target = target
+        def start(self):
+            if self.target:
+                self.target()
+
+    monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
+    monkeypatch.setattr(
+        "src.update_checker._download_file",
+        lambda url, dest, timeout=600, on_progress=None, should_cancel=None, **kw: open(dest, "wb").write(b"x"),
+    )
+    monkeypatch.setattr("src.update_checker._verify_sha256", lambda *a, **k: None)
+    monkeypatch.setattr("src.update_checker._verify_signature", lambda *a, **k: None)
+    monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: "https://x/app.AppImage")
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
+
+    def fake_install(tmp_output, current_path, should_cancel=None):
+        raise RuntimeError("Güncelleme iptal edildi.")
+
+    monkeypatch.setattr("src.update_checker._install_in_place", fake_install)
+
+    checker = update_checker.UpdateChecker(parent=None)
+    checker.apply_update(
+        {"asset_url": "https://x/app.AppImage", "sha256_url": "https://x/app.sha256"},
+        on_done=lambda ok, msg: results.update(ok=ok, msg=msg),
+        should_cancel=lambda: True,
+    )
+    assert results["ok"] is False
+    assert results["msg"] == "Güncelleme iptal edildi."
+    assert not (tmp_path / "old.AppImage.new.download").exists()
+    assert not (tmp_path / "old.AppImage.new").exists()

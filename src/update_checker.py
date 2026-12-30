@@ -166,6 +166,8 @@ def _verify_sha256(path: str, sha256_url: Optional[str], should_cancel=None) -> 
         raise RuntimeError("Güncelleme iptal edildi.")
     with _open_url(sha256_url, timeout=30) as response:
         expected = _parse_sha256(response.read().decode("utf-8", "replace"))
+    if should_cancel is not None and should_cancel():
+        raise RuntimeError("Güncelleme iptal edildi.")
     actual = _file_sha256(path, should_cancel=should_cancel)
     if actual != expected:
         raise ValueError("SHA-256 eşleşmiyor: beklenen %s, bulunan %s" % (expected, actual))
@@ -178,6 +180,8 @@ def _verify_signature(path: str, signature_url: Optional[str], should_cancel=Non
         raise RuntimeError("Güncelleme iptal edildi.")
     with _open_url(signature_url, timeout=30) as response:
         signature = response.read()
+    if should_cancel is not None and should_cancel():
+        raise RuntimeError("Güncelleme iptal edildi.")
     if len(signature) != 64:
         raise ValueError("İmza dosyası geçersiz")
     with open(path, "rb") as fh:
@@ -199,13 +203,20 @@ def _can_install_in_place(current: str) -> bool:
     )
 
 
-def _install_in_place(tmp_output: str, current: str):
+def _install_in_place(tmp_output: str, current: str, should_cancel=None):
     """Yeni sürümü yerinde kurar; (başarı, mesaj) döner."""
+    def check_cancelled():
+        if should_cancel is not None and should_cancel():
+            raise RuntimeError("Güncelleme iptal edildi.")
+
     old_path = current + ".old"
+    check_cancelled()
     try:
         if os.path.exists(old_path):
             os.remove(old_path)
+        check_cancelled()
         os.replace(current, old_path)
+        check_cancelled()
         os.replace(tmp_output, current)
     except OSError as exc:
         try:
@@ -473,13 +484,19 @@ class UpdateChecker:
                 try:
                     _verify_sha256(tmp_output, sha256_url, should_cancel=should_cancel)
                 except Exception as sha_exc:
-                    message = "Güncelleme doğrulanamadı (SHA-256): %s" % sha_exc
+                    if isinstance(sha_exc, RuntimeError) and "iptal" in str(sha_exc):
+                        message = "Güncelleme iptal edildi."
+                    else:
+                        message = "Güncelleme doğrulanamadı (SHA-256): %s" % sha_exc
                     raise
                 check_cancelled()
                 try:
                     _verify_signature(tmp_output, signature_url, should_cancel=should_cancel)
                 except Exception as sig_exc:
-                    message = "Güncelleme doğrulanamadı (imza): %s" % sig_exc
+                    if isinstance(sig_exc, RuntimeError) and "iptal" in str(sig_exc):
+                        message = "Güncelleme iptal edildi."
+                    else:
+                        message = "Güncelleme doğrulanamadı (imza): %s" % sig_exc
                     raise
                 try:
                     os.chmod(tmp_output, 0o755)
@@ -488,7 +505,7 @@ class UpdateChecker:
                 check_cancelled()
                 can_install = _can_install_in_place(current)
                 if can_install:
-                    ok, msg = _install_in_place(tmp_output, current)
+                    ok, msg = _install_in_place(tmp_output, current, should_cancel=should_cancel)
                 else:
                     try:
                         os.replace(tmp_output, output)
@@ -501,11 +518,11 @@ class UpdateChecker:
                 else:
                     message = msg
             except Exception as exc:
-                if not message:
+                if isinstance(exc, RuntimeError) and "iptal" in str(exc):
+                    message = "Güncelleme iptal edildi."
+                elif not message:
                     logger.warning("Güncelleme hatası: %s", exc)
-                    if isinstance(exc, RuntimeError) and "iptal" in str(exc):
-                        message = "Güncelleme iptal edildi."
-                    elif isinstance(exc, PermissionError):
+                    if isinstance(exc, PermissionError):
                         message = "Güncelleme klasörüne yazılamıyor (yönetici izni gerekebilir): %s" % exc
                     elif isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
                         message = "Ağ hatası: %s" % exc
