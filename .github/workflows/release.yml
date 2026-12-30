@@ -179,6 +179,12 @@ jobs:
           sha256sum "$APPIMAGE_NAME" > "$SHA_NAME"
           sha256sum "$DEB_NAME" > "${DEB_NAME}.sha256"
 
+      - name: Windows varlığını indir
+        uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+        with:
+          name: windows-asset
+          path: windows
+
       - name: Varlıkları imzala (Ed25519)
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
@@ -214,12 +220,7 @@ jobs:
           subject-path: |
             ${{ env.APPIMAGE_NAME }}
             ${{ env.DEB_NAME }}
-
-      - name: Windows varlığını indir
-        uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
-        with:
-          name: windows-asset
-          path: windows
+            windows/kelimeogren.exe
 
       - name: GitHub release oluştur ve varlıkları yükle
         env:
