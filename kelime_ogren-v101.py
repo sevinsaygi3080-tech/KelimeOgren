@@ -27,6 +27,12 @@ if sys.argv[1:] == ["--version"]:
     print(__version__)
     raise SystemExit(0)
 
+# Windows güncelleme yardımcısı: yeni exe'yi mevcut exe'nin yerine koyar.
+if len(sys.argv) == 3 and sys.argv[1] == "--finish-update":
+    from src.update_checker import finish_windows_update
+
+    raise SystemExit(0 if finish_windows_update(sys.argv[2]) else 1)
+
 from src.main import (
     AIAssistant,
     AdvancedFeaturesWindow,

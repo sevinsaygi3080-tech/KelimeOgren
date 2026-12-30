@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -190,6 +191,27 @@ def _install_in_place(tmp_output: str, current: str):
     except OSError:
         pass
     return True, "Güncelleme kuruldu: %s" % current
+
+
+def finish_windows_update(current: str, timeout: float = 30.0) -> bool:
+    """Çalışan .new dosyasını mevcut exe'nin yerine koyar ve yeni sürümü başlatır.
+
+    Yardımcı süreç (.new dosyası) olarak çalışır. Eski süreç kapanana kadar
+    yeniden adlandırmayı yeniden dener.
+    """
+    deadline = time.time() + timeout
+    while True:
+        ok, _ = _install_in_place(sys.executable, current)
+        if ok:
+            break
+        if time.time() >= deadline:
+            return False
+        time.sleep(0.5)
+    try:
+        subprocess.Popen([current], close_fds=True)  # nosec B603
+    except OSError:
+        return False
+    return True
 
 
 def _rollback_to_previous(current: Optional[str] = None) -> bool:

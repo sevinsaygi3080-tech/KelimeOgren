@@ -493,6 +493,25 @@ class TestUpdateRestartPrompt(_TkTestCase):
         self.assertIn("uygulamayı kapatın", shown)
         self.assertIn(".new ekini kaldırın", shown)
 
+    def test_windows_staged_update_starts_helper(self):
+        from tkinter import messagebox
+        from src import ui_updates
+
+        dummy = self._make()
+        destroyed = []
+        dummy.root = types.SimpleNamespace(destroy=lambda: destroyed.append(True))
+        with patch.object(ui_updates.sys, "platform", "win32"), \
+             patch.object(ui_updates.sys, "executable", "/tmp/app.exe"), \
+             patch.object(ui_updates.subprocess, "Popen") as popen, \
+             patch.object(messagebox, "askyesno", return_value=True), \
+             patch.object(messagebox, "showinfo") as info:
+            dummy._handle_update_done(None, {}, True, "Güncelleme indirildi: /tmp/app.exe.new")
+        popen.assert_called_once_with(
+            ["/tmp/app.exe.new", "--finish-update", "/tmp/app.exe"], close_fds=True
+        )
+        self.assertEqual(destroyed, [True])
+        info.assert_not_called()
+
     def test_windows_uses_in_app_download(self):
         from tkinter import messagebox
         from src import ui_updates

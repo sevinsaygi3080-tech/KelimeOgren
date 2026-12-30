@@ -80,15 +80,37 @@ class UiUpdatesMixin:
             if in_place:
                 messagebox.showinfo("Güncelleme", message)
             else:
-                messagebox.showinfo(
-                    "Güncelleme",
-                    message
-                    + "\n\nKurulum için uygulamayı kapatın, bu dosyayı mevcut uygulama "
-                    "dosyasının üzerine taşıyın (.new ekini kaldırın) ve çalıştırın.",
-                )
+                self._finish_staged_update(message)
         else:
             UpdateChecker.open_release_page(info)
             messagebox.showwarning("Güncelleme", "%s\nTarayıcıdan indirme sayfası açıldı." % message)
+
+    def _finish_staged_update(self, message):
+        """İndirilen .new dosyasını kurar; Windows'ta yardımcı süreçle değiştirir."""
+        new_file = message.split(": ", 1)[-1]
+        if sys.platform.startswith("win"):
+            if messagebox.askyesno(
+                "Güncelleme",
+                "Yeni sürüm kurulacak. Uygulama kapanıp yeniden başlatılacak. Devam edilsin mi?",
+            ):
+                try:
+                    subprocess.Popen(  # nosec B603
+                        [new_file, "--finish-update", sys.executable], close_fds=True
+                    )
+                except OSError:
+                    pass
+                else:
+                    try:
+                        self.root.destroy()
+                    except tk.TclError:
+                        pass
+                    return
+        messagebox.showinfo(
+            "Güncelleme",
+            message
+            + "\n\nKurulum için uygulamayı kapatın, bu dosyayı mevcut uygulama "
+            "dosyasının üzerine taşıyın (.new ekini kaldırın) ve çalıştırın.",
+        )
 
     def _restart_after_update(self):
         """Güncelleme sonrası uygulamayı yeniden başlatır."""

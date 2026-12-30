@@ -2,8 +2,11 @@
 
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
+import time
 from types import SimpleNamespace
 
 _BASE = os.path.join(tempfile.gettempdir(), "old.AppImage")
@@ -301,6 +304,89 @@ def test_apply_move_failure(monkeypatch):
     assert "taşınamadı" in res["message"]
     assert "disk full" in res["message"]
     assert res["replaced"] == []
+
+
+# --- Windows .new kurulumu --------------------------------------------------
+
+
+def test_finish_windows_update_swaps_and_restarts(monkeypatch, tmp_path):
+    current = tmp_path / "kelimeogren.exe"
+    new_exe = tmp_path / "kelimeogren.exe.new"
+    current.write_bytes(b"old")
+    new_exe.write_bytes(b"new")
+    started = []
+    monkeypatch.setattr(sys, "executable", str(new_exe))
+    monkeypatch.setattr(update_checker.subprocess, "Popen", lambda args, **kw: started.append(args))
+    assert update_checker.finish_windows_update(str(current), timeout=0.1) is True
+    assert current.read_bytes() == b"new"
+    assert (tmp_path / "kelimeogren.exe.old").read_bytes() == b"old"
+    assert (tmp_path / "kelimeogren.exe.pending").exists()
+    assert started == [[str(current)]]
+
+
+def test_finish_windows_update_times_out_when_exe_locked(monkeypatch, tmp_path):
+    current = tmp_path / "kelimeogren.exe"
+    current.write_bytes(b"old")
+    real_replace = os.replace
+
+    def locked_replace(src, dst):
+        if str(dst).endswith(".old"):
+            raise PermissionError("locked")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(update_checker.os, "replace", locked_replace)
+    monkeypatch.setattr(update_checker.time, "sleep", lambda seconds: None)
+    assert update_checker.finish_windows_update(str(current), timeout=0) is False
+    assert current.read_bytes() == b"old"
+
+
+def test_finish_windows_update_reverts_on_swap_error(monkeypatch, tmp_path):
+    current = tmp_path / "kelimeogren.exe"
+    new_exe = tmp_path / "kelimeogren.exe.new"
+    current.write_bytes(b"old")
+    new_exe.write_bytes(b"new")
+    real_replace = os.replace
+
+    def fail_swap(src, dst):
+        if str(src) == str(new_exe) and str(dst) == str(current):
+            raise OSError("cannot rename")
+        return real_replace(src, dst)
+
+    started = []
+    monkeypatch.setattr(sys, "executable", str(new_exe))
+    monkeypatch.setattr(update_checker.os, "replace", fail_swap)
+    monkeypatch.setattr(update_checker.subprocess, "Popen", lambda args, **kw: started.append(args))
+    assert update_checker.finish_windows_update(str(current), timeout=0.1) is False
+    assert current.read_bytes() == b"old"
+    assert started == []
+
+
+def test_windows_finish_update_renames_running_exe(monkeypatch, tmp_path):
+    if not sys.platform.startswith("win"):
+        pytest.skip("Sadece Windows'ta çalışır")
+    cmd = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "cmd.exe")
+    current = tmp_path / "kelimeogren.exe"
+    new_exe = tmp_path / "kelimeogren.exe.new"
+    shutil.copyfile(cmd, str(current))
+    new_exe.write_bytes(b"new")
+    proc = subprocess.Popen(
+        [str(current), "/c", "ping", "-n", "10", "127.0.0.1"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    try:
+        time.sleep(1)
+        started = []
+        monkeypatch.setattr(sys, "executable", str(new_exe))
+        monkeypatch.setattr(update_checker.subprocess, "Popen", lambda args, **kw: started.append(args))
+        assert update_checker.finish_windows_update(str(current), timeout=10) is True
+        assert current.read_bytes() == b"new"
+        assert (tmp_path / "kelimeogren.exe.old").exists()
+        assert started == [[str(current)]]
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)
 
 
 
