@@ -106,8 +106,7 @@ def _open_url(url: str, timeout: int, headers: Optional[Dict[str, str]] = None):
 def _download_file(url: str, dest: str, timeout: int = 600,
                    on_progress=None, progress_callback=None, should_cancel=None):
     """URL'den dosya indirir; ilerleme callback'ine (indirilen, toplam) bildirir."""
-    if on_progress is None:
-        on_progress = progress_callback
+    on_progress = on_progress or progress_callback
     tmp_dest = dest + ".part"
     try:
         with _open_url(url, timeout=timeout) as response, open(tmp_dest, "wb") as fh:
@@ -459,23 +458,25 @@ class UpdateChecker:
                         os.remove(path)
                 except OSError:
                     pass
+            def check_cancelled():
+                if should_cancel is not None and should_cancel():
+                    raise RuntimeError("Güncelleme iptal edildi.")
+
             try:
                 _download_file(
                     asset_url, tmp_output, timeout=600,
-                    on_progress=on_progress and (lambda d, t: self._notify(on_progress, d, t)),
+                    on_progress=(lambda d, t: self._notify(on_progress, d, t)) if on_progress else None,
                     should_cancel=should_cancel,
                 )
                 if not (os.path.exists(tmp_output) and os.path.getsize(tmp_output) > 0):
                     raise OSError("indirilen dosya boş veya eksik")
-                if should_cancel is not None and should_cancel():
-                    raise RuntimeError("Güncelleme iptal edildi.")
+                check_cancelled()
                 try:
                     _verify_sha256(tmp_output, sha256_url, should_cancel=should_cancel)
                 except Exception as sha_exc:
                     message = "Güncelleme doğrulanamadı (SHA-256): %s" % sha_exc
                     raise
-                if should_cancel is not None and should_cancel():
-                    raise RuntimeError("Güncelleme iptal edildi.")
+                check_cancelled()
                 try:
                     _verify_signature(tmp_output, signature_url, should_cancel=should_cancel)
                 except Exception as sig_exc:
@@ -485,8 +486,7 @@ class UpdateChecker:
                     os.chmod(tmp_output, 0o755)
                 except OSError:
                     pass
-                if should_cancel is not None and should_cancel():
-                    raise RuntimeError("Güncelleme iptal edildi.")
+                check_cancelled()
                 can_install = _can_install_in_place(current)
                 if can_install:
                     ok, msg = _install_in_place(tmp_output, current)
