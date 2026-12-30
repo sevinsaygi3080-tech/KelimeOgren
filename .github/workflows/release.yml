@@ -320,7 +320,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --quiet cyclonedx-bom
-          cyclonedx-py requirements -i requirements.txt -o sbom.json --format json
+          cyclonedx-py requirements -i requirements.txt -o sbom.json
           test -s sbom.json
 
       - name: Windows varlığını indir
