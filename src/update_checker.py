@@ -223,23 +223,23 @@ def rollback_did_occur() -> bool:
 
 
 def _smoke_test(path: str) -> bool:
-    """Verilen çalıştırılabilirin `--version` ile açılıp açılmadığını denetler."""
+    """Verilen çalıştırılabilirin `--version` çıktısının uygulama sürümüyle eşleştiğini denetler."""
     if not os.path.exists(path) or os.path.getsize(path) <= 0:
         return False
     try:
         result = subprocess.run(
             [path, "--version"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
             timeout=30,
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
         return False
-    except Exception:
+    if getattr(result, "returncode", 1) != 0:
         return False
-    # Sinyal/çökme (negatif kod) bozuk güncellemeyi işaret eder.
-    return getattr(result, "returncode", 1) >= 0
+    printed = _parse_version(getattr(result, "stdout", ""))
+    return printed == _parse_version(current_version())
 
 
 def startup_health_check() -> bool:

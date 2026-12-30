@@ -645,6 +645,7 @@ def test_startup_health_check_pending_success_cleans(tmp_path, monkeypatch):
 
     class _R:
         returncode = 0
+        stdout = "1.0.17\n"
 
     monkeypatch.setattr("src.update_checker.subprocess.run", lambda *a, **k: _R())
     assert update_checker.startup_health_check() is True
@@ -688,22 +689,23 @@ def test_startup_health_check_pending_crash_rolls_back(tmp_path, monkeypatch):
     assert not pending.exists()
 
 
-def test_startup_health_check_pending_unsupported_flags_accepted(tmp_path, monkeypatch):
+def test_startup_health_check_pending_wrong_version_rolls_back(tmp_path, monkeypatch):
     current = tmp_path / "app.AppImage"
     current.write_text("bin")
     pending = tmp_path / "app.AppImage.pending"
     pending.write_text("")
     old = tmp_path / "app.AppImage.old"
-    old.write_text("oldbin")
+    old.write_text("good")
     monkeypatch.setattr(update_checker, "appimage_path", lambda: str(current))
 
     class _R:
-        returncode = 2
+        returncode = 0
+        stdout = "1.0.18\n"
 
     monkeypatch.setattr("src.update_checker.subprocess.run", lambda *a, **k: _R())
     assert update_checker.startup_health_check() is True
+    assert current.read_text() == "good"
     assert not pending.exists()
-    assert not old.exists()
 
 
 def test_startup_health_check_cleans_stale_old(tmp_path, monkeypatch):
