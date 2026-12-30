@@ -142,3 +142,20 @@ jobs:
         run: |
           if (-not (Test-Path dist\kelimeogren.exe)) { throw "exe missing" }
           Get-FileHash -Algorithm SHA256 dist\kelimeogren.exe
+
+      - name: Windows leftover-update duman testi
+        run: |
+          $tmp = Join-Path $env:TEMP "kelimeogren-update-smoke"
+          if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+          New-Item -ItemType Directory -Path $tmp | Out-Null
+          Copy-Item dist\kelimeogren.exe "$tmp\kelimeogren.exe"
+          Copy-Item dist\kelimeogren.exe "$tmp\kelimeogren.exe.new"
+          Start-Process -FilePath "$tmp\kelimeogren.exe" | Out-Null
+          for ($i = 0; $i -lt 30; $i++) {
+            if (-not (Test-Path "$tmp\kelimeogren.exe.new")) { break }
+            Start-Sleep -Milliseconds 500
+          }
+          if (Test-Path "$tmp\kelimeogren.exe.new") { throw "leftover .new not consumed" }
+          if (-not (Test-Path "$tmp\kelimeogren.exe.old")) { throw ".old not created" }
+          & "$tmp\kelimeogren.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "swapped exe --version failed" }
