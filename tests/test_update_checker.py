@@ -797,7 +797,7 @@ def test_startup_health_check_pending_wrong_version_rolls_back(tmp_path, monkeyp
 
     class _R:
         returncode = 0
-        stdout = "1.0.18\n"
+        stdout = "1.0.17\n"
 
     monkeypatch.setattr("src.update_checker.subprocess.run", lambda *a, **k: _R())
     assert update_checker.startup_health_check() is True
