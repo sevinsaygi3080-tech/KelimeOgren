@@ -920,3 +920,57 @@ def test_apply_update_reports_progress(monkeypatch):
     )
     assert results.get("success") is True
     assert progress == [(5, 10)]
+
+
+
+def test_apply_update_cancellation_removes_partial_and_temp_files(monkeypatch, tmp_path):
+    """İptal edilen güncelleme kısmi ve geçici dosyaları temizlemeli."""
+    current = tmp_path / "old.AppImage"
+    current.write_text("old")
+    base = str(current)
+    monkeypatch.setattr("src.update_checker.appimage_path", lambda: base)
+
+    results = {}
+
+    def on_done(success, message):
+        results["success"] = success
+        results["message"] = message
+
+    class SyncThread:
+        def __init__(self, target=None, daemon=None):
+            self.target = target
+
+        def start(self):
+            if self.target:
+                self.target()
+
+    monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
+
+    def fake_download(url, dest, timeout=600, on_progress=None, should_cancel=None, **kwargs):
+        partial = dest + ".part"
+        with open(dest, "wb") as fh:
+            fh.write(b"partial")
+        with open(partial, "wb") as fh:
+            fh.write(b"partial")
+        if should_cancel is not None and should_cancel():
+            raise RuntimeError("Güncelleme iptal edildi.")
+
+    monkeypatch.setattr("src.update_checker._download_file", fake_download)
+    monkeypatch.setattr("src.update_checker._verify_sha256", lambda path, url, should_cancel=None: None)
+    monkeypatch.setattr("src.update_checker._verify_signature", lambda path, url, should_cancel=None: None)
+    monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: "https://x/app.AppImage")
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
+
+    checker = update_checker.UpdateChecker(parent=None)
+    checker.apply_update(
+        {"asset_url": "https://x/app.AppImage", "sha256_url": "https://x/app.sha256"},
+        on_done=on_done,
+        should_cancel=lambda: True,
+    )
+
+    assert results.get("success") is False
+    assert results.get("message") == "Güncelleme iptal edildi."
+    assert not (tmp_path / "old.AppImage.new.download").exists()
+    assert not (tmp_path / "old.AppImage.new.download.part").exists()
+    assert not (tmp_path / "old.AppImage.new").exists()
