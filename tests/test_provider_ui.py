@@ -481,9 +481,11 @@ class TestUpdateRestartPrompt(_TkTestCase):
 
     def test_staged_message_does_not_offer_restart(self):
         from tkinter import messagebox
+        from src import ui_updates
 
         dummy = self._make()
-        with patch.object(messagebox, "askyesno", return_value=True) as ask, \
+        with patch.object(ui_updates.sys, "platform", "linux"), \
+             patch.object(messagebox, "askyesno", return_value=True) as ask, \
              patch.object(messagebox, "showinfo") as info:
             dummy._handle_update_done(None, {}, True, "Güncelleme indirildi: /tmp/app.new")
         self.assertFalse(dummy._restarted)
