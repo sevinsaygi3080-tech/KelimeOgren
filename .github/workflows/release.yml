@@ -185,6 +185,24 @@ jobs:
           name: windows-asset
           path: windows
 
+      - name: Windows varlığını konumlandır
+        run: |
+          set -euo pipefail
+          mkdir -p windows
+          if [ ! -f windows/kelimeogren.exe ]; then
+            found="$(find windows -type f -name 'kelimeogren.exe' | head -n 1)"
+            if [ -z "$found" ]; then
+              echo "HATA: kelimeogren.exe bulunamadi." >&2
+              find windows -type f >&2 || true
+              exit 1
+            fi
+            mv "$found" windows/kelimeogren.exe
+          fi
+          if [ ! -f windows/kelimeogren.exe.sha256 ] && [ -n "$(find windows -type f -name 'kelimeogren.exe.sha256' | head -n 1)" ]; then
+            mv "$(find windows -type f -name 'kelimeogren.exe.sha256' | head -n 1)" windows/kelimeogren.exe.sha256
+          fi
+          ls -l windows
+
       - name: Varlıkları imzala (Ed25519)
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
