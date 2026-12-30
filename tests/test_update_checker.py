@@ -265,6 +265,13 @@ def test_apply_download_failure(monkeypatch):
     assert "network down" in res["message"]
 
 
+def test_apply_permission_error_mentions_folder(monkeypatch):
+    res = _run_update(monkeypatch, download_error=PermissionError("izin yok"))
+    assert res["success"] is False
+    assert "yazılamıyor" in res["message"]
+    assert "izin yok" in res["message"]
+
+
 def test_apply_download_empty(monkeypatch):
     res = _run_update(monkeypatch, empty_download=True)
     assert res["success"] is False

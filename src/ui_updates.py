@@ -10,8 +10,6 @@ from .update_checker import (
     appimage_path,
     current_version,
     installed_package_type,
-    is_appimage,
-    preferred_asset_url,
 )
 
 
@@ -39,19 +37,9 @@ class UiUpdatesMixin:
             ):
                 return
 
-            if not is_appimage():
-                kind = installed_package_type()
-                asset_url = preferred_asset_url(info)
-                if asset_url:
-                    UpdateChecker.open_download_page(info)
-                    messagebox.showinfo(
-                        "Güncelleme",
-                        "Yeni sürüm (%s) için uygun paket tarayıcıda açıldı.\n"
-                        "İndirip kurun." % kind,
-                    )
-                else:
-                    UpdateChecker.open_release_page(info)
-                    messagebox.showinfo("Güncelleme", "Yeni sürüm tarayıcıda açıldı. İndirip kurun.")
+            if installed_package_type() in ("deb", "generic"):
+                UpdateChecker.open_download_page(info)
+                messagebox.showinfo("Güncelleme", "Yeni sürüm tarayıcıda açıldı. İndirip kurun.")
                 return
 
             progress_win = tk.Toplevel(self.root)
@@ -72,6 +60,8 @@ class UiUpdatesMixin:
                 self._handle_update_done(progress_win, info, success, message)
 
             checker.apply_update(info, on_done=on_done)
+
+        checker.check_async(on_result)
 
     def _handle_update_done(self, progress_win, info, success, message):
         try:

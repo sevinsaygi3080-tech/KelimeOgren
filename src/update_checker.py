@@ -433,6 +433,8 @@ class UpdateChecker:
                     message = msg
                 else:
                     message = msg
+            except PermissionError as exc:
+                message = "Güncelleme klasörüne yazılamıyor (yönetici izni gerekebilir): %s" % exc
             except Exception as exc:
                 if not message:
                     logger.warning("Güncelleme hatası: %s", exc)

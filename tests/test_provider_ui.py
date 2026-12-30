@@ -492,3 +492,33 @@ class TestUpdateRestartPrompt(_TkTestCase):
         self.assertIn("/tmp/app.new", shown)
         self.assertIn("uygulamayı kapatın", shown)
         self.assertIn(".new ekini kaldırın", shown)
+
+    def test_windows_uses_in_app_download(self):
+        from tkinter import messagebox
+        from src import ui_updates
+
+        dummy = self._make()
+        applied = []
+
+        class FakeChecker:
+            def __init__(self, parent):
+                pass
+
+            def check_async(self, callback):
+                callback(
+                    {
+                        "ok": True,
+                        "available": True,
+                        "info": {"tag": "v1.0.18", "windows_url": "https://x/app.exe"},
+                    }
+                )
+
+            def apply_update(self, info, on_done=None):
+                applied.append(info)
+
+        with patch.object(ui_updates, "UpdateChecker", FakeChecker), \
+             patch.object(ui_updates, "installed_package_type", return_value="windows"), \
+             patch.object(messagebox, "askyesno", return_value=True), \
+             patch.object(messagebox, "showinfo"):
+            dummy.check_for_updates()
+        self.assertEqual(len(applied), 1)
