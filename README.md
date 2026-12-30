@@ -164,6 +164,18 @@ Beklenen SHA-256 değeri release sayfasındaki `KelimeOgren-v1018.sha256` dosyas
 
 Güncelleme, HTTPS üzerinden indirilir ve SHA-256 ile doğrulanır.
 
+### Diğer platformlar (v1.0.18)
+
+Aynı sürüm için aşağıdaki varlıklar da yayınlanır:
+
+- Windows kurucusu: `KelimeOgren-v1018-setup.exe` (Inno Setup, Program Files kurulumu)
+- Windows çalıştırılabilir: `kelimeogren.exe`
+- macOS çalıştırılabilir: `kelimeogren` (tek dosya, çalıştırılabilir bit ayarlı)
+- Debian paketi: `KelimeOgren-v1018-x86_64.deb`
+
+SHA-256 dosyaları: `kelimeogren.exe.sha256`, `kelimeogren.sha256`, `KelimeOgren-v1018-x86_64.deb.sha256`.
+Her varlık Ed25519 imzası (`.sig`) ve GitHub Attestations ile doğrulanabilir.
+
 ### Yayın Kanıtı Doğrulama (GitHub Attestations)
 
 Release dosyaları GitHub Actions içinde imzalı yayın kanıtı (provenance) ile doğrulanabilir. [GitHub CLI](https://cli.github.com/) kurun ve dosyayı doğrulayın (AppImage örneği):

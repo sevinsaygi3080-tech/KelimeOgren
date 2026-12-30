@@ -76,7 +76,7 @@ Bu belge, Kelime Ogren uygulamasinin her noktasinda uygulanacak kalite olcutleri
 
 ### 2.12 Paketleme
 
-- AppImage, .deb ve Windows exe olusturulur.
+- AppImage, .deb, Windows exe, Windows kurucusu (Inno Setup) ve macOS ikili dosyasi olusturulur.
 - Duman testleri gecer.
 - SHA-256 dosyalari olusturulur.
 
