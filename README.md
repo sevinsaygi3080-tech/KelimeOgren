@@ -236,6 +236,10 @@ pytest tests/ --cov=src --cov-report=html
 └── README.md               # Bu dosya
 ```
 
+## 📏 Kalite ve Yayın
+
+Kalite ölçütleri ve yayın takvimi: `docs/KALITE_VE_RELEASE.md`.
+
 ## 🤝 Katkı Sağlama
 
 1. Fork edin
