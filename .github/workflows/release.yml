@@ -203,6 +203,17 @@ jobs:
           fi
           ls -l windows
 
+      - name: Windows varlığı ön kontrol
+        run: |
+          set -euo pipefail
+          if [ ! -f windows/kelimeogren.exe ]; then
+            echo "HATA: windows/kelimeogren.exe bulunamadi; imzalama durduruldu." >&2
+            find windows -type f >&2 || true
+            exit 1
+          fi
+          echo "Windows varligi bulundu:"
+          ls -l windows/kelimeogren.exe
+
       - name: Varlıkları imzala (Ed25519)
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
