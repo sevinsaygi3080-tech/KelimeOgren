@@ -484,7 +484,11 @@ class TestUpdateRestartPrompt(_TkTestCase):
 
         dummy = self._make()
         with patch.object(messagebox, "askyesno", return_value=True) as ask, \
-             patch.object(messagebox, "showinfo"):
+             patch.object(messagebox, "showinfo") as info:
             dummy._handle_update_done(None, {}, True, "Güncelleme indirildi: /tmp/app.new")
         self.assertFalse(dummy._restarted)
         ask.assert_not_called()
+        shown = info.call_args[0][1]
+        self.assertIn("/tmp/app.new", shown)
+        self.assertIn("uygulamayı kapatın", shown)
+        self.assertIn(".new ekini kaldırın", shown)

@@ -87,7 +87,15 @@ class UiUpdatesMixin:
             ):
                 self._restart_after_update()
                 return
-            messagebox.showinfo("Güncelleme", "Uygulamayı kapatıp yeni dosyayı çalıştırın.")
+            if in_place:
+                messagebox.showinfo("Güncelleme", message)
+            else:
+                messagebox.showinfo(
+                    "Güncelleme",
+                    message
+                    + "\n\nKurulum için uygulamayı kapatın, bu dosyayı mevcut uygulama "
+                    "dosyasının üzerine taşıyın (.new ekini kaldırın) ve çalıştırın.",
+                )
         else:
             UpdateChecker.open_release_page(info)
             messagebox.showwarning("Güncelleme", "%s\nTarayıcıdan indirme sayfası açıldı." % message)
