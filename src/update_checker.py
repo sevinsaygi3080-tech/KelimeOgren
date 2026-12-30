@@ -417,8 +417,7 @@ class UpdateChecker:
                      progress_callback: Optional[Callable[[int, int], None]] = None,
                      should_cancel: Optional[Callable[[], bool]] = None):
         """Yayın varlığını HTTPS üzerinden indirir, SHA-256 ile doğrular ve atomik taşır."""
-        if on_progress is None:
-            on_progress = progress_callback
+        on_progress = on_progress or progress_callback
         asset_url = preferred_asset_url(info)
         if not asset_url:
             self._finish(on_done, False, "Yayınlanan güncelleme varlığı bulunamadı.")
@@ -513,16 +512,13 @@ class UpdateChecker:
                     else:
                         message = "Güncelleme indirme hatası: %s" % exc
             finally:
-                for path in (tmp_output, tmp_output + ".part"):
+                cleanup_now = [tmp_output, tmp_output + ".part"]
+                if not success:
+                    cleanup_now.append(output)
+                for path in cleanup_now:
                     try:
                         if os.path.exists(path):
                             os.remove(path)
-                    except OSError:
-                        pass
-                if not success:
-                    try:
-                        if os.path.exists(output):
-                            os.remove(output)
                     except OSError:
                         pass
 

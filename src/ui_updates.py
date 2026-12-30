@@ -97,20 +97,19 @@ class UiUpdatesMixin:
             def on_progress(downloaded, total):
                 nonlocal indeterminate
                 try:
+                    mb = downloaded / (1024 * 1024)
                     if total and total > 0:
                         if indeterminate:
                             progress_bar.stop()
                             progress_bar.config(mode="determinate", maximum=100)
                             indeterminate = False
                         progress_var.set(downloaded * 100.0 / total)
-                        mb = downloaded / (1024 * 1024)
                         status_var.set("%.1f MB / %.1f MB" % (mb, total / (1024 * 1024)))
                     else:
                         if not indeterminate:
                             progress_bar.config(mode="indeterminate")
                             progress_bar.start(10)
                             indeterminate = True
-                        mb = downloaded / (1024 * 1024)
                         status_var.set("%.1f MB indirildi" % mb)
                     progress_win.update_idletasks()
                 except tk.TclError:
