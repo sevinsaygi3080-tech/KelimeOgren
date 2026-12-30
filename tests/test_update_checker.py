@@ -219,12 +219,12 @@ def _run_update(monkeypatch, asset_url="https://x/app.AppImage", download_error=
 
     monkeypatch.setattr("src.update_checker._download_file", fake_download)
 
-    def fake_verify(path, url):
+    def fake_verify(path, url, should_cancel=None):
         if verify_error:
             raise verify_error
 
     monkeypatch.setattr("src.update_checker._verify_sha256", fake_verify)
-    monkeypatch.setattr("src.update_checker._verify_signature", lambda path, url: None)
+    monkeypatch.setattr("src.update_checker._verify_signature", lambda path, url, should_cancel=None: None)
 
     monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: asset_url)
     monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
@@ -502,7 +502,7 @@ def test_verify_signature_rejects_bad_signature(tmp_path, monkeypatch):
 
 
 def test_apply_signature_failure_blocks_install(monkeypatch):
-    def fake_verify(path, url):
+    def fake_verify(path, url, should_cancel=None):
         raise ValueError("İmza doğrulanamadı")
 
     results = {}
@@ -520,7 +520,7 @@ def test_apply_signature_failure_blocks_install(monkeypatch):
         "src.update_checker._download_file",
         lambda url, dest, timeout=600, **kwargs: open(dest, "wb").write(b"x"),
     )
-    monkeypatch.setattr("src.update_checker._verify_sha256", lambda path, url: None)
+    monkeypatch.setattr("src.update_checker._verify_sha256", lambda path, url, should_cancel=None: None)
     monkeypatch.setattr("src.update_checker._verify_signature", fake_verify)
     monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: "https://x/app.AppImage")
     monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
@@ -899,8 +899,8 @@ def test_apply_update_reports_progress(monkeypatch):
             fh.write(b"x")
 
     monkeypatch.setattr("src.update_checker._download_file", fake_download)
-    monkeypatch.setattr("src.update_checker._verify_sha256", lambda path, url: None)
-    monkeypatch.setattr("src.update_checker._verify_signature", lambda path, url: None)
+    monkeypatch.setattr("src.update_checker._verify_sha256", lambda path, url, should_cancel=None: None)
+    monkeypatch.setattr("src.update_checker._verify_signature", lambda path, url, should_cancel=None: None)
     monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: "https://x/app.AppImage")
     monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
     monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)

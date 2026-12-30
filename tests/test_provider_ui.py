@@ -514,6 +514,110 @@ class TestUpdateRestartPrompt(_TkTestCase):
         self.assertEqual(destroyed, [True])
         info.assert_not_called()
 
+    def _run_release_notes_case(self, info, ask):
+        from tkinter import messagebox
+        from src import ui_updates
+
+        dummy = self._make()
+
+        class FakeChecker:
+            def __init__(self, parent):
+                pass
+
+            def check_async(self, callback):
+                callback({"ok": True, "available": True, "info": info})
+
+            def apply_update(self, info, on_done=None, on_progress=None, **kwargs):
+                pass
+
+        with patch.object(ui_updates, "UpdateChecker", FakeChecker), \
+             patch.object(ui_updates, "installed_package_type", return_value="deb"), \
+             patch.object(messagebox, "askyesno", ask), \
+             patch.object(messagebox, "showinfo"):
+            dummy.check_for_updates()
+        return ask
+
+    def test_release_notes_shown_when_present(self):
+        from unittest.mock import MagicMock
+        from tkinter import messagebox
+
+        ask = MagicMock(return_value=False)
+        info = {"tag": "v1.0.18", "body": "Yeni kelime listesi eklendi."}
+        self._run_release_notes_case(info, ask)
+        message = ask.call_args[0][1]
+        self.assertIn("Yeni kelime listesi eklendi.", message)
+
+    def test_release_notes_fallback_when_empty(self):
+        from unittest.mock import MagicMock
+        from tkinter import messagebox
+
+        ask = MagicMock(return_value=False)
+        info = {"tag": "v1.0.18", "body": "   "}
+        self._run_release_notes_case(info, ask)
+        message = ask.call_args[0][1]
+        self.assertIn("Sürüm notu bulunamadı.", message)
+
+    def test_release_notes_fallback_when_missing(self):
+        from unittest.mock import MagicMock
+        from tkinter import messagebox
+
+        ask = MagicMock(return_value=False)
+        info = {"tag": "v1.0.18"}
+        self._run_release_notes_case(info, ask)
+        message = ask.call_args[0][1]
+        self.assertIn("Sürüm notu bulunamadı.", message)
+
+    def test_cancel_button_aborts_download(self):
+        from tkinter import messagebox
+        from src import ui_updates
+
+        dummy = self._make()
+        captured = {}
+
+        class FakeChecker:
+            def __init__(self, parent):
+                self.parent = parent
+
+            def check_async(self, callback):
+                callback(
+                    {
+                        "ok": True,
+                        "available": True,
+                        "info": {"tag": "v1.0.18", "body": "Notlar"},
+                    }
+                )
+
+            def apply_update(self, info, on_done=None, on_progress=None, should_cancel=None):
+                captured["on_done"] = on_done
+                captured["should_cancel"] = should_cancel
+
+        with patch.object(ui_updates, "UpdateChecker", FakeChecker), \
+             patch.object(ui_updates, "installed_package_type", return_value="appimage"), \
+             patch.object(messagebox, "askyesno", return_value=True), \
+             patch.object(messagebox, "showinfo") as info_mock:
+            dummy.check_for_updates()
+
+            progress_win = _find_toplevel(self.root, "Güncelleme")
+            self.assertIsNotNone(progress_win)
+            buttons = [b for b in _widgets(progress_win, __import__("tkinter").Button)
+                       if str(b.cget("text")) == "İptal"]
+            self.assertEqual(len(buttons), 1)
+
+            self.assertFalse(captured["should_cancel"]())
+            buttons[0].invoke()
+            self.root.update()
+            self.assertTrue(captured["should_cancel"]())
+            self.assertEqual(str(buttons[0].cget("state")), "disabled")
+
+            captured["on_done"](False, "Güncelleme iptal edildi.")
+            self.assertTrue(info_mock.called)
+            self.assertIn("iptal", info_mock.call_args[0][1].lower())
+
+            try:
+                progress_win.destroy()
+            except Exception:
+                pass
+
     def test_windows_uses_in_app_download(self):
         from tkinter import messagebox
         from src import ui_updates
@@ -564,7 +668,7 @@ class TestUpdateRestartPrompt(_TkTestCase):
                     }
                 )
 
-            def apply_update(self, info, on_done=None, on_progress=None):
+            def apply_update(self, info, on_done=None, on_progress=None, should_cancel=None):
                 captured["on_progress"] = on_progress
                 captured["on_done"] = on_done
 
@@ -595,6 +699,10 @@ class TestUpdateRestartPrompt(_TkTestCase):
         texts = [_label_value(l) for l in labels]
         self.assertTrue(any("2.0 MB indirildi" in t for t in texts), texts)
 
+        try:
+            bar.stop()
+        except Exception:
+            pass
         try:
             progress_win.destroy()
         except Exception:

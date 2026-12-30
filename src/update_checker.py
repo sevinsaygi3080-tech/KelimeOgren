@@ -104,7 +104,7 @@ def _open_url(url: str, timeout: int, headers: Optional[Dict[str, str]] = None):
 
 
 def _download_file(url: str, dest: str, timeout: int = 600,
-                   on_progress=None, progress_callback=None):
+                   on_progress=None, progress_callback=None, should_cancel=None):
     """URL'den dosya indirir; ilerleme callback'ine (indirilen, toplam) bildirir."""
     if on_progress is None:
         on_progress = progress_callback
@@ -120,6 +120,8 @@ def _download_file(url: str, dest: str, timeout: int = 600,
                 total = 0
             downloaded = 0
             while True:
+                if should_cancel is not None and should_cancel():
+                    raise RuntimeError("Güncelleme iptal edildi.")
                 chunk = response.read(1024 * 1024)
                 if not chunk:
                     break
@@ -148,27 +150,33 @@ def _parse_sha256(text: str) -> str:
         raise ValueError("SHA-256 dosyası geçersiz")
     return parts[0].lower()
 
-def _file_sha256(path: str) -> str:
+def _file_sha256(path: str, should_cancel=None) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            if should_cancel is not None and should_cancel():
+                raise RuntimeError("Güncelleme iptal edildi.")
             digest.update(chunk)
     return digest.hexdigest()
 
 
-def _verify_sha256(path: str, sha256_url: Optional[str]) -> None:
+def _verify_sha256(path: str, sha256_url: Optional[str], should_cancel=None) -> None:
     if not sha256_url:
         raise ValueError("Yayınlanan .sha256 dosyası bulunamadı")
+    if should_cancel is not None and should_cancel():
+        raise RuntimeError("Güncelleme iptal edildi.")
     with _open_url(sha256_url, timeout=30) as response:
         expected = _parse_sha256(response.read().decode("utf-8", "replace"))
-    actual = _file_sha256(path)
+    actual = _file_sha256(path, should_cancel=should_cancel)
     if actual != expected:
         raise ValueError("SHA-256 eşleşmiyor: beklenen %s, bulunan %s" % (expected, actual))
 
 
-def _verify_signature(path: str, signature_url: Optional[str]) -> None:
+def _verify_signature(path: str, signature_url: Optional[str], should_cancel=None) -> None:
     if not signature_url:
         raise ValueError("Yayınlanan imza dosyası bulunamadı")
+    if should_cancel is not None and should_cancel():
+        raise RuntimeError("Güncelleme iptal edildi.")
     with _open_url(signature_url, timeout=30) as response:
         signature = response.read()
     if len(signature) != 64:
@@ -407,7 +415,8 @@ class UpdateChecker:
 
     def apply_update(self, info: Dict, on_done: Optional[Callable[[bool, str], None]] = None,
                      on_progress: Optional[Callable[[int, int], None]] = None,
-                     progress_callback: Optional[Callable[[int, int], None]] = None):
+                     progress_callback: Optional[Callable[[int, int], None]] = None,
+                     should_cancel: Optional[Callable[[], bool]] = None):
         """Yayın varlığını HTTPS üzerinden indirir, SHA-256 ile doğrular ve atomik taşır."""
         if on_progress is None:
             on_progress = progress_callback
@@ -454,16 +463,21 @@ class UpdateChecker:
                 _download_file(
                     asset_url, tmp_output, timeout=600,
                     on_progress=on_progress and (lambda d, t: self._notify(on_progress, d, t)),
+                    should_cancel=should_cancel,
                 )
                 if not (os.path.exists(tmp_output) and os.path.getsize(tmp_output) > 0):
                     raise OSError("indirilen dosya boş veya eksik")
+                if should_cancel is not None and should_cancel():
+                    raise RuntimeError("Güncelleme iptal edildi.")
                 try:
-                    _verify_sha256(tmp_output, sha256_url)
+                    _verify_sha256(tmp_output, sha256_url, should_cancel=should_cancel)
                 except Exception as sha_exc:
                     message = "Güncelleme doğrulanamadı (SHA-256): %s" % sha_exc
                     raise
+                if should_cancel is not None and should_cancel():
+                    raise RuntimeError("Güncelleme iptal edildi.")
                 try:
-                    _verify_signature(tmp_output, signature_url)
+                    _verify_signature(tmp_output, signature_url, should_cancel=should_cancel)
                 except Exception as sig_exc:
                     message = "Güncelleme doğrulanamadı (imza): %s" % sig_exc
                     raise
@@ -471,6 +485,8 @@ class UpdateChecker:
                     os.chmod(tmp_output, 0o755)
                 except OSError:
                     pass
+                if should_cancel is not None and should_cancel():
+                    raise RuntimeError("Güncelleme iptal edildi.")
                 can_install = _can_install_in_place(current)
                 if can_install:
                     ok, msg = _install_in_place(tmp_output, current)
@@ -488,7 +504,9 @@ class UpdateChecker:
             except Exception as exc:
                 if not message:
                     logger.warning("Güncelleme hatası: %s", exc)
-                    if isinstance(exc, PermissionError):
+                    if isinstance(exc, RuntimeError) and "iptal" in str(exc):
+                        message = "Güncelleme iptal edildi."
+                    elif isinstance(exc, PermissionError):
                         message = "Güncelleme klasörüne yazılamıyor (yönetici izni gerekebilir): %s" % exc
                     elif isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
                         message = "Ağ hatası: %s" % exc

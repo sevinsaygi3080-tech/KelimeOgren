@@ -79,6 +79,19 @@ class UiUpdatesMixin:
                 pady=5,
             ).pack()
 
+            cancelled = {"value": False}
+
+            def should_cancel():
+                return cancelled["value"]
+
+            cancel_button = tk.Button(
+                progress_win,
+                text="İptal",
+                command=lambda: (cancelled.__setitem__("value", True),
+                                 cancel_button.config(state="disabled")),
+            )
+            cancel_button.pack(pady=5)
+
             def on_progress(downloaded, total):
                 try:
                     mb = downloaded / (1024 * 1024)
@@ -100,7 +113,7 @@ class UiUpdatesMixin:
             def on_done(success, message):
                 self._handle_update_done(progress_win, info, success, message)
 
-            checker.apply_update(info, on_done=on_done, on_progress=on_progress)
+            checker.apply_update(info, on_done=on_done, on_progress=on_progress, should_cancel=should_cancel)
 
         checker.check_async(on_result)
 
@@ -110,6 +123,9 @@ class UiUpdatesMixin:
                 progress_win.destroy()
         except tk.TclError:
             pass
+        if message == "Güncelleme iptal edildi.":
+            messagebox.showinfo("Güncelleme", message)
+            return
         if success:
             in_place = message.startswith("Güncelleme kuruldu:")
             if in_place and messagebox.askyesno(
