@@ -209,11 +209,13 @@ def _run_update(monkeypatch, asset_url="https://x/app.AppImage", download_error=
 
     monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
 
-    def fake_download(url, dest, timeout=600):
+    def fake_download(url, dest, timeout=600, progress_callback=None, **kwargs):
         if download_error and url == (download_error_url or asset_url):
             raise download_error
         with open(dest, "wb") as fh:
             fh.write(b"" if empty_download else b"x")
+        if progress_callback is not None:
+            progress_callback(1, 1)
 
     monkeypatch.setattr("src.update_checker._download_file", fake_download)
 
@@ -516,7 +518,7 @@ def test_apply_signature_failure_blocks_install(monkeypatch):
     monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
     monkeypatch.setattr(
         "src.update_checker._download_file",
-        lambda url, dest, timeout=600: open(dest, "wb").write(b"x"),
+        lambda url, dest, timeout=600, **kwargs: open(dest, "wb").write(b"x"),
     )
     monkeypatch.setattr("src.update_checker._verify_sha256", lambda path, url: None)
     monkeypatch.setattr("src.update_checker._verify_signature", fake_verify)
@@ -870,3 +872,51 @@ def test_apply_inplace_install_failure(monkeypatch):
                 Path(name).unlink()
             except FileNotFoundError:
                 pass
+
+def test_apply_update_reports_progress(monkeypatch):
+    """apply_update progress callback'ine indirilen/toplam değerleri iletilir."""
+    results = {}
+    progress = []
+
+    def on_done(success, message):
+        results["success"] = success
+        results["message"] = message
+
+    class SyncThread:
+        def __init__(self, target=None, daemon=None):
+            self.target = target
+
+        def start(self):
+            if self.target:
+                self.target()
+
+    monkeypatch.setattr("src.update_checker.threading.Thread", SyncThread)
+
+    def fake_download(url, dest, timeout=600, on_progress=None, **kwargs):
+        if on_progress is not None:
+            on_progress(5, 10)
+        with open(dest, "wb") as fh:
+            fh.write(b"x")
+
+    monkeypatch.setattr("src.update_checker._download_file", fake_download)
+    monkeypatch.setattr("src.update_checker._verify_sha256", lambda path, url: None)
+    monkeypatch.setattr("src.update_checker._verify_signature", lambda path, url: None)
+    monkeypatch.setattr("src.update_checker.preferred_asset_url", lambda info: "https://x/app.AppImage")
+    monkeypatch.setattr("src.update_checker.installed_package_type", lambda: "generic")
+    monkeypatch.setattr("src.update_checker.is_appimage", lambda: True)
+    monkeypatch.setattr("src.update_checker.appimage_path", lambda: _BASE)
+    monkeypatch.setattr("src.update_checker.os.replace", lambda *a, **k: None)
+    monkeypatch.setattr("src.update_checker.os.remove", lambda *a, **k: None)
+
+    checker = update_checker.UpdateChecker(parent=None)
+
+    def on_progress(downloaded, total):
+        progress.append((downloaded, total))
+
+    checker.apply_update(
+        {"asset_url": "https://x/app.AppImage", "sha256_url": "https://x/app.sha256"},
+        on_done=on_done,
+        on_progress=on_progress,
+    )
+    assert results.get("success") is True
+    assert progress == [(5, 10)]

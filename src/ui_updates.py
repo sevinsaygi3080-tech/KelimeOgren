@@ -3,7 +3,7 @@
 import subprocess  # nosec B404
 import sys
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 
 from .update_checker import (
     UpdateChecker,
@@ -31,9 +31,13 @@ class UiUpdatesMixin:
                 return
 
             tag = info.get("tag") or "yeni sürüm"
+            notes = (info.get("body") or "").strip()
+            if not notes:
+                notes = "Sürüm notu bulunamadı."
             if not messagebox.askyesno(
                 "Güncelleme",
-                "Yeni sürüm %s mevcut (şu an v%s).\nGüncellemek ister misiniz?" % (tag, current_version()),
+                "Yeni sürüm %s mevcut (şu an v%s).\n\nSürüm notları:\n%s\n\nİndirmek ve güncellemek ister misiniz?"
+                % (tag, current_version(), notes),
             ):
                 return
 
@@ -51,15 +55,52 @@ class UiUpdatesMixin:
                 text="Delta güncelleme indiriliyor...",
                 font=("Arial", 10),
                 padx=20,
-                pady=15,
+                pady=10,
                 wraplength=420,
                 justify="left",
             ).pack()
 
+            progress_var = tk.DoubleVar(value=0.0)
+            progress_bar = ttk.Progressbar(
+                progress_win,
+                variable=progress_var,
+                maximum=100,
+                length=320,
+                mode="determinate",
+            )
+            progress_bar.pack(padx=20, pady=10)
+
+            status_var = tk.StringVar(value="")
+            tk.Label(
+                progress_win,
+                textvariable=status_var,
+                font=("Arial", 9),
+                padx=20,
+                pady=5,
+            ).pack()
+
+            def on_progress(downloaded, total):
+                try:
+                    mb = downloaded / (1024 * 1024)
+                    if total and total > 0:
+                        if str(progress_bar.cget("mode")) != "determinate":
+                            progress_bar.stop()
+                            progress_bar.config(mode="determinate", maximum=100)
+                        progress_var.set(downloaded * 100.0 / total)
+                        status_var.set("%.1f MB / %.1f MB" % (mb, total / (1024 * 1024)))
+                    else:
+                        if str(progress_bar.cget("mode")) != "indeterminate":
+                            progress_bar.config(mode="indeterminate")
+                            progress_bar.start(10)
+                        status_var.set("%.1f MB indirildi" % mb)
+                    progress_win.update_idletasks()
+                except tk.TclError:
+                    pass
+
             def on_done(success, message):
                 self._handle_update_done(progress_win, info, success, message)
 
-            checker.apply_update(info, on_done=on_done)
+            checker.apply_update(info, on_done=on_done, on_progress=on_progress)
 
         checker.check_async(on_result)
 

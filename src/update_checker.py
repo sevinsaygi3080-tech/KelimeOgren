@@ -10,7 +10,6 @@ import hashlib
 import json
 import re
 import os
-import shutil
 import subprocess
 import sys
 import threading
@@ -104,11 +103,35 @@ def _open_url(url: str, timeout: int, headers: Optional[Dict[str, str]] = None):
     return _URL_OPENER.open(request, timeout=timeout)
 
 
-def _download_file(url: str, dest: str, timeout: int = 600):
+def _download_file(url: str, dest: str, timeout: int = 600,
+                   on_progress=None, progress_callback=None):
+    """URL'den dosya indirir; ilerleme callback'ine (indirilen, toplam) bildirir."""
+    if on_progress is None:
+        on_progress = progress_callback
     tmp_dest = dest + ".part"
     try:
         with _open_url(url, timeout=timeout) as response, open(tmp_dest, "wb") as fh:
-            shutil.copyfileobj(response, fh)
+            headers = getattr(response, "headers", None)
+            if headers is not None and hasattr(headers, "get"):
+                total = int(headers.get("Content-Length") or headers.get("content-length") or 0)
+            elif hasattr(response, "getheader"):
+                total = int(response.getheader("Content-Length") or 0)
+            else:
+                total = 0
+            downloaded = 0
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                fh.write(chunk)
+                downloaded += len(chunk)
+                if on_progress is not None:
+                    try:
+                        on_progress(downloaded, total)
+                    except Exception as exc:
+                        # Only ignore Tkinter errors from a closed window; real errors propagate.
+                        if type(exc).__name__ != "TclError":
+                            raise
         os.replace(tmp_dest, dest)
     except Exception:
         try:
@@ -382,8 +405,12 @@ class UpdateChecker:
 
         threading.Thread(target=worker, daemon=True).start()
 
-    def apply_update(self, info: Dict, on_done: Optional[Callable[[bool, str], None]] = None):
+    def apply_update(self, info: Dict, on_done: Optional[Callable[[bool, str], None]] = None,
+                     on_progress: Optional[Callable[[int, int], None]] = None,
+                     progress_callback: Optional[Callable[[int, int], None]] = None):
         """Yayın varlığını HTTPS üzerinden indirir, SHA-256 ile doğrular ve atomik taşır."""
+        if on_progress is None:
+            on_progress = progress_callback
         asset_url = preferred_asset_url(info)
         if not asset_url:
             self._finish(on_done, False, "Yayınlanan güncelleme varlığı bulunamadı.")
@@ -424,7 +451,10 @@ class UpdateChecker:
                 except OSError:
                     pass
             try:
-                _download_file(asset_url, tmp_output, timeout=600)
+                _download_file(
+                    asset_url, tmp_output, timeout=600,
+                    on_progress=on_progress and (lambda d, t: self._notify(on_progress, d, t)),
+                )
                 if not (os.path.exists(tmp_output) and os.path.getsize(tmp_output) > 0):
                     raise OSError("indirilen dosya boş veya eksik")
                 try:

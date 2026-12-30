@@ -534,7 +534,7 @@ class TestUpdateRestartPrompt(_TkTestCase):
                     }
                 )
 
-            def apply_update(self, info, on_done=None):
+            def apply_update(self, info, on_done=None, on_progress=None, **kwargs):
                 applied.append(info)
 
         with patch.object(ui_updates, "UpdateChecker", FakeChecker), \
@@ -543,3 +543,59 @@ class TestUpdateRestartPrompt(_TkTestCase):
              patch.object(messagebox, "showinfo"):
             dummy.check_for_updates()
         self.assertEqual(len(applied), 1)
+
+    def test_progress_window_shows_determinate_and_indeterminate(self):
+        from tkinter import messagebox, ttk
+        from src import ui_updates
+
+        dummy = self._make()
+        captured = {}
+
+        class FakeChecker:
+            def __init__(self, parent):
+                pass
+
+            def check_async(self, callback):
+                callback(
+                    {
+                        "ok": True,
+                        "available": True,
+                        "info": {"tag": "v1.0.18", "body": "Notlar"},
+                    }
+                )
+
+            def apply_update(self, info, on_done=None, on_progress=None):
+                captured["on_progress"] = on_progress
+                captured["on_done"] = on_done
+
+        with patch.object(ui_updates, "UpdateChecker", FakeChecker), \
+             patch.object(ui_updates, "installed_package_type", return_value="appimage"), \
+             patch.object(messagebox, "askyesno", return_value=True):
+            dummy.check_for_updates()
+
+        self.assertIn("on_progress", captured)
+        progress_win = _find_toplevel(self.root, "Güncelleme")
+        self.assertIsNotNone(progress_win, "İndirme penceresi açılmadı")
+
+        bars = _widgets(progress_win, ttk.Progressbar)
+        labels = _widgets(progress_win, ttk.Label) + _widgets(progress_win, __import__("tkinter").Label)
+        self.assertEqual(len(bars), 1)
+        bar = bars[0]
+
+        captured["on_progress"](5 * 1024 * 1024, 10 * 1024 * 1024)
+        self.root.update()
+        self.assertEqual(str(bar.cget("mode")), "determinate")
+        self.assertAlmostEqual(float(bar.cget("value")), 50.0, delta=0.1)
+        texts = [_label_value(l) for l in labels]
+        self.assertTrue(any("5.0 MB / 10.0 MB" in t for t in texts), texts)
+
+        captured["on_progress"](2 * 1024 * 1024, 0)
+        self.root.update()
+        self.assertEqual(str(bar.cget("mode")), "indeterminate")
+        texts = [_label_value(l) for l in labels]
+        self.assertTrue(any("2.0 MB indirildi" in t for t in texts), texts)
+
+        try:
+            progress_win.destroy()
+        except Exception:
+            pass
