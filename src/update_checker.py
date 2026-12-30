@@ -108,6 +108,11 @@ def _download_file(url: str, dest: str, timeout: int = 600,
     """URL'den dosya indirir; ilerleme callback'ine (indirilen, toplam) bildirir."""
     on_progress = on_progress or progress_callback
     tmp_dest = dest + ".part"
+
+    def check_cancelled():
+        if should_cancel is not None and should_cancel():
+            raise RuntimeError("Güncelleme iptal edildi.")
+
     try:
         with _open_url(url, timeout=timeout) as response, open(tmp_dest, "wb") as fh:
             headers = getattr(response, "headers", None)
@@ -119,8 +124,7 @@ def _download_file(url: str, dest: str, timeout: int = 600,
                 total = 0
             downloaded = 0
             while True:
-                if should_cancel is not None and should_cancel():
-                    raise RuntimeError("Güncelleme iptal edildi.")
+                check_cancelled()
                 chunk = response.read(1024 * 1024)
                 if not chunk:
                     break
@@ -151,10 +155,14 @@ def _parse_sha256(text: str) -> str:
 
 def _file_sha256(path: str, should_cancel=None) -> str:
     digest = hashlib.sha256()
+
+    def check_cancelled():
+        if should_cancel is not None and should_cancel():
+            raise RuntimeError("Güncelleme iptal edildi.")
+
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            if should_cancel is not None and should_cancel():
-                raise RuntimeError("Güncelleme iptal edildi.")
+            check_cancelled()
             digest.update(chunk)
     return digest.hexdigest()
 
@@ -162,12 +170,15 @@ def _file_sha256(path: str, should_cancel=None) -> str:
 def _verify_sha256(path: str, sha256_url: Optional[str], should_cancel=None) -> None:
     if not sha256_url:
         raise ValueError("Yayınlanan .sha256 dosyası bulunamadı")
-    if should_cancel is not None and should_cancel():
-        raise RuntimeError("Güncelleme iptal edildi.")
+
+    def check_cancelled():
+        if should_cancel is not None and should_cancel():
+            raise RuntimeError("Güncelleme iptal edildi.")
+
+    check_cancelled()
     with _open_url(sha256_url, timeout=30) as response:
         expected = _parse_sha256(response.read().decode("utf-8", "replace"))
-    if should_cancel is not None and should_cancel():
-        raise RuntimeError("Güncelleme iptal edildi.")
+    check_cancelled()
     actual = _file_sha256(path, should_cancel=should_cancel)
     if actual != expected:
         raise ValueError("SHA-256 eşleşmiyor: beklenen %s, bulunan %s" % (expected, actual))
@@ -176,12 +187,15 @@ def _verify_sha256(path: str, sha256_url: Optional[str], should_cancel=None) -> 
 def _verify_signature(path: str, signature_url: Optional[str], should_cancel=None) -> None:
     if not signature_url:
         raise ValueError("Yayınlanan imza dosyası bulunamadı")
-    if should_cancel is not None and should_cancel():
-        raise RuntimeError("Güncelleme iptal edildi.")
+
+    def check_cancelled():
+        if should_cancel is not None and should_cancel():
+            raise RuntimeError("Güncelleme iptal edildi.")
+
+    check_cancelled()
     with _open_url(signature_url, timeout=30) as response:
         signature = response.read()
-    if should_cancel is not None and should_cancel():
-        raise RuntimeError("Güncelleme iptal edildi.")
+    check_cancelled()
     if len(signature) != 64:
         raise ValueError("İmza dosyası geçersiz")
     with open(path, "rb") as fh:
@@ -484,18 +498,14 @@ class UpdateChecker:
                 try:
                     _verify_sha256(tmp_output, sha256_url, should_cancel=should_cancel)
                 except Exception as sha_exc:
-                    if isinstance(sha_exc, RuntimeError) and "iptal" in str(sha_exc):
-                        message = "Güncelleme iptal edildi."
-                    else:
+                    if not (isinstance(sha_exc, RuntimeError) and "iptal" in str(sha_exc)):
                         message = "Güncelleme doğrulanamadı (SHA-256): %s" % sha_exc
                     raise
                 check_cancelled()
                 try:
                     _verify_signature(tmp_output, signature_url, should_cancel=should_cancel)
                 except Exception as sig_exc:
-                    if isinstance(sig_exc, RuntimeError) and "iptal" in str(sig_exc):
-                        message = "Güncelleme iptal edildi."
-                    else:
+                    if not (isinstance(sig_exc, RuntimeError) and "iptal" in str(sig_exc)):
                         message = "Güncelleme doğrulanamadı (imza): %s" % sig_exc
                     raise
                 try:
