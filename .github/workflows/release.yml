@@ -106,8 +106,45 @@ jobs:
           name: windows-asset
           path: windows/
 
+  build-macos:
+    needs: [security, test]
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Python bağımlılıkları
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: macOS varlığı oluştur
+        run: |
+          pyinstaller --noconfirm --onefile --name kelimeogren kelime_ogren-v101.py
+          mkdir -p macos
+          cp dist/kelimeogren macos/kelimeogren
+          chmod +x macos/kelimeogren
+          (cd macos && shasum -a 256 kelimeogren > kelimeogren.sha256)
+
+      - name: Varlık kontrolü
+        run: |
+          test -f macos/kelimeogren
+          ls -l macos/
+
+      - name: Varlıkları yükle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: macos-asset
+          path: macos/
+
   release:
-    needs: [security, build-windows, test]
+    needs: [security, build-windows, build-macos, test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -220,6 +257,12 @@ jobs:
           name: windows-asset
           path: windows
 
+      - name: macOS varlığını indir
+        uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+        with:
+          name: macos-asset
+          path: macos
+
       - name: Windows varlığı ön kontrol
         run: |
           set -euo pipefail
@@ -230,6 +273,17 @@ jobs:
           fi
           echo "Windows varligi bulundu:"
           ls -l windows/kelimeogren.exe
+
+      - name: macOS varlığı ön kontrol
+        run: |
+          set -euo pipefail
+          if [ ! -f macos/kelimeogren ]; then
+            echo "HATA: macos/kelimeogren bulunamadi; imzalama durduruldu." >&2
+            find macos -type f >&2 || true
+            exit 1
+          fi
+          echo "macOS varligi bulundu:"
+          ls -l macos/kelimeogren
 
       - name: Varlıkları imzala (Ed25519)
         env:
@@ -253,6 +307,7 @@ jobs:
               os.environ["APPIMAGE_NAME"],
               os.environ["DEB_NAME"],
               "windows/kelimeogren.exe",
+              "macos/kelimeogren",
           ]
           for asset in assets:
               path = Path(asset)
@@ -267,13 +322,14 @@ jobs:
             ${{ env.APPIMAGE_NAME }}
             ${{ env.DEB_NAME }}
             windows/kelimeogren.exe
+            macos/kelimeogren
 
       - name: GitHub release oluştur ve varlıkları yükle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          ASSETS=("$APPIMAGE_NAME" "$APPIMAGE_NAME.sig" "$DEB_NAME" "$DEB_NAME.sig" "$SHA_NAME" "${DEB_NAME}.sha256" "windows/kelimeogren.exe" "windows/kelimeogren.exe.sig" "windows/kelimeogren.exe.sha256")
+          ASSETS=("$APPIMAGE_NAME" "$APPIMAGE_NAME.sig" "$DEB_NAME" "$DEB_NAME.sig" "$SHA_NAME" "${DEB_NAME}.sha256" "windows/kelimeogren.exe" "windows/kelimeogren.exe.sig" "windows/kelimeogren.exe.sha256" "macos/kelimeogren" "macos/kelimeogren.sig" "macos/kelimeogren.sha256")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
@@ -295,6 +351,6 @@ jobs:
           for f in "$SHA_NAME" "${DEB_NAME}.sha256"; do
             sha256sum -c "$f"
           done
-          for f in "$APPIMAGE_NAME" "$DEB_NAME" "kelimeogren.exe"; do
+          for f in "$APPIMAGE_NAME" "$DEB_NAME" "kelimeogren.exe" "kelimeogren"; do
             gh attestation verify "$f" --repo "${{ github.repository }}"
           done
