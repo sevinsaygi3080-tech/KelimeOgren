@@ -100,11 +100,35 @@ jobs:
           Copy-Item dist\kelimeogren.exe windows\kelimeogren.exe
           Copy-Item kelimeogren.exe.sha256 windows\kelimeogren.exe.sha256
 
+      - name: Windows kurucusunu oluştur (Inno Setup)
+        run: |
+          choco install innosetup --no-progress -y
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart('v')
+          $versionNoDot = $version -replace '\.', ''
+          $outputBase = "KelimeOgren-v$versionNoDot-setup"
+          New-Item -ItemType Directory -Force -Path installer | Out-Null
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" `
+            "/DMyAppVersion=$version" `
+            "/DMyAppExe=kelimeogren.exe" `
+            "/DMyAppSourceDir=windows" `
+            "/DMyOutputBase=$outputBase" `
+            "/Oinstaller" `
+            "${{ github.workspace }}\scripts\windows_installer.iss"
+          if (-not (Test-Path "installer\$outputBase.exe")) { throw "installer missing" }
+          Get-FileHash -Algorithm SHA256 "installer\$outputBase.exe"
+
       - name: Varlıkları yükle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-asset
           path: windows/
+
+      - name: Kurucu varlığını yükle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-installer
+          path: installer/
 
   build-macos:
     needs: [security, test]
@@ -263,6 +287,12 @@ jobs:
           name: macos-asset
           path: macos
 
+      - name: Windows kurucusunu indir
+        uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
+        with:
+          name: windows-installer
+          path: installer
+
       - name: Windows varlığı ön kontrol
         run: |
           set -euo pipefail
@@ -284,6 +314,20 @@ jobs:
           fi
           echo "macOS varligi bulundu:"
           ls -l macos/kelimeogren
+
+      - name: Windows kurucusu ön kontrol
+        run: |
+          set -euo pipefail
+          VERSION_NODOT="${PKG_VERSION//./}"
+          INSTALLER_NAME="KelimeOgren-v${VERSION_NODOT}-setup.exe"
+          echo "INSTALLER_NAME=${INSTALLER_NAME}" >> "$GITHUB_ENV"
+          if [ ! -f "installer/${INSTALLER_NAME}" ]; then
+            echo "HATA: installer/${INSTALLER_NAME} bulunamadi; imzalama durduruldu." >&2
+            find installer -type f >&2 || true
+            exit 1
+          fi
+          echo "Windows kurucusu bulundu:"
+          ls -l "installer/${INSTALLER_NAME}"
 
       - name: Varlıkları imzala (Ed25519)
         env:
@@ -308,6 +352,7 @@ jobs:
               os.environ["DEB_NAME"],
               "windows/kelimeogren.exe",
               "macos/kelimeogren",
+              "installer/" + os.environ["INSTALLER_NAME"],
           ]
           for asset in assets:
               path = Path(asset)
@@ -323,13 +368,14 @@ jobs:
             ${{ env.DEB_NAME }}
             windows/kelimeogren.exe
             macos/kelimeogren
+            installer/${{ env.INSTALLER_NAME }}
 
       - name: GitHub release oluştur ve varlıkları yükle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          ASSETS=("$APPIMAGE_NAME" "$APPIMAGE_NAME.sig" "$DEB_NAME" "$DEB_NAME.sig" "$SHA_NAME" "${DEB_NAME}.sha256" "windows/kelimeogren.exe" "windows/kelimeogren.exe.sig" "windows/kelimeogren.exe.sha256" "macos/kelimeogren" "macos/kelimeogren.sig" "macos/kelimeogren.sha256")
+          ASSETS=("$APPIMAGE_NAME" "$APPIMAGE_NAME.sig" "$DEB_NAME" "$DEB_NAME.sig" "$SHA_NAME" "${DEB_NAME}.sha256" "windows/kelimeogren.exe" "windows/kelimeogren.exe.sig" "windows/kelimeogren.exe.sha256" "macos/kelimeogren" "macos/kelimeogren.sig" "macos/kelimeogren.sha256" "installer/$INSTALLER_NAME" "installer/$INSTALLER_NAME.sig")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
@@ -351,6 +397,6 @@ jobs:
           for f in "$SHA_NAME" "${DEB_NAME}.sha256"; do
             sha256sum -c "$f"
           done
-          for f in "$APPIMAGE_NAME" "$DEB_NAME" "kelimeogren.exe" "kelimeogren"; do
+          for f in "$APPIMAGE_NAME" "$DEB_NAME" "kelimeogren.exe" "kelimeogren" "$INSTALLER_NAME"; do
             gh attestation verify "$f" --repo "${{ github.repository }}"
           done

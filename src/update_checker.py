@@ -356,9 +356,14 @@ def fetch_latest_release(timeout: int = 15) -> Dict:
     appimage_asset = next((a for a in assets if (a.get("name") or "").endswith(".AppImage")), None)
     deb_asset = next((a for a in assets if (a.get("name") or "").endswith(".deb")), None)
     windows_asset = next(
-        (a for a in assets if (a.get("name") or "").lower().endswith((".exe", ".msi"))),
+        (a for a in assets if (a.get("name") or "").lower() == "kelimeogren.exe"),
         None,
     )
+    if windows_asset is None:
+        windows_asset = next(
+            (a for a in assets if (a.get("name") or "").lower().endswith((".exe", ".msi"))),
+            None,
+        )
     sha256_asset = next(
         (
             a
