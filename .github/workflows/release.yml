@@ -264,6 +264,6 @@ jobs:
           for f in "$SHA_NAME" "${DEB_NAME}.sha256"; do
             sha256sum -c "$f"
           done
-          for f in "$APPIMAGE_NAME" "$DEB_NAME" "windows/kelimeogren.exe"; do
+          for f in "$APPIMAGE_NAME" "$DEB_NAME" "kelimeogren.exe"; do
             gh attestation verify "$f" --repo "${{ github.repository }}"
           done
