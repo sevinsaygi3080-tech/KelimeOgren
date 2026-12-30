@@ -27,6 +27,13 @@ if sys.argv[1:] == ["--version"]:
     print(__version__)
     raise SystemExit(0)
 
+# Windows'ta önceki çalıştırmadan kalan .new güncellemesini tamamla.
+if sys.platform.startswith("win") and os.path.isfile(sys.executable + ".new"):
+    from src.update_checker import finish_pending_windows_update
+
+    if finish_pending_windows_update():
+        raise SystemExit(0)
+
 # Windows güncelleme yardımcısı: yeni exe'yi mevcut exe'nin yerine koyar.
 if len(sys.argv) == 3 and sys.argv[1] == "--finish-update":
     from src.update_checker import finish_windows_update

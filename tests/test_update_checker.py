@@ -361,6 +361,21 @@ def test_finish_windows_update_reverts_on_swap_error(monkeypatch, tmp_path):
     assert started == []
 
 
+def test_finish_pending_windows_update_swaps_leftover(monkeypatch, tmp_path):
+    current = tmp_path / "kelimeogren.exe"
+    new_exe = tmp_path / "kelimeogren.exe.new"
+    current.write_bytes(b"old")
+    new_exe.write_bytes(b"new")
+    started = []
+    monkeypatch.setattr(sys, "executable", str(current))
+    monkeypatch.setattr(update_checker.subprocess, "Popen", lambda args, **kw: started.append(args))
+    assert update_checker.finish_pending_windows_update() is True
+    assert current.read_bytes() == b"new"
+    assert (tmp_path / "kelimeogren.exe.pending").exists()
+    assert started == [[str(current)]]
+    assert not new_exe.exists()
+
+
 def test_windows_finish_update_renames_running_exe(monkeypatch, tmp_path):
     if not sys.platform.startswith("win"):
         pytest.skip("Sadece Windows'ta çalışır")
