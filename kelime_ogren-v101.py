@@ -5,6 +5,7 @@ Bu dosya, doğrudan çalıştırma ve AppImage için ince bir başlatıcıdır.
 """
 
 import os
+import subprocess  # nosec B404
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,9 +30,13 @@ if sys.argv[1:] == ["--version"]:
 
 # Windows'ta önceki çalıştırmadan kalan .new güncellemesini tamamla.
 if sys.platform.startswith("win") and os.path.isfile(sys.executable + ".new"):
-    from src.update_checker import finish_pending_windows_update
-
-    if finish_pending_windows_update():
+    try:
+        subprocess.Popen(  # nosec B603
+            [sys.executable + ".new", "--finish-update", sys.executable], close_fds=True
+        )
+    except OSError:
+        pass
+    else:
         raise SystemExit(0)
 
 # Windows güncelleme yardımcısı: yeni exe'yi mevcut exe'nin yerine koyar.

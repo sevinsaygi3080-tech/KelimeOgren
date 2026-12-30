@@ -193,22 +193,6 @@ def _install_in_place(tmp_output: str, current: str):
     return True, "Güncelleme kuruldu: %s" % current
 
 
-def finish_pending_windows_update() -> bool:
-    """Önceki çalıştırmada yarım kalan .new güncellemesini kurar."""
-    current = sys.executable
-    new_exe = current + ".new"
-    if not os.path.isfile(new_exe):
-        return False
-    ok, _ = _install_in_place(new_exe, current)
-    if not ok:
-        return False
-    try:
-        subprocess.Popen([current], close_fds=True)  # nosec B603
-    except OSError:
-        return False
-    return True
-
-
 def finish_windows_update(current: str, timeout: float = 30.0) -> bool:
     """Çalışan .new dosyasını mevcut exe'nin yerine koyar ve yeni sürümü başlatır.
 
