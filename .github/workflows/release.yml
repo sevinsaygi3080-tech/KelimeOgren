@@ -74,6 +74,9 @@ jobs:
   build-windows:
     needs: [security, test]
     runs-on: windows-latest
+    env:
+      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+      WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -90,6 +93,7 @@ jobs:
 
       - name: Windows varlığı oluştur
         run: |
+          $env:SOURCE_DATE_EPOCH = (git log -1 --format=%ct)
           pyinstaller --noconfirm --onefile --name kelimeogren kelime_ogren-v101.py
           $hash = (Get-FileHash -Algorithm SHA256 dist\kelimeogren.exe).Hash.ToLower()
           "$hash  kelimeogren.exe" | Set-Content kelimeogren.exe.sha256
@@ -117,6 +121,21 @@ jobs:
             "${{ github.workspace }}\scripts\windows_installer.iss"
           if (-not (Test-Path "installer\$outputBase.exe")) { throw "installer missing" }
           Get-FileHash -Algorithm SHA256 "installer\$outputBase.exe"
+
+      - name: Windows Authenticode imzalama (isteğe bağlı)
+        if: env.WINDOWS_CERTIFICATE != ''
+        run: |
+          $certPath = Join-Path $env:RUNNER_TEMP "windows-cert.pfx"
+          [IO.File]::WriteAllBytes($certPath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $signtool = Get-ChildItem -Path "C:\Program Files (x86)\Windows Kits" -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $signtool) { throw "signtool bulunamadi" }
+          $targets = @("windows\kelimeogren.exe") + (Get-ChildItem "installer\*.exe" | ForEach-Object { $_.FullName })
+          foreach ($target in $targets) {
+            & $signtool sign /f $certPath /p $env:WINDOWS_CERT_PASSWORD /tr http://timestamp.digicert.com /td sha256 /fd sha256 $target
+            if ($LASTEXITCODE -ne 0) { throw "Authenticode imzalama başarısız: $target" }
+          }
+          Remove-Item $certPath -Force
+          Write-Host "Authenticode imzalama tamamlandı."
 
       - name: Varlıkları yükle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -150,6 +169,7 @@ jobs:
 
       - name: macOS varlığı oluştur
         run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           pyinstaller --noconfirm --onefile --name kelimeogren kelime_ogren-v101.py
           mkdir -p macos
           cp dist/kelimeogren macos/kelimeogren
@@ -176,6 +196,8 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Sürüm etiketi kontrolü
         env:
@@ -205,6 +227,7 @@ jobs:
           echo "DEB_NAME=${DEB_NAME}" >> "$GITHUB_ENV"
           echo "SHA_NAME=${SHA_NAME}" >> "$GITHUB_ENV"
           echo "PKG_VERSION=${VERSION}" >> "$GITHUB_ENV"
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
           APPIMAGE_NAME="${APPIMAGE_NAME}" ./docker_build.sh
 
       - name: AppImage duman testi
@@ -274,6 +297,31 @@ jobs:
         run: |
           sha256sum "$APPIMAGE_NAME" > "$SHA_NAME"
           sha256sum "$DEB_NAME" > "${DEB_NAME}.sha256"
+
+      - name: Yayın notlarını oluştur
+        run: |
+          set -euo pipefail
+          PREV_TAG="$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)"
+          {
+            echo "# ${{ github.ref_name }}"
+            echo
+            if [ -n "$PREV_TAG" ]; then
+              echo "## Değişiklikler ($PREV_TAG..${{ github.ref_name }})"
+              echo
+              git log "${PREV_TAG}..HEAD" --pretty=format:'- %s (%h)'
+              echo
+            else
+              echo "İlk yayın."
+            fi
+          } > release_notes.md
+          cat release_notes.md
+
+      - name: SBOM oluştur (CycloneDX)
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet cyclonedx-bom
+          cyclonedx-py requirements -i requirements.txt -o sbom.json --format json
+          test -s sbom.json
 
       - name: Windows varlığını indir
         uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
@@ -369,19 +417,21 @@ jobs:
             windows/kelimeogren.exe
             macos/kelimeogren
             installer/${{ env.INSTALLER_NAME }}
+            sbom.json
 
       - name: GitHub release oluştur ve varlıkları yükle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          ASSETS=("$APPIMAGE_NAME" "$APPIMAGE_NAME.sig" "$DEB_NAME" "$DEB_NAME.sig" "$SHA_NAME" "${DEB_NAME}.sha256" "windows/kelimeogren.exe" "windows/kelimeogren.exe.sig" "windows/kelimeogren.exe.sha256" "macos/kelimeogren" "macos/kelimeogren.sig" "macos/kelimeogren.sha256" "installer/$INSTALLER_NAME" "installer/$INSTALLER_NAME.sig")
+          ASSETS=("$APPIMAGE_NAME" "$APPIMAGE_NAME.sig" "$DEB_NAME" "$DEB_NAME.sig" "$SHA_NAME" "${DEB_NAME}.sha256" "windows/kelimeogren.exe" "windows/kelimeogren.exe.sig" "windows/kelimeogren.exe.sha256" "macos/kelimeogren" "macos/kelimeogren.sig" "macos/kelimeogren.sha256" "installer/$INSTALLER_NAME" "installer/$INSTALLER_NAME.sig" "sbom.json")
           if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file release_notes.md >/dev/null 2>&1 || true
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
             gh release create "$TAG" "${ASSETS[@]}" \
               --title "$TAG" \
-              --generate-notes
+              --notes-file release_notes.md
           fi
 
       - name: Yayın sonrası doğrulama
@@ -397,6 +447,6 @@ jobs:
           for f in "$SHA_NAME" "${DEB_NAME}.sha256"; do
             sha256sum -c "$f"
           done
-          for f in "$APPIMAGE_NAME" "$DEB_NAME" "kelimeogren.exe" "kelimeogren" "$INSTALLER_NAME"; do
+          for f in "$APPIMAGE_NAME" "$DEB_NAME" "kelimeogren.exe" "kelimeogren" "$INSTALLER_NAME" "sbom.json"; do
             gh attestation verify "$f" --repo "${{ github.repository }}"
           done

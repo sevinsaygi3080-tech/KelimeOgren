@@ -73,12 +73,17 @@ Bu belge, Kelime Ogren uygulamasinin her noktasinda uygulanacak kalite olcutleri
 - Gizli anahtarlar depoya eklenmez.
 - Bagimlilik guvenlik taramasi temizdir.
 - Bandit baseline ihlalleri sifirdir.
+- Windows ikilisi kurulumu icin istege bagli Authenticode imzalama desteklenir.
+- Her yayin icin CycloneDX SBOM (sbom.json) uretilir.
 
 ### 2.12 Paketleme
 
 - AppImage, .deb, Windows exe, Windows kurucusu (Inno Setup) ve macOS ikili dosyasi olusturulur.
 - Duman testleri gecer.
 - SHA-256 dosyalari olusturulur.
+- Yayin notlari commit gecmisinden otomatik uretilir.
+- SOURCE_DATE_EPOCH commit zamanindan ayarlanir (yinelenebilir derleme).
+- SBOM (sbom.json) yayin varliklarina eklenir ve attestation ile dogrulanir.
 
 ### 2.13 Test ve kapsam
 
