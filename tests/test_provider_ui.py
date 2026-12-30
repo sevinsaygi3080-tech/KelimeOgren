@@ -539,7 +539,6 @@ class TestUpdateRestartPrompt(_TkTestCase):
 
     def test_release_notes_shown_when_present(self):
         from unittest.mock import MagicMock
-        from tkinter import messagebox
 
         ask = MagicMock(return_value=False)
         info = {"tag": "v1.0.18", "body": "Yeni kelime listesi eklendi."}
@@ -549,7 +548,6 @@ class TestUpdateRestartPrompt(_TkTestCase):
 
     def test_release_notes_fallback_when_empty(self):
         from unittest.mock import MagicMock
-        from tkinter import messagebox
 
         ask = MagicMock(return_value=False)
         info = {"tag": "v1.0.18", "body": "   "}
@@ -559,7 +557,6 @@ class TestUpdateRestartPrompt(_TkTestCase):
 
     def test_release_notes_fallback_when_missing(self):
         from unittest.mock import MagicMock
-        from tkinter import messagebox
 
         ask = MagicMock(return_value=False)
         info = {"tag": "v1.0.18"}
