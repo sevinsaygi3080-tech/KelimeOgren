@@ -79,32 +79,38 @@ class UiUpdatesMixin:
                 pady=5,
             ).pack()
 
-            cancelled = {"value": False}
+            cancelled = False
 
             def should_cancel():
-                return cancelled["value"]
+                return cancelled
 
-            cancel_button = tk.Button(
-                progress_win,
-                text="İptal",
-                command=lambda: (cancelled.__setitem__("value", True),
-                                 cancel_button.config(state="disabled")),
-            )
+            def do_cancel():
+                nonlocal cancelled
+                cancelled = True
+                cancel_button.config(state="disabled")
+
+            cancel_button = tk.Button(progress_win, text="İptal", command=do_cancel)
             cancel_button.pack(pady=5)
 
+            indeterminate = False
+
             def on_progress(downloaded, total):
+                nonlocal indeterminate
                 try:
-                    mb = downloaded / (1024 * 1024)
                     if total and total > 0:
-                        if str(progress_bar.cget("mode")) != "determinate":
+                        if indeterminate:
                             progress_bar.stop()
                             progress_bar.config(mode="determinate", maximum=100)
+                            indeterminate = False
                         progress_var.set(downloaded * 100.0 / total)
+                        mb = downloaded / (1024 * 1024)
                         status_var.set("%.1f MB / %.1f MB" % (mb, total / (1024 * 1024)))
                     else:
-                        if str(progress_bar.cget("mode")) != "indeterminate":
+                        if not indeterminate:
                             progress_bar.config(mode="indeterminate")
                             progress_bar.start(10)
+                            indeterminate = True
+                        mb = downloaded / (1024 * 1024)
                         status_var.set("%.1f MB indirildi" % mb)
                     progress_win.update_idletasks()
                 except tk.TclError:
