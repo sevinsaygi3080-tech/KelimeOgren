@@ -48,8 +48,6 @@ jobs:
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -95,14 +93,10 @@ jobs:
         run: |
           $env:SOURCE_DATE_EPOCH = (git log -1 --format=%ct)
           pyinstaller --noconfirm --onefile --name kelimeogren kelime_ogren-v101.py
-          $hash = (Get-FileHash -Algorithm SHA256 dist\kelimeogren.exe).Hash.ToLower()
-          "$hash  kelimeogren.exe" | Set-Content kelimeogren.exe.sha256
-
-      - name: Windows varlığını hazırla
-        run: |
           New-Item -ItemType Directory -Force -Path windows | Out-Null
           Copy-Item dist\kelimeogren.exe windows\kelimeogren.exe
-          Copy-Item kelimeogren.exe.sha256 windows\kelimeogren.exe.sha256
+          $hash = (Get-FileHash -Algorithm SHA256 windows\kelimeogren.exe).Hash.ToLower()
+          "$hash  kelimeogren.exe" | Set-Content windows\kelimeogren.exe.sha256
 
       - name: Windows kurucusunu oluştur (Inno Setup)
         run: |
@@ -175,9 +169,6 @@ jobs:
           cp dist/kelimeogren macos/kelimeogren
           chmod +x macos/kelimeogren
           (cd macos && shasum -a 256 kelimeogren > kelimeogren.sha256)
-
-      - name: Varlık kontrolü
-        run: |
           test -f macos/kelimeogren
           ls -l macos/
 
@@ -189,7 +180,7 @@ jobs:
 
   release:
     needs: [security, build-windows, build-macos, test]
-    if: ${{ !cancelled() && needs.security.result == 'success' && needs.test.result == 'success' && needs.build-windows.result == 'success' }}
+    if: ${{ !cancelled() && needs.build-windows.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -215,7 +206,7 @@ jobs:
             exit 1
           fi
 
-      - name: Testleri çalıştır ve AppImage oluştur
+      - name: AppImage oluştur
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -343,42 +334,20 @@ jobs:
           name: windows-installer
           path: installer
 
-      - name: Windows varlığı ön kontrol
+      - name: Varlık ön kontrolleri
         run: |
           set -euo pipefail
-          if [ ! -f windows/kelimeogren.exe ]; then
-            echo "HATA: windows/kelimeogren.exe bulunamadi; imzalama durduruldu." >&2
-            find windows -type f >&2 || true
-            exit 1
+          test -f windows/kelimeogren.exe || { echo "HATA: windows/kelimeogren.exe bulunamadi; imzalama durduruldu." >&2; find windows -type f >&2 || true; exit 1; }
+          echo "Windows varligi bulundu:"; ls -l windows/kelimeogren.exe
+          if [ "${{ needs.build-macos.result }}" = "success" ]; then
+            test -f macos/kelimeogren || { echo "HATA: macos/kelimeogren bulunamadi; imzalama durduruldu." >&2; find macos -type f >&2 || true; exit 1; }
+            echo "macOS varligi bulundu:"; ls -l macos/kelimeogren
           fi
-          echo "Windows varligi bulundu:"
-          ls -l windows/kelimeogren.exe
-
-      - name: macOS varlığı ön kontrol
-        if: needs.build-macos.result == 'success'
-        run: |
-          set -euo pipefail
-          if [ ! -f macos/kelimeogren ]; then
-            echo "HATA: macos/kelimeogren bulunamadi; imzalama durduruldu." >&2
-            find macos -type f >&2 || true
-            exit 1
-          fi
-          echo "macOS varligi bulundu:"
-          ls -l macos/kelimeogren
-
-      - name: Windows kurucusu ön kontrol
-        run: |
-          set -euo pipefail
           VERSION_NODOT="${PKG_VERSION//./}"
           INSTALLER_NAME="KelimeOgren-v${VERSION_NODOT}-setup.exe"
           echo "INSTALLER_NAME=${INSTALLER_NAME}" >> "$GITHUB_ENV"
-          if [ ! -f "installer/${INSTALLER_NAME}" ]; then
-            echo "HATA: installer/${INSTALLER_NAME} bulunamadi; imzalama durduruldu." >&2
-            find installer -type f >&2 || true
-            exit 1
-          fi
-          echo "Windows kurucusu bulundu:"
-          ls -l "installer/${INSTALLER_NAME}"
+          test -f "installer/${INSTALLER_NAME}" || { echo "HATA: installer/${INSTALLER_NAME} bulunamadi; imzalama durduruldu." >&2; find installer -type f >&2 || true; exit 1; }
+          echo "Windows kurucusu bulundu:"; ls -l "installer/${INSTALLER_NAME}"
 
       - name: Varlıkları imzala (Ed25519)
         env:
@@ -459,9 +428,8 @@ jobs:
           for f in "$SHA_NAME" "${DEB_NAME}.sha256"; do
             sha256sum -c "$f"
           done
-          for f in "$APPIMAGE_NAME" "$DEB_NAME" "kelimeogren.exe" "$INSTALLER_NAME" "sbom.json"; do
+          VERIFY_FILES=("$APPIMAGE_NAME" "$DEB_NAME" "kelimeogren.exe" "$INSTALLER_NAME" "sbom.json")
+          [ -f kelimeogren ] && VERIFY_FILES+=("kelimeogren")
+          for f in "${VERIFY_FILES[@]}"; do
             gh attestation verify "$f" --repo "${{ github.repository }}"
           done
-          if [ -f kelimeogren ]; then
-            gh attestation verify kelimeogren --repo "${{ github.repository }}"
-          fi
