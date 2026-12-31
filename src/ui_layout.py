@@ -99,6 +99,22 @@ class UiLayoutMixin:
                  font=("Arial", 9), bg="#9b59b6", fg="white").pack(pady=5)
         
         # ✅ Son Dosyalar Menüsü (her satırda ✕ kaldırma butonu)
+        # Ana CTA: öğrenmeye başla
+        study_frame = tk.Frame(scrollable_frame, bg="#e8f4fd")
+        study_frame.pack(pady=10, padx=30, fill="x")
+        self.study_button = tk.Button(
+            study_frame,
+            text="🚀 Öğrenmeye Başla",
+            command=self.start_study,
+            font=("Arial", 12, "bold"),
+            bg="#27ae60",
+            fg="white",
+            width=24,
+            height=2,
+            state="disabled",
+        )
+        self.study_button.pack()
+
         self.recent_files_frame = tk.LabelFrame(
             scrollable_frame, text="Son Dosyalar",
             font=("Arial", 12, "bold"), bg="#e8f4fd"
@@ -127,6 +143,7 @@ class UiLayoutMixin:
         menubar.add_cascade(label="Dosya", menu=file_menu)
 
         learn_menu = tk.Menu(menubar, tearoff=0)
+        learn_menu.add_command(label="Öğrenmeye Başla", command=self.start_study, accelerator="F2")
         learn_menu.add_command(label="Tekrar Testi", command=self.quick_review, accelerator="F5")
         learn_menu.add_command(label="İstatistik", command=self.show_stats)
         learn_menu.add_command(label="Hızlı Analiz", command=self.quick_analysis)
@@ -154,6 +171,7 @@ class UiLayoutMixin:
         settings_menu.add_command(label="Sağlayıcı Değiştir", command=self.switch_ai_provider)
         menubar.add_cascade(label="Ayarlar", menu=settings_menu)
 
+        self.menubar = menubar
         self.root.config(menu=menubar)
 
 
