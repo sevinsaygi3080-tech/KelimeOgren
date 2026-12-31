@@ -159,8 +159,24 @@ jobs:
           name: macos-asset
           path: macos/
 
-      - name: Varlıkları yükle (tekrar)
+      - name: Varlıkları yükle (tekrar 1)
         if: steps.upload_macos.outcome == 'failure'
+        run: sleep 15
+      - name: Varlıkları yükle (tekrar 1 - upload)
+        if: steps.upload_macos.outcome == 'failure'
+        id: upload_macos_retry1
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: macos-asset
+          path: macos/
+          overwrite: true
+
+      - name: Varlıkları yükle (tekrar 2 - bekle)
+        if: steps.upload_macos.outcome == 'failure' && steps.upload_macos_retry1.outcome == 'failure'
+        run: sleep 30
+      - name: Varlıkları yükle (tekrar 2 - upload)
+        if: steps.upload_macos.outcome == 'failure' && steps.upload_macos_retry1.outcome == 'failure'
+        id: upload_macos_retry2
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: macos-asset
@@ -282,15 +298,20 @@ jobs:
       - name: Yayın notlarını oluştur
         env:
           TAG: ${{ github.ref_name }}
+          ALLOW_GITLOG_NOTES: ${{ vars.ALLOW_GITLOG_NOTES || 'false' }}
         run: |
           set -euo pipefail
           python3 - "$TAG" <<'PY'
+          import os
           import re
           import subprocess
           import sys
 
           tag = sys.argv[1]
           version = tag.removeprefix("v")
+          allow_gitlog = os.environ.get("ALLOW_GITLOG_NOTES", "").strip().lower() in (
+              "1", "true", "yes", "on"
+          )
 
           section = ""
           try:
@@ -304,7 +325,12 @@ jobs:
 
           if section:
               body = f"# {tag}\n\n{section}\n"
-          else:
+          elif allow_gitlog:
+              print(
+                  "UYARI: CHANGELOG.md içinde bu sürüm bölümü yok; "
+                  "ALLOW_GITLOG_NOTES açık olduğu için git log notları kullanılıyor.",
+                  file=sys.stderr,
+              )
               prev = subprocess.run(
                   ["git", "describe", "--tags", "--abbrev=0", "HEAD^"],
                   capture_output=True, text=True,
@@ -317,6 +343,14 @@ jobs:
                   body = f"# {tag}\n\n## Değişiklikler ({prev}..{tag})\n\n{log}\n"
               else:
                   body = f"# {tag}\n\nİlk yayın.\n"
+          else:
+              print(
+                  f"HATA: CHANGELOG.md içinde [{version}] bölümü yok. "
+                  "Yayın notları için bu bölümü ekleyin. "
+                  "Git log notlarına düşmek için ALLOW_GITLOG_NOTES=true ayarlayın.",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
 
           with open("release_notes.md", "w", encoding="utf-8") as f:
               f.write(body)
@@ -409,6 +443,36 @@ jobs:
         with:
           subject-path: macos/kelimeogren
 
+      - name: Windows Authenticode CA ön kontrolü
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WINDOWS_CERTIFICATE:-}" ]; then
+            echo "HATA: WINDOWS_CERTIFICATE tanımlı değil; CA imzası doğrulanmadan yayın yapılamaz." >&2
+            exit 1
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osslsigncode
+          CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+          CERT_DIR="$(mktemp -d)"
+          trap 'rm -rf "$CERT_DIR"' EXIT
+          printf '%s' "$WINDOWS_CERTIFICATE" | base64 -d > "$CERT_DIR/cert.pfx"
+          openssl pkcs12 -in "$CERT_DIR/cert.pfx" -passin env:WINDOWS_CERT_PASSWORD -clcerts -nokeys -out "$CERT_DIR/signer.pem" 2>/dev/null
+          SUBJECT="$(openssl x509 -in "$CERT_DIR/signer.pem" -noout -subject -nameopt RFC2253)"
+          ISSUER="$(openssl x509 -in "$CERT_DIR/signer.pem" -noout -issuer -nameopt RFC2253)"
+          if [ "${SUBJECT#subject=}" = "${ISSUER#issuer=}" ]; then
+            echo "HATA: Windows sertifikası kendinden imzalı ($SUBJECT); CA imzalı sertifika gerekli. Yayın durduruldu." >&2
+            exit 1
+          fi
+          echo "Sertifika CA imzalı: $SUBJECT / $ISSUER"
+          for f in windows/kelimeogren.exe "installer/$INSTALLER_NAME"; do
+            OUT="$(osslsigncode verify -CAfile "$CA_BUNDLE" -TSA-CAfile "$CA_BUNDLE" -in "$f" 2>&1)" || { echo "$OUT" >&2; echo "HATA: Authenticode imzası geçersiz: $f" >&2; exit 1; }
+            echo "$OUT" | grep -q "Timestamp time:" || { echo "$OUT" >&2; echo "HATA: Authenticode zaman damgası yok: $f" >&2; exit 1; }
+            echo "Authenticode imzası doğrulandı: $f"
+          done
+
       - name: GitHub release oluştur ve varlıkları yükle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -447,24 +511,24 @@ jobs:
           for f in "${VERIFY_FILES[@]}"; do
             gh attestation verify "$f" --repo "${{ github.repository }}"
           done
-          if [ -n "$WINDOWS_CERTIFICATE" ]; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq osslsigncode
-            CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
-            printf '%s' "$WINDOWS_CERTIFICATE" | base64 -d > cert.pfx
-            openssl pkcs12 -in cert.pfx -passin env:WINDOWS_CERT_PASSWORD -clcerts -nokeys -out signer.pem 2>/dev/null
-            rm -f cert.pfx
-            SUBJECT="$(openssl x509 -in signer.pem -noout -subject -nameopt RFC2253)"
-            ISSUER="$(openssl x509 -in signer.pem -noout -issuer -nameopt RFC2253)"
-            if [ "${SUBJECT#subject=}" = "${ISSUER#issuer=}" ]; then
-              SIGN_CA="$PWD/signer.pem"
-              echo "UYARI: Windows sertifikası kendinden imzalı; güvenilir CA doğrulaması atlandı."
-            else
-              SIGN_CA="$CA_BUNDLE"
-            fi
-            for f in kelimeogren.exe "$INSTALLER_NAME"; do
-              OUT="$(osslsigncode verify -CAfile "$SIGN_CA" -TSA-CAfile "$CA_BUNDLE" -in "$f" 2>&1)" || { echo "$OUT" >&2; echo "HATA: Authenticode imzası geçersiz: $f" >&2; exit 1; }
-              echo "$OUT" | grep -q "Timestamp time:" || { echo "$OUT" >&2; echo "HATA: Authenticode zaman damgası yok: $f" >&2; exit 1; }
-              echo "Authenticode imzası doğrulandı: $f"
-            done
+          if [ -z "${WINDOWS_CERTIFICATE:-}" ]; then
+            echo "HATA: WINDOWS_CERTIFICATE tanımlı değil; CA imzası doğrulanamaz." >&2
+            exit 1
           fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osslsigncode
+          CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+          printf '%s' "$WINDOWS_CERTIFICATE" | base64 -d > cert.pfx
+          openssl pkcs12 -in cert.pfx -passin env:WINDOWS_CERT_PASSWORD -clcerts -nokeys -out signer.pem 2>/dev/null
+          rm -f cert.pfx
+          SUBJECT="$(openssl x509 -in signer.pem -noout -subject -nameopt RFC2253)"
+          ISSUER="$(openssl x509 -in signer.pem -noout -issuer -nameopt RFC2253)"
+          if [ "${SUBJECT#subject=}" = "${ISSUER#issuer=}" ]; then
+            echo "HATA: Windows sertifikası kendinden imzalı ($SUBJECT); güvenilir CA doğrulaması yapılamaz." >&2
+            exit 1
+          fi
+          for f in kelimeogren.exe "$INSTALLER_NAME"; do
+            OUT="$(osslsigncode verify -CAfile "$CA_BUNDLE" -TSA-CAfile "$CA_BUNDLE" -in "$f" 2>&1)" || { echo "$OUT" >&2; echo "HATA: Authenticode imzası geçersiz: $f" >&2; exit 1; }
+            echo "$OUT" | grep -q "Timestamp time:" || { echo "$OUT" >&2; echo "HATA: Authenticode zaman damgası yok: $f" >&2; exit 1; }
+            echo "Authenticode imzası doğrulandı: $f"
+          done
