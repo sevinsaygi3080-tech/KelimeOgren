@@ -197,6 +197,7 @@ jobs:
 
       - name: Varlıkları yükle
         id: upload_macos
+        timeout-minutes: 5
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -204,12 +205,13 @@ jobs:
           path: macos/
 
       - name: Yükleme öncesi bekleme (tekrar)
-        if: steps.upload_macos.outcome == 'failure'
+        if: steps.upload_macos.outcome != 'success'
         run: sleep 20
 
       - name: Varlıkları yükle (tekrar)
         id: upload_macos_retry
-        if: steps.upload_macos.outcome == 'failure'
+        if: steps.upload_macos.outcome != 'success'
+        timeout-minutes: 5
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: macos-asset
