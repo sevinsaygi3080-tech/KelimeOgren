@@ -153,10 +153,19 @@ jobs:
           (cd macos && shasum -a 256 kelimeogren > kelimeogren.sha256)
 
       - name: Varlıkları yükle
+        id: upload_macos
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: macos-asset
           path: macos/
+
+      - name: Varlıkları yükle (tekrar)
+        if: steps.upload_macos.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: macos-asset
+          path: macos/
+          overwrite: true
 
   release:
     needs: [checks, build-windows, build-macos]
