@@ -254,6 +254,7 @@ class UiLayoutMixin:
             pass  # ignore intentionally
 
     _NEUTRAL_FG = {"#2c3e50", "#7f8c8d", "#95a5a6", "#555555", "black", "#000000"}
+    _SEMANTIC_BG = {"#3498db", "#27ae60", "#e74c3c", "#f39c12", "#9b59b6", "#bdc3c7"}
 
     def _theme_colors(self):
         if getattr(self, "dark_mode", False):
@@ -272,12 +273,12 @@ class UiLayoutMixin:
             elif isinstance(widget, tk.Text):
                 widget.configure(bg=bg, fg=fg, insertbackground=fg)
             elif isinstance(widget, tk.Button):
-                if str(widget.cget("bg")).lower() not in {
-                    "#3498db", "#27ae60", "#e74c3c", "#f39c12", "#9b59b6", "#bdc3c7"
-                }:
+                if str(widget.cget("bg")).lower() not in self._SEMANTIC_BG:
                     widget.configure(bg=bg)
                 if str(widget.cget("fg")).lower() in self._NEUTRAL_FG:
                     widget.configure(fg=fg)
+            elif isinstance(widget, tk.Menu):
+                self._theme_menu(widget, bg, fg)
             elif isinstance(widget, (tk.Entry, tk.Spinbox)):
                 widget.configure(bg=bg, fg=fg, insertbackground=fg)
             elif isinstance(widget, tk.Listbox):
@@ -299,27 +300,70 @@ class UiLayoutMixin:
         for child in self.root.winfo_children():
             walk(child)
 
+        # Menü çubuğunu temaya uygula (winfo_children içinde yer almaz)
+        try:
+            menu_name = self.root.cget("menu")
+            if menu_name:
+                self._theme_menu(self.root.nametowidget(menu_name), bg, fg)
+        except tk.TclError:
+            pass  # ignore intentionally
+
         if not getattr(self, "_theme_bound", False):
             self.root.bind_all("<Map>", self._on_widget_map, add="+")
             self._theme_bound = True
+
+    def _theme_menu(self, menu, bg, fg):
+        """tk.Menu widget'ına tema renklerini uygular."""
+        try:
+            menu.configure(
+                bg=bg,
+                fg=fg,
+                activebackground=fg,
+                activeforeground=bg,
+            )
+            # Alt menüler de tema alsın
+            try:
+                for child in menu.winfo_children():
+                    if isinstance(child, tk.Menu):
+                        self._theme_menu(child, bg, fg)
+            except tk.TclError:
+                pass  # ignore intentionally
+        except tk.TclError:
+            pass  # ignore intentionally
 
     def _apply_ttk_style(self, bg, fg):
         """ttk widget'larına açık/koyu tema uygular."""
         try:
             style = ttk.Style()
-            style.configure("TFrame", background=bg)
-            style.configure("TLabel", background=bg, foreground=fg)
-            style.configure("TButton", background=bg, foreground=fg)
-            style.configure("TEntry", fieldbackground=bg, foreground=fg)
-            style.configure("TCombobox", fieldbackground=bg, foreground=fg)
-            style.configure("TScrollbar", background=bg)
+            for style_name, options in {
+                "TFrame": {"background": bg},
+                "TLabel": {"background": bg, "foreground": fg},
+                "TButton": {"background": bg, "foreground": fg},
+                "TEntry": {"fieldbackground": bg, "foreground": fg, "insertcolor": fg},
+                "TCombobox": {"fieldbackground": bg, "foreground": fg, "arrowcolor": fg},
+                "TScrollbar": {"background": bg, "troughcolor": bg, "arrowcolor": fg},
+            }.items():
+                style.configure(style_name, **options)
+            style.map(
+                "TCombobox",
+                fieldbackground=[("readonly", bg)],
+                foreground=[("readonly", fg)],
+            )
         except tk.TclError:
             pass  # ignore intentionally
 
     def _on_widget_map(self, event):
-        """Sonradan oluşturulan widget ve diyalogları temaya uygular."""
+        """Sonradan oluşturulan widget ve diyalogları temaya uygula."""
         bg, fg = self._theme_colors()
-        self._theme_one(event.widget, bg, fg)
+        widget = event.widget
+        self._theme_one(widget, bg, fg)
+        if isinstance(widget, tk.Toplevel):
+            try:
+                menu_name = widget.cget("menu")
+                if menu_name:
+                    self._theme_menu(widget.nametowidget(menu_name), bg, fg)
+            except tk.TclError:
+                pass  # ignore intentionally
 
     def toggle_theme(self):
         """Açık/koyu tema geçişi."""

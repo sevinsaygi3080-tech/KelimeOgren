@@ -197,3 +197,129 @@ def test_ttk_style_follows_theme(monkeypatch, tmp_path):
         assert style.lookup("TLabel", "foreground") == "#f0f0f0"
     finally:
         app.root.destroy()
+
+
+@pytest.mark.skipif(not _has_display(), reason="GUI display not available")
+def test_ttk_widgets_follow_theme(monkeypatch, tmp_path):
+    user_dir = tmp_path / "user"
+    user_dir.mkdir()
+    monkeypatch.setattr("src.ui_backup.data_path", lambda filename: str(user_dir / filename))
+
+    from src.ui import MainApp
+    import tkinter.ttk as ttk
+
+    app = MainApp()
+    try:
+        app.dark_mode = True
+        app.apply_theme()
+        style = ttk.Style()
+        assert style.lookup("TFrame", "background") == "#1e1e1e"
+        assert style.lookup("TLabel", "background") == "#1e1e1e"
+        assert style.lookup("TLabel", "foreground") == "#f0f0f0"
+        assert style.lookup("TButton", "background") == "#1e1e1e"
+        assert style.lookup("TButton", "foreground") == "#f0f0f0"
+        assert style.lookup("TEntry", "fieldbackground") == "#1e1e1e"
+        assert style.lookup("TEntry", "foreground") == "#f0f0f0"
+        assert style.lookup("TCombobox", "fieldbackground") == "#1e1e1e"
+        assert style.lookup("TCombobox", "foreground") == "#f0f0f0"
+        assert style.lookup("TScrollbar", "background") == "#1e1e1e"
+
+        app.dark_mode = False
+        app.apply_theme()
+        assert style.lookup("TFrame", "background") == "#e8f4fd"
+        assert style.lookup("TLabel", "foreground") == "#2c3e50"
+        assert style.lookup("TEntry", "fieldbackground") == "#e8f4fd"
+        assert style.lookup("TCombobox", "fieldbackground") == "#e8f4fd"
+        assert style.lookup("TScrollbar", "background") == "#e8f4fd"
+    finally:
+        app.root.destroy()
+
+
+@pytest.mark.skipif(not _has_display(), reason="GUI display not available")
+def test_menu_follows_theme(monkeypatch, tmp_path):
+    user_dir = tmp_path / "user"
+    user_dir.mkdir()
+    monkeypatch.setattr("src.ui_backup.data_path", lambda filename: str(user_dir / filename))
+
+    from src.ui import MainApp
+
+    app = MainApp()
+    try:
+        menu = app.root.nametowidget(app.root.cget("menu"))
+
+        app.dark_mode = True
+        app.apply_theme()
+        assert str(menu.cget("bg")) == "#1e1e1e"
+        assert str(menu.cget("fg")) == "#f0f0f0"
+        assert str(menu.cget("activebackground")) == "#f0f0f0"
+        assert str(menu.cget("activeforeground")) == "#1e1e1e"
+
+        app.dark_mode = False
+        app.apply_theme()
+        assert str(menu.cget("bg")) == "#e8f4fd"
+        assert str(menu.cget("fg")) == "#2c3e50"
+        assert str(menu.cget("activebackground")) == "#2c3e50"
+    finally:
+        app.root.destroy()
+
+
+@pytest.mark.skipif(not _has_display(), reason="GUI display not available")
+def test_toplevel_menu_follows_theme(monkeypatch, tmp_path):
+    user_dir = tmp_path / "user"
+    user_dir.mkdir()
+    monkeypatch.setattr("src.ui_backup.data_path", lambda filename: str(user_dir / filename))
+
+    from src.ui import MainApp
+
+    app = MainApp()
+    try:
+        app.dark_mode = True
+        app.apply_theme()
+
+        dialog = tk.Toplevel(app.root)
+        dialog_menu = tk.Menu(dialog, tearoff=0)
+        dialog.config(menu=dialog_menu)
+        dialog_menu.add_command(label="Öğeler")
+        app.root.update()
+
+        assert str(dialog_menu.cget("bg")) == "#1e1e1e"
+        assert str(dialog_menu.cget("fg")) == "#f0f0f0"
+    finally:
+        app.root.destroy()
+
+
+@pytest.mark.skipif(not _has_display(), reason="GUI display not available")
+def test_late_toplevel_with_ttk_and_entry(monkeypatch, tmp_path):
+    user_dir = tmp_path / "user"
+    user_dir.mkdir()
+    monkeypatch.setattr("src.ui_backup.data_path", lambda filename: str(user_dir / filename))
+
+    from src.ui import MainApp
+    import tkinter.ttk as ttk
+
+    app = MainApp()
+    try:
+        app.dark_mode = True
+        app.apply_theme()
+
+        dialog = tk.Toplevel(app.root)
+        frame = ttk.Frame(dialog)
+        label = ttk.Label(frame, text="etiket")
+        entry = tk.Entry(frame)
+        button = ttk.Button(frame, text="tamam")
+        frame.pack(fill="both", expand=True)
+        label.pack()
+        entry.pack()
+        button.pack()
+        app.root.update()
+
+        assert str(dialog.cget("bg")) == "#1e1e1e"
+        assert str(entry.cget("bg")) == "#1e1e1e"
+        assert str(entry.cget("fg")) == "#f0f0f0"
+        assert str(entry.cget("insertbackground")) == "#f0f0f0"
+        style = ttk.Style()
+        assert style.lookup("TFrame", "background") == "#1e1e1e"
+        assert style.lookup("TLabel", "foreground") == "#f0f0f0"
+        assert style.lookup("TButton", "foreground") == "#f0f0f0"
+    finally:
+        app.root.destroy()
