@@ -112,6 +112,14 @@ class UiLayoutMixin:
             height=2,
         )
         self.study_button.pack()
+        self.menu_hint_label = tk.Label(
+            study_frame,
+            text="Dosya yüklendikten sonra Araçlar menüsündeki Yerel Sözlük ve AI Özellikleri etkinleşir.",
+            fg="#555555",
+            bg="#e8f4fd",
+            font=("Arial", 9),
+        )
+        self.menu_hint_label.pack(pady=(4, 0))
 
         # ✅ Son Dosyalar Menüsü (her satırda ✕ kaldırma butonu)
         self.recent_files_frame = tk.LabelFrame(
