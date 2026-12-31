@@ -157,14 +157,6 @@ class UiProviderSettingsMixin:
                 messagebox.showwarning("Uyarı", "En az bir API key girmelisiniz!", parent=dialog)
                 return
 
-            if not new_keys.get(selected_provider):
-                messagebox.showwarning(
-                    "Uyarı",
-                    f"Seçili sağlayıcı ({self.PROVIDER_DISPLAY[selected_provider]}) için API key girin.",
-                    parent=dialog,
-                )
-                return
-
             new_models = {
                 key: model_vars[key].get().strip() or self.PROVIDER_DEFAULT_MODELS[key]
                 for key in self.PROVIDER_DISPLAY
@@ -172,6 +164,14 @@ class UiProviderSettingsMixin:
             selected_provider = active_provider_var.get().strip().lower()
             if selected_provider not in self.PROVIDER_DISPLAY:
                 selected_provider = "ollama"
+
+            if not new_keys.get(selected_provider):
+                messagebox.showwarning(
+                    "Uyarı",
+                    f"Seçili sağlayıcı ({self.PROVIDER_DISPLAY[selected_provider]}) için API key girin.",
+                    parent=dialog,
+                )
+                return
 
             api_keys = assistant.load_api_keys()
             for key in self.PROVIDER_DISPLAY:
