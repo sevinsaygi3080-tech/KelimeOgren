@@ -83,13 +83,12 @@ if ! gh auth status >/dev/null 2>&1; then
   echo "Kalan kontroller atlandı."
   exit 1
 fi
+CUT="$(date -u -d "${MAX_AGE} days ago" +%Y-%m-%dT%H:%M:%SZ)"
 for name in WINDOWS_CERTIFICATE WINDOWS_CERT_PASSWORD; do
   if ! gh secret list --repo "${OWNER}/${REPO}" --json name | grep -q "\"$name\""; then
     fail "Secret $name tanımlı değil."
+    continue
   fi
-done
-CUT="$(date -u -d "${MAX_AGE} days ago" +%Y-%m-%dT%H:%M:%SZ)"
-for name in WINDOWS_CERTIFICATE WINDOWS_CERT_PASSWORD; do
   UPDATED="$(gh secret list --repo "${OWNER}/${REPO}" --json name,updatedAt | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((x["updatedAt"] for x in d if x["name"]=="'"$name"'"), ""))')"
   if [[ -z "$UPDATED" ]]; then
     fail "$name için güncelleme tarihi alınamadı."
