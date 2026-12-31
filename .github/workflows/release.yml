@@ -112,7 +112,6 @@ jobs:
           if (-not (Test-Path "installer\$outputBase.exe")) { throw "installer missing" }
 
       - name: Windows Authenticode imzalama
-        if: env.WINDOWS_CERTIFICATE != ''
         run: |
           $certPath = Join-Path $env:RUNNER_TEMP "windows-cert.pfx"
           [IO.File]::WriteAllBytes($certPath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))

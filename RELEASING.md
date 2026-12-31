@@ -69,7 +69,7 @@ git push origin "v${VERSION}"
 
 In GitHub Actions, check the release run:
 
-- The run succeeds for `checks`, `build-windows`, and `build-macos`.
+- The run succeeds for `checks`, `verify-windows-cert`, `build-windows`, and `build-macos`.
 - There is no self-signed certificate warning.
 - The log shows two `Authenticode imzası doğrulandı` lines.
 - The GitHub release contains all expected assets.

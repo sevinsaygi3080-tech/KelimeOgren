@@ -42,7 +42,7 @@ def main() -> int:
     README.write_text(readme, encoding="utf-8")
 
     print(f"Surum guncellendi: {old} -> {new}")
-    print("Kontrol: python -m pytest tests/test_version_consistency.py -q")
+    print("Kontrol: python -m pytest tests/test_version_consistency.py tests/test_bump_version.py -q")
     return 0
 
 
