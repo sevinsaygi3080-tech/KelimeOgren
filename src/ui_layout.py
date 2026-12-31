@@ -28,8 +28,7 @@ class UiLayoutMixin:
         canvas.configure(yscrollcommand=v_scroll.set)
         v_scroll.pack(side="right", fill="y")
         canvas.pack(side="left", fill="both", expand=True)
-        self.scrollable_frame = tk.Frame(canvas, bg="#e8f4fd")
-        scrollable_frame = self.scrollable_frame
+        scrollable_frame = tk.Frame(canvas, bg="#e8f4fd")
         canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
         def on_frame_configure(event):
             canvas.configure(scrollregion=canvas.bbox("all"))
@@ -114,14 +113,6 @@ class UiLayoutMixin:
             height=2,
         )
         self.study_button.pack()
-        self.menu_hint_label = tk.Label(
-            study_frame,
-            text="Dosya yüklendikten sonra Araçlar menüsündeki Yerel Sözlük ve AI Özellikleri etkinleşir.",
-            fg="#555555",
-            bg="#e8f4fd",
-            font=("Arial", 9),
-        )
-        self.menu_hint_label.pack(pady=(4, 0))
 
         # ✅ Son Dosyalar Menüsü (her satırda ✕ kaldırma butonu)
         self.recent_files_frame = tk.LabelFrame(
@@ -177,7 +168,6 @@ class UiLayoutMixin:
         settings_menu = tk.Menu(menubar, tearoff=0)
         settings_menu.add_command(label="API Key Ayarla", command=self.set_api_key)
         settings_menu.add_command(label="Sağlayıcı Değiştir", command=self.switch_ai_provider)
-        settings_menu.add_command(label="Tema: Açık/Koyu", command=self.toggle_theme)
         menubar.add_cascade(label="Ayarlar", menu=settings_menu)
 
         help_menu = tk.Menu(menubar, tearoff=0)
@@ -262,6 +252,13 @@ class UiLayoutMixin:
         except tk.TclError:
             pass
 
+    _NEUTRAL_FG = {"#2c3e50", "#7f8c8d", "#95a5a6", "#555555", "black", "#000000"}
+
+    def _theme_colors(self):
+        if getattr(self, "dark_mode", False):
+            return "#1e1e1e", "#f0f0f0"
+        return "#e8f4fd", "#2c3e50"
+
     def _theme_one(self, widget, bg, fg):
         """Tek bir widget'a tema renklerini uygular."""
         try:
@@ -269,9 +266,7 @@ class UiLayoutMixin:
                 widget.configure(bg=bg)
             elif isinstance(widget, tk.Label):
                 widget.configure(bg=bg)
-                if str(widget.cget("fg")).lower() in {
-                    "#2c3e50", "#7f8c8d", "#95a5a6", "#555555", "black", "#000000"
-                }:
+                if str(widget.cget("fg")).lower() in self._NEUTRAL_FG:
                     widget.configure(fg=fg)
             elif isinstance(widget, tk.Text):
                 widget.configure(bg=bg, fg=fg, insertbackground=fg)
@@ -280,9 +275,7 @@ class UiLayoutMixin:
 
     def apply_theme(self):
         """Ana pencere ve alt widget'lara açık/koyu temayı uygular."""
-        dark = getattr(self, "dark_mode", False)
-        bg = "#1e1e1e" if dark else "#e8f4fd"
-        fg = "#f0f0f0" if dark else "#2c3e50"
+        bg, fg = self._theme_colors()
         self.root.configure(bg=bg)
 
         def walk(widget):
@@ -299,24 +292,8 @@ class UiLayoutMixin:
 
     def _on_widget_map(self, event):
         """Sonradan oluşturulan widget ve diyalogları temaya uygular."""
-        widget = getattr(event, "widget", None)
-        if widget is None:
-            return
-        try:
-            if not widget.winfo_exists():
-                return
-        except tk.TclError:
-            return
-        dark = getattr(self, "dark_mode", False)
-        bg = "#1e1e1e" if dark else "#e8f4fd"
-        fg = "#f0f0f0" if dark else "#2c3e50"
-        self._theme_one(widget, bg, fg)
-
-    def toggle_theme(self):
-        """Basit açık/koyu tema geçişi (ana pencere)."""
-        self.dark_mode = not getattr(self, "dark_mode", False)
-        self.apply_theme()
-        self.save_ui_settings()
+        bg, fg = self._theme_colors()
+        self._theme_one(event.widget, bg, fg)
 
     def show_debug(self):
         if not self.entries:
