@@ -34,24 +34,30 @@ class UiBackupMixin:
 
     def load_ui_settings(self):
         """Tema ve pencere ayarlarını yükler."""
+        settings = {}
         try:
             path = data_path("ui_settings.toml")
             if os.path.exists(path):
                 with open(path, "rb") as f:
-                    return tomllib.load(f) or {}
+                    settings = tomllib.load(f) or {}
         except Exception as e:
             logger.error(f"UI ayarları yüklenemedi: {e}")
-        return {}
+        if "dark_mode" not in settings:
+            try:
+                with open(os.path.join(os.path.expanduser("~"), ".kelimeogren_theme"), encoding="utf-8") as f:
+                    settings["dark_mode"] = f.read().strip() == "dark"
+            except OSError:
+                pass
+        return settings
 
-    def save_ui_settings(self, settings=None):
+    def save_ui_settings(self):
         """Tema ve pencere ayarlarını kaydeder."""
         try:
-            if settings is None:
-                settings = {
-                    "dark_mode": bool(getattr(self, "dark_mode", False)),
-                    "window_state": self.root.state() if hasattr(self, "root") else "normal",
-                    "window_geometry": self.root.geometry() if hasattr(self, "root") else "",
-                }
+            settings = {
+                "dark_mode": bool(getattr(self, "dark_mode", False)),
+                "window_state": self.root.state() if hasattr(self, "root") else "normal",
+                "window_geometry": self.root.geometry() if hasattr(self, "root") else "",
+            }
             path = data_path("ui_settings.toml")
             try:
                 import tomli_w

@@ -59,16 +59,10 @@ class MainApp(
 
         self.root.title("Kelime Öğrenme Uygulaması")
         # Açılışta kayıtlı pencere/tema ayarlarını uygula.
-        self.ui_settings = self.load_ui_settings()
-        if "dark_mode" not in self.ui_settings:
-            try:
-                with open(os.path.join(os.path.expanduser("~"), ".kelimeogren_theme"), encoding="utf-8") as f:
-                    self.ui_settings["dark_mode"] = f.read().strip() == "dark"
-            except OSError:
-                pass
-        self.dark_mode = bool(self.ui_settings.get("dark_mode", False))
-        saved_state = self.ui_settings.get("window_state")
-        saved_geometry = self.ui_settings.get("window_geometry")
+        settings = self.load_ui_settings()
+        self.dark_mode = bool(settings.get("dark_mode", False))
+        saved_state = settings.get("window_state")
+        saved_geometry = settings.get("window_geometry")
         try:
             if saved_state == "zoomed":
                 self.root.state("zoomed")
