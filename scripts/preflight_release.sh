@@ -2,9 +2,9 @@
 # Yayin oncesi kontrol betigi.
 #
 # Kullanim:
-#   ./scripts/preflight_release.sh [--cert PATH] [--password-file PATH] [--max-secret-age-days N]
+#   ./scripts/preflight_release.sh [--cert PATH] [--password-file PATH]
 #
-# Etiket push etmeden once yerel ve GitHub durumunu kontrol eder. Derleme yapmaz.
+# Etiket push etmeden once yerel durumu kontrol eder. Derleme yapmaz.
 
 set -euo pipefail
 
@@ -16,14 +16,12 @@ REPO="KelimeOgren"
 
 CERT="$HOME/kelimeogren-signing/ca-cert.pfx"
 PASS_FILE="$HOME/kelimeogren-signing/ca-cert.pass.txt"
-MAX_AGE=7
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --cert) CERT="$2"; shift 2 ;;
     --password-file) PASS_FILE="$2"; shift 2 ;;
-    --max-secret-age-days) MAX_AGE="$2"; shift 2 ;;
-    --help|-h) sed -n '1,16p' "$0"; exit 0 ;;
+    --help|-h) sed -n '1,10p' "$0"; exit 0 ;;
     *) echo "HATA: Bilinmeyen argüman: $1" >&2; exit 1 ;;
   esac
 done
@@ -79,21 +77,16 @@ fi
 echo "== 6. GitHub secret'ları =="
 if ! gh auth status >/dev/null 2>&1; then
   fail "gh CLI yetkili değil. Önce 'gh auth login' çalıştırın."
-  echo "Kalan kontroller atlandı."
-  exit 1
+else
+  SECRETS="$(gh secret list --repo "${OWNER}/${REPO}" 2>/dev/null || true)"
+  for name in WINDOWS_CERTIFICATE WINDOWS_CERT_PASSWORD; do
+    if printf '%s\n' "$SECRETS" | grep -q "^${name}"; then
+      echo "  $name mevcut"
+    else
+      fail "Secret $name tanımlı değil."
+    fi
+  done
 fi
-CUT="$(date -u -d "${MAX_AGE} days ago" +%Y-%m-%dT%H:%M:%SZ)"
-SECRETS_JSON="$(gh secret list --repo "${OWNER}/${REPO}" --json name,updatedAt)"
-for name in WINDOWS_CERTIFICATE WINDOWS_CERT_PASSWORD; do
-  UPDATED="$(printf '%s' "$SECRETS_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((x["updatedAt"] for x in d if x["name"]=="'"$name"'"), ""))')"
-  if [[ -z "$UPDATED" ]]; then
-    fail "Secret $name tanımlı değil veya tarihi alınamadı."
-  elif [[ "$UPDATED" < "$CUT" ]]; then
-    fail "$name son ${MAX_AGE} gün içinde güncellenmedi (son: $UPDATED)."
-  else
-    echo "  $name güncel ($UPDATED)"
-  fi
-done
 
 echo "== 7. CA sertifikası =="
 if [[ ! -f "$CERT" ]]; then

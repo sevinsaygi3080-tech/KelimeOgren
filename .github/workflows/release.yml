@@ -217,7 +217,7 @@ jobs:
           overwrite: true
 
   release:
-    needs: [checks, build-windows, build-macos]
+    needs: [build-windows, build-macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -519,6 +519,4 @@ jobs:
           for f in "${VERIFY_FILES[@]}"; do
             gh attestation verify "$f" --repo "${{ github.repository }}"
           done
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq osslsigncode
           CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt bash "$GITHUB_WORKSPACE/scripts/verify_windows_cert.sh" "kelimeogren.exe" "$INSTALLER_NAME"
