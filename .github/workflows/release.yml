@@ -166,6 +166,8 @@ jobs:
       contents: write
       id-token: write
       attestations: write
+    env:
+      WINDOWS_SIGNED: ${{ secrets.WINDOWS_CERTIFICATE != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -409,3 +411,13 @@ jobs:
           for f in "${VERIFY_FILES[@]}"; do
             gh attestation verify "$f" --repo "${{ github.repository }}"
           done
+          if [ "$WINDOWS_SIGNED" = "true" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq osslsigncode
+            CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
+            for f in kelimeogren.exe "$INSTALLER_NAME"; do
+              OUT="$(osslsigncode verify -CAfile "$CA_BUNDLE" -TSA-CAfile "$CA_BUNDLE" -in "$f" 2>&1)" || { echo "$OUT" >&2; echo "HATA: Authenticode imzası geçersiz: $f" >&2; exit 1; }
+              echo "$OUT" | grep -q "Timestamp time:" || { echo "$OUT" >&2; echo "HATA: Authenticode zaman damgası yok: $f" >&2; exit 1; }
+              echo "Authenticode imzası doğrulandı: $f"
+            done
+          fi
