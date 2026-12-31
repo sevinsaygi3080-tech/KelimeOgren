@@ -126,6 +126,7 @@ jobs:
 
       - name: Varlıkları yükle
         id: upload_windows_asset
+        timeout-minutes: 5
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -133,13 +134,14 @@ jobs:
           path: windows/
 
       - name: Yükleme öncesi bekleme (tekrar)
-        if: steps.upload_windows_asset.outcome == 'failure'
+        if: steps.upload_windows_asset.outcome != 'success'
         shell: bash
         run: sleep 20
 
       - name: Varlıkları yükle (tekrar)
         id: upload_windows_asset_retry
-        if: steps.upload_windows_asset.outcome == 'failure'
+        if: steps.upload_windows_asset.outcome != 'success'
+        timeout-minutes: 5
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-asset
@@ -148,6 +150,7 @@ jobs:
 
       - name: Kurucu varlığını yükle
         id: upload_windows_installer
+        timeout-minutes: 5
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -155,13 +158,14 @@ jobs:
           path: installer/
 
       - name: Yükleme öncesi bekleme (tekrar)
-        if: steps.upload_windows_installer.outcome == 'failure'
+        if: steps.upload_windows_installer.outcome != 'success'
         shell: bash
         run: sleep 20
 
       - name: Kurucu varlığını yükle (tekrar)
         id: upload_windows_installer_retry
-        if: steps.upload_windows_installer.outcome == 'failure'
+        if: steps.upload_windows_installer.outcome != 'success'
+        timeout-minutes: 5
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-installer
