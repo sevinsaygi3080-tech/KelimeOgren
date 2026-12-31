@@ -69,12 +69,14 @@ def _run(env_overrides, args=(), path_prefix=None):
     env.update(env_overrides)
     if path_prefix is not None:
         env["PATH"] = f"{path_prefix}:{env['PATH']}"
-    return subprocess.run(
-        [str(SCRIPT), *args],
-        capture_output=True,
-        text=True,
-        env=env,
-    )
+    return subprocess.run([str(SCRIPT), *args], capture_output=True, text=True, env=env)
+
+
+def _env(pfx, password):
+    return {
+        "WINDOWS_CERTIFICATE": base64.b64encode(pfx).decode(),
+        "WINDOWS_CERT_PASSWORD": password.decode(),
+    }
 
 
 def test_empty_environment_variables():
@@ -87,14 +89,8 @@ def test_empty_environment_variables():
 @pytest.mark.skipif(OPENSSL is None, reason="openssl not installed")
 def test_self_signed_certificate(tmp_path):
     now = datetime.now(timezone.utc)
-    pfx, password = _generate_pfx(
-        tmp_path, "Self Signed", "Self Signed", now, now + timedelta(days=30)
-    )
-    env = {
-        "WINDOWS_CERTIFICATE": base64.b64encode(pfx).decode(),
-        "WINDOWS_CERT_PASSWORD": password.decode(),
-    }
-    result = _run(env)
+    pfx, password = _generate_pfx(tmp_path, "Self Signed", "Self Signed", now, now + timedelta(days=30))
+    result = _run(_env(pfx, password))
     assert result.returncode == 1
     assert "kendinden imzalı" in (result.stderr + result.stdout)
 
@@ -103,17 +99,9 @@ def test_self_signed_certificate(tmp_path):
 def test_expired_certificate(tmp_path):
     now = datetime.now(timezone.utc)
     pfx, password = _generate_pfx(
-        tmp_path,
-        "Expired Signer",
-        "Expired CA",
-        now - timedelta(days=2),
-        now - timedelta(days=1),
+        tmp_path, "Expired Signer", "Expired CA", now - timedelta(days=2), now - timedelta(days=1)
     )
-    env = {
-        "WINDOWS_CERTIFICATE": base64.b64encode(pfx).decode(),
-        "WINDOWS_CERT_PASSWORD": password.decode(),
-    }
-    result = _run(env)
+    result = _run(_env(pfx, password))
     assert result.returncode == 1
     assert "süresi dolmuş" in (result.stderr + result.stdout)
 
@@ -122,6 +110,7 @@ def test_expired_certificate(tmp_path):
 def test_missing_authenticode_timestamp(tmp_path):
     now = datetime.now(timezone.utc)
     pfx, password = _generate_pfx(tmp_path, "Signer", "CA", now, now + timedelta(days=30))
+
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
     fake_tool = fake_bin / "osslsigncode"
@@ -131,10 +120,6 @@ def test_missing_authenticode_timestamp(tmp_path):
     dummy = tmp_path / "dummy.exe"
     dummy.write_bytes(b"dummy")
 
-    env = {
-        "WINDOWS_CERTIFICATE": base64.b64encode(pfx).decode(),
-        "WINDOWS_CERT_PASSWORD": password.decode(),
-    }
-    result = _run(env, args=(str(dummy),), path_prefix=str(fake_bin))
+    result = _run(_env(pfx, password), args=(str(dummy),), path_prefix=str(fake_bin))
     assert result.returncode == 1
     assert "zaman damgası yok" in (result.stderr + result.stdout)

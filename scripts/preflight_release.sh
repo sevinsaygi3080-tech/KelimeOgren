@@ -14,8 +14,8 @@ cd "$ROOT"
 OWNER="sevinsaygi3080-tech"
 REPO="KelimeOgren"
 
-CERT="$HOME/kelimeogren-signing/cert.pfx"
-PASS_FILE="$HOME/kelimeogren-signing/pass.txt"
+CERT="$HOME/kelimeogren-signing/ca-cert.pfx"
+PASS_FILE="$HOME/kelimeogren-signing/ca-cert.pass.txt"
 MAX_AGE=7
 
 while [[ $# -gt 0 ]]; do

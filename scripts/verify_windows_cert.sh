@@ -8,7 +8,7 @@
 #
 # Kullanım:
 #   scripts/verify_windows_cert.sh [DOSYA...]
-# Verilen dosyaların Authenticode imzası ve zaman damgası doğrulanır.
+# Sertifika (CA imzası, süre) ve verilen dosyaların Authenticode imzası/zaman damgası doğrulanır.
 
 set -euo pipefail
 
