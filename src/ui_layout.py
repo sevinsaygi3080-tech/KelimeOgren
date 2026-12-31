@@ -28,7 +28,8 @@ class UiLayoutMixin:
         canvas.configure(yscrollcommand=v_scroll.set)
         v_scroll.pack(side="right", fill="y")
         canvas.pack(side="left", fill="both", expand=True)
-        scrollable_frame = tk.Frame(canvas, bg="#e8f4fd")
+        self.scrollable_frame = tk.Frame(canvas, bg="#e8f4fd")
+        scrollable_frame = self.scrollable_frame
         canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
         def on_frame_configure(event):
             canvas.configure(scrollregion=canvas.bbox("all"))
@@ -176,6 +177,7 @@ class UiLayoutMixin:
         settings_menu = tk.Menu(menubar, tearoff=0)
         settings_menu.add_command(label="API Key Ayarla", command=self.set_api_key)
         settings_menu.add_command(label="Sağlayıcı Değiştir", command=self.switch_ai_provider)
+        settings_menu.add_command(label="Tema: Açık/Koyu", command=self.toggle_theme)
         menubar.add_cascade(label="Ayarlar", menu=settings_menu)
 
         help_menu = tk.Menu(menubar, tearoff=0)
@@ -219,6 +221,22 @@ class UiLayoutMixin:
             guide.transient(self.root)
             guide.grab_set()
         except tk.TclError:
+            pass
+
+    def toggle_theme(self):
+        """Basit açık/koyu tema geçişi (ana pencere)."""
+        dark = not getattr(self, "dark_mode", False)
+        self.dark_mode = dark
+        bg = "#1e1e1e" if dark else "#e8f4fd"
+        fg = "#f0f0f0" if dark else "#2c3e50"
+        self.root.configure(bg=bg)
+        if hasattr(self, "scrollable_frame"):
+            self.scrollable_frame.configure(bg=bg)
+        # tercihi kaydet
+        try:
+            with open(os.path.join(os.path.expanduser("~"), ".kelimeogren_theme"), "w", encoding="utf-8") as f:
+                f.write("dark" if dark else "light")
+        except OSError:
             pass
 
     def show_debug(self):
