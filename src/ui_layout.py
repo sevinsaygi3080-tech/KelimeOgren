@@ -271,6 +271,17 @@ class UiLayoutMixin:
                     widget.configure(fg=fg)
             elif isinstance(widget, tk.Text):
                 widget.configure(bg=bg, fg=fg, insertbackground=fg)
+            elif isinstance(widget, tk.Button):
+                if str(widget.cget("bg")).lower() not in {
+                    "#3498db", "#27ae60", "#e74c3c", "#f39c12", "#9b59b6", "#bdc3c7"
+                }:
+                    widget.configure(bg=bg)
+                if str(widget.cget("fg")).lower() in self._NEUTRAL_FG:
+                    widget.configure(fg=fg)
+            elif isinstance(widget, (tk.Entry, tk.Spinbox)):
+                widget.configure(bg=bg, fg=fg, insertbackground=fg)
+            elif isinstance(widget, tk.Listbox):
+                widget.configure(bg=bg, fg=fg, selectbackground=fg, selectforeground=bg)
         except tk.TclError:
             pass
 
@@ -278,6 +289,7 @@ class UiLayoutMixin:
         """Ana pencere ve alt widget'lara açık/koyu temayı uygular."""
         bg, fg = self._theme_colors()
         self.root.configure(bg=bg)
+        self._apply_ttk_style(bg, fg)
 
         def walk(widget):
             self._theme_one(widget, bg, fg)
@@ -290,6 +302,19 @@ class UiLayoutMixin:
         if not getattr(self, "_theme_bound", False):
             self.root.bind_all("<Map>", self._on_widget_map, add="+")
             self._theme_bound = True
+
+    def _apply_ttk_style(self, bg, fg):
+        """ttk widget'larına açık/koyu tema uygular."""
+        try:
+            style = ttk.Style()
+            style.configure("TFrame", background=bg)
+            style.configure("TLabel", background=bg, foreground=fg)
+            style.configure("TButton", background=bg, foreground=fg)
+            style.configure("TEntry", fieldbackground=bg, foreground=fg)
+            style.configure("TCombobox", fieldbackground=bg, foreground=fg)
+            style.configure("TScrollbar", background=bg)
+        except tk.TclError:
+            pass
 
     def _on_widget_map(self, event):
         """Sonradan oluşturulan widget ve diyalogları temaya uygular."""
