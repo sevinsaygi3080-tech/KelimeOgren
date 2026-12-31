@@ -153,7 +153,7 @@ class UiLayoutMixin:
         learn_menu.add_command(label="Öğrenmeye Başla", command=self.start_study, accelerator="F2")
         learn_menu.add_command(label="Tekrar Testi", command=self.quick_review, accelerator="F5")
         learn_menu.add_command(label="İstatistik", command=self.show_stats)
-        learn_menu.add_command(label="Hızlı Analiz", command=self.quick_analysis)
+        learn_menu.add_command(label="Hızlı Analiz", command=self.quick_analysis, accelerator="F3")
         learn_menu.add_command(label="Sesli Okuma", command=self.speak_first_entry)
         learn_menu.add_command(label="ML Kişiselleştirme", command=self.show_personalization)
         learn_menu.add_command(label="Paragraf Bağlam", command=self.open_paragraph_analysis)
@@ -176,6 +176,10 @@ class UiLayoutMixin:
         settings_menu.add_command(label="API Key Ayarla", command=self.set_api_key)
         settings_menu.add_command(label="Sağlayıcı Değiştir", command=self.switch_ai_provider)
         menubar.add_cascade(label="Ayarlar", menu=settings_menu)
+
+        help_menu = tk.Menu(menubar, tearoff=0)
+        help_menu.add_command(label="Kısayollar: F1 Dosya, F2 Öğren, F3 Analiz, F5 Tekrar, Ctrl+S Kaydet", command=lambda: None, state="disabled")
+        menubar.add_cascade(label="Yardım", menu=help_menu)
 
         self.root.config(menu=menubar)
 
