@@ -1,5 +1,6 @@
 """Kelime Öğren - Tkinter arayüzü ve ana uygulama."""
 
+import os
 import threading
 import tkinter as tk
 from tkinter import messagebox
@@ -57,14 +58,29 @@ class MainApp(
         self.root.report_callback_exception = _tk_callback_exception
 
         self.root.title("Kelime Öğrenme Uygulaması")
-        # Açılışta pencere tam boyutta (maximize) açılsın; küçük pencerede bazı öğeler görünmüyor.
+        # Açılışta kayıtlı pencere/tema ayarlarını uygula.
+        self.ui_settings = self.load_ui_settings()
+        if "dark_mode" not in self.ui_settings:
+            try:
+                with open(os.path.join(os.path.expanduser("~"), ".kelimeogren_theme"), encoding="utf-8") as f:
+                    self.ui_settings["dark_mode"] = f.read().strip() == "dark"
+            except OSError:
+                pass
+        self.dark_mode = bool(self.ui_settings.get("dark_mode", False))
+        saved_state = self.ui_settings.get("window_state")
+        saved_geometry = self.ui_settings.get("window_geometry")
         try:
-            self.root.state("zoomed")
+            if saved_state == "zoomed":
+                self.root.state("zoomed")
+            elif saved_geometry:
+                self.root.geometry(saved_geometry)
+            else:
+                self.root.state("zoomed")
         except tk.TclError:
             sw = self.root.winfo_screenwidth()
             sh = self.root.winfo_screenheight()
             self.root.geometry(f"{sw}x{sh}+0+0")
-        self.root.configure(bg="#e8f4fd")
+        self.root.configure(bg="#1e1e1e" if self.dark_mode else "#e8f4fd")
         self.data_loader = WordDataLoader()
         self.entries = []
         self._offline_translator = None
@@ -99,6 +115,10 @@ class MainApp(
             self.auto_backup(reschedule=False)
         except Exception as e:
             logger.error(f"Otomatik yedekleme hatası (shutdown): {e}")
+        try:
+            self.save_ui_settings()
+        except Exception as e:
+            logger.error(f"UI ayarları kaydedilemedi (shutdown): {e}")
         self.root.destroy()
 
 

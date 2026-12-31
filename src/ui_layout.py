@@ -267,16 +267,10 @@ class UiLayoutMixin:
         dark = not getattr(self, "dark_mode", False)
         self.dark_mode = dark
         bg = "#1e1e1e" if dark else "#e8f4fd"
-        fg = "#f0f0f0" if dark else "#2c3e50"
         self.root.configure(bg=bg)
         if hasattr(self, "scrollable_frame"):
             self.scrollable_frame.configure(bg=bg)
-        # tercihi kaydet
-        try:
-            with open(os.path.join(os.path.expanduser("~"), ".kelimeogren_theme"), "w", encoding="utf-8") as f:
-                f.write("dark" if dark else "light")
-        except OSError:
-            pass
+        self.save_ui_settings()
 
     def show_debug(self):
         if not self.entries:

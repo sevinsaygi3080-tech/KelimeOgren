@@ -6,6 +6,8 @@ import time
 import tkinter as tk
 from tkinter import messagebox
 
+import tomllib
+
 from .common import data_path, fit_window_to_screen, logger
 
 
@@ -29,6 +31,38 @@ class UiBackupMixin:
                 f.write(file_path)
         except Exception as e:
             logger.error(f"Son dosya kaydedilemedi: {e}")
+
+    def load_ui_settings(self):
+        """Tema ve pencere ayarlarını yükler."""
+        try:
+            path = data_path("ui_settings.toml")
+            if os.path.exists(path):
+                with open(path, "rb") as f:
+                    return tomllib.load(f) or {}
+        except Exception as e:
+            logger.error(f"UI ayarları yüklenemedi: {e}")
+        return {}
+
+    def save_ui_settings(self, settings=None):
+        """Tema ve pencere ayarlarını kaydeder."""
+        try:
+            if settings is None:
+                settings = {
+                    "dark_mode": bool(getattr(self, "dark_mode", False)),
+                    "window_state": self.root.state() if hasattr(self, "root") else "normal",
+                    "window_geometry": self.root.geometry() if hasattr(self, "root") else "",
+                }
+            path = data_path("ui_settings.toml")
+            try:
+                import tomli_w
+                with open(path, "wb") as f:
+                    tomli_w.dump(settings, f)
+            except ImportError:
+                with open(path, "w", encoding="utf-8") as f:
+                    for key, value in settings.items():
+                        f.write(f"{key} = {json.dumps(value, ensure_ascii=False)}\n")
+        except Exception as e:
+            logger.error(f"UI ayarları kaydedilemedi: {e}")
 
     def refresh_recent_files(self):
         """Son Dosyalar bölümünü yeniden çizer."""
