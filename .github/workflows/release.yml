@@ -207,7 +207,7 @@ jobs:
 
   release:
     needs: [checks, build-windows, build-macos]
-    if: ${{ !cancelled() && needs.build-windows.result == 'success' }}
+    if: ${{ needs.build-windows.result == 'success' && needs.build-macos.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
