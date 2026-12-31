@@ -29,7 +29,6 @@ while [[ $# -gt 0 ]]; do
 done
 
 ERRORS=0
-warn() { echo "UYARI: $*" >&2; }
 fail() { echo "HATA: $*" >&2; ERRORS=$((ERRORS+1)); }
 
 echo "== 1. Çalışma ağacı =="
