@@ -119,13 +119,12 @@ def test_missing_authenticode_timestamp(tmp_path):
 
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
-    if os.name == "nt":
-        fake_tool = fake_bin / "osslsigncode.bat"
-        fake_tool.write_text("@echo off\r\necho Signature verification: ok\r\nexit /b 0\r\n")
-    else:
-        fake_tool = fake_bin / "osslsigncode"
-        fake_tool.write_text("#!/bin/sh\necho 'Signature verification: ok'\nexit 0\n")
-        fake_tool.chmod(0o755)
+    # Use an extensionless shell script on every platform. The test always
+    # invokes the .sh through bash/sh, and bash resolves the extensionless
+    # name on Windows (Git Bash) as well; a .bat is not found by bash.
+    fake_tool = fake_bin / "osslsigncode"
+    fake_tool.write_text("#!/bin/sh\necho 'Signature verification: ok'\nexit 0\n")
+    fake_tool.chmod(0o755)
 
     dummy = tmp_path / "dummy.exe"
     dummy.write_bytes(b"dummy")
