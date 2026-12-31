@@ -60,7 +60,7 @@ class UiFileLoadingMixin:
         self.save_recent_file(file_path)
         self.on_file_loaded_success()
 
-    def load_specific_file(self, file_path: str) -> None:
+    def load_specific_file(self, file_path: str, show_success_message: bool = True) -> None:
         """Belirtilen dosya yolundan kelime dosyasını yükler"""
         if file_path and os.path.exists(file_path):
             def on_file_loaded(success):
@@ -68,11 +68,11 @@ class UiFileLoadingMixin:
                     # WordDataLoader'dan MainApp'e veri aktar
                     self.entries = self.data_loader.entries
                     self.last_file_path = file_path
-                    self.on_file_loaded_success()
+                    self.on_file_loaded_success(show_success_message=show_success_message)
             
             self.data_loader.load_from_toml_file(file_path, parent_window=self.root, on_complete=on_file_loaded)
 
-    def on_file_loaded_success(self):
+    def on_file_loaded_success(self, show_success_message: bool = True):
         file_name = os.path.basename(self.last_file_path) if self.last_file_path else "Bilinmeyen dosya"
         self.file_status_label.config(
             text=f"✅ {len(self.entries)} kelime yüklendi: {file_name}",
@@ -80,12 +80,13 @@ class UiFileLoadingMixin:
         )
         # STATS-FIX: Dosya bazlı istatistik takibi - yeni dosya için istatistik dosyasını güncelle
         self.learning_stats.set_current_toml_file(self.last_file_path)
-        messagebox.showinfo("Başarılı", f"{len(self.entries)} kelime başarıyla yüklendi!")
+        if show_success_message:
+            messagebox.showinfo("Başarılı", f"{len(self.entries)} kelime başarıyla yüklendi!")
 
 
     def auto_load_last_file(self):
         if self.last_file_path and os.path.exists(self.last_file_path):
-            self.load_specific_file(self.last_file_path)
+            self.load_specific_file(self.last_file_path, show_success_message=False)
         else:
             # Son dosya yoksa otomatik olarak kelimeler.toml yüklemeyi dene
             logger.info("Son dosya bulunamadı, otomatik yükleniyor...")
@@ -97,7 +98,7 @@ class UiFileLoadingMixin:
                 self.save_last_file_path(filepath)
                 # STATS-FIX: Dosya bazlı istatistik takibi - otomatik yüklenen dosya için stats güncelle
                 self.learning_stats.set_current_toml_file(filepath)
-                self.on_file_loaded_success()
+                self.on_file_loaded_success(show_success_message=False)
                 logger.info(f"✅ Otomatik yükleme: {len(self.entries)} kelime")
             else:
                 logger.info("ℹ️ Otomatik yüklemek için dosya bulunamadı")
