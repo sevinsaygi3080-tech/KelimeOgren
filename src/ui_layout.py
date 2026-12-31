@@ -262,31 +262,55 @@ class UiLayoutMixin:
         except tk.TclError:
             pass
 
+    def _theme_one(self, widget, bg, fg):
+        """Tek bir widget'a tema renklerini uygular."""
+        try:
+            if isinstance(widget, (tk.Frame, tk.LabelFrame, tk.Canvas, tk.Toplevel)):
+                widget.configure(bg=bg)
+            elif isinstance(widget, tk.Label):
+                widget.configure(bg=bg)
+                if str(widget.cget("fg")).lower() in {
+                    "#2c3e50", "#7f8c8d", "#95a5a6", "#555555", "black", "#000000"
+                }:
+                    widget.configure(fg=fg)
+            elif isinstance(widget, tk.Text):
+                widget.configure(bg=bg, fg=fg, insertbackground=fg)
+        except tk.TclError:
+            pass
+
     def apply_theme(self):
         """Ana pencere ve alt widget'lara açık/koyu temayı uygular."""
-        bg = "#1e1e1e" if getattr(self, "dark_mode", False) else "#e8f4fd"
-        fg = "#f0f0f0" if getattr(self, "dark_mode", False) else "#2c3e50"
+        dark = getattr(self, "dark_mode", False)
+        bg = "#1e1e1e" if dark else "#e8f4fd"
+        fg = "#f0f0f0" if dark else "#2c3e50"
         self.root.configure(bg=bg)
 
         def walk(widget):
-            try:
-                if isinstance(widget, (tk.Frame, tk.LabelFrame, tk.Canvas)):
-                    widget.configure(bg=bg)
-                elif isinstance(widget, tk.Label):
-                    widget.configure(bg=bg)
-                    if str(widget.cget("fg")).lower() in {
-                        "#2c3e50", "#7f8c8d", "#95a5a6", "#555555", "black", "#000000"
-                    }:
-                        widget.configure(fg=fg)
-                elif isinstance(widget, tk.Text):
-                    widget.configure(bg=bg, fg=fg, insertbackground=fg)
-            except tk.TclError:
-                pass
+            self._theme_one(widget, bg, fg)
             for child in widget.winfo_children():
                 walk(child)
 
         for child in self.root.winfo_children():
             walk(child)
+
+        if not getattr(self, "_theme_bound", False):
+            self.root.bind_all("<Map>", self._on_widget_map, add="+")
+            self._theme_bound = True
+
+    def _on_widget_map(self, event):
+        """Sonradan oluşturulan widget ve diyalogları temaya uygular."""
+        widget = getattr(event, "widget", None)
+        if widget is None:
+            return
+        try:
+            if not widget.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        dark = getattr(self, "dark_mode", False)
+        bg = "#1e1e1e" if dark else "#e8f4fd"
+        fg = "#f0f0f0" if dark else "#2c3e50"
+        self._theme_one(widget, bg, fg)
 
     def toggle_theme(self):
         """Basit açık/koyu tema geçişi (ana pencere)."""
