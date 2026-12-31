@@ -207,7 +207,6 @@ jobs:
 
   release:
     needs: [checks, build-windows, build-macos]
-    if: ${{ needs.build-windows.result == 'success' && needs.build-macos.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -393,7 +392,6 @@ jobs:
           path: windows
 
       - name: macOS varlığını indir
-        if: needs.build-macos.result == 'success'
         uses: actions/download-artifact@95815c38cf2ff2164869cbab79da8d1f422bc89e # v4.2.1
         with:
           name: macos-asset
@@ -409,9 +407,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f windows/kelimeogren.exe || { echo "HATA: windows/kelimeogren.exe bulunamadi; imzalama durduruldu." >&2; exit 1; }
-          if [ "${{ needs.build-macos.result }}" = "success" ]; then
-            test -f macos/kelimeogren || { echo "HATA: macos/kelimeogren bulunamadi; imzalama durduruldu." >&2; exit 1; }
-          fi
+          test -f macos/kelimeogren || { echo "HATA: macos/kelimeogren bulunamadi; imzalama durduruldu." >&2; exit 1; }
           VERSION_NODOT="${PKG_VERSION//./}"
           INSTALLER_NAME="KelimeOgren-v${VERSION_NODOT}-setup.exe"
           echo "INSTALLER_NAME=${INSTALLER_NAME}" >> "$GITHUB_ENV"
@@ -459,8 +455,7 @@ jobs:
             installer/${{ env.INSTALLER_NAME }}
             sbom.json
 
-      - name: macOS yayın kanıtı (isteğe bağlı)
-        if: needs.build-macos.result == 'success'
+      - name: macOS yayın kanıtı
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: macos/kelimeogren

@@ -12,53 +12,41 @@
 
 set -euo pipefail
 
-if [[ -z "${WINDOWS_CERTIFICATE:-}" ]]; then
-    echo "HATA: WINDOWS_CERTIFICATE tanımlı değil; CA imzası doğrulanamaz." >&2
-    exit 1
-fi
-if [[ -z "${WINDOWS_CERT_PASSWORD:-}" ]]; then
-    echo "HATA: WINDOWS_CERT_PASSWORD tanımlı değil; CA imzası doğrulanamaz." >&2
-    exit 1
-fi
+fail() { echo "HATA: $*" >&2; exit 1; }
+
+[[ -n "${WINDOWS_CERTIFICATE:-}" ]] || fail "WINDOWS_CERTIFICATE tanımlı değil; CA imzası doğrulanamaz."
+[[ -n "${WINDOWS_CERT_PASSWORD:-}" ]] || fail "WINDOWS_CERT_PASSWORD tanımlı değil; CA imzası doğrulanamaz."
 
 CA_BUNDLE="${CA_BUNDLE:-/etc/ssl/certs/ca-certificates.crt}"
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-printf '%s' "$WINDOWS_CERTIFICATE" | base64 -d > "$TMP_DIR/cert.pfx"
+printf '%s' "$WINDOWS_CERTIFICATE" | base64 -d > "$TMP_DIR/cert.pfx" \
+    || fail "WINDOWS_CERTIFICATE geçerli base64 değil."
 openssl pkcs12 -in "$TMP_DIR/cert.pfx" -passin env:WINDOWS_CERT_PASSWORD \
-    -clcerts -nokeys -out "$TMP_DIR/signer.pem" 2>/dev/null
+    -clcerts -nokeys -out "$TMP_DIR/signer.pem" 2>/dev/null \
+    || fail "Sertifika açılamadı; WINDOWS_CERTIFICATE veya WINDOWS_CERT_PASSWORD hatalı."
 
 SUBJECT="$(openssl x509 -in "$TMP_DIR/signer.pem" -noout -subject -nameopt RFC2253)"
 ISSUER="$(openssl x509 -in "$TMP_DIR/signer.pem" -noout -issuer -nameopt RFC2253)"
-
-if [[ "${SUBJECT#subject=}" == "${ISSUER#issuer=}" ]]; then
-    echo "HATA: Windows sertifikası kendinden imzalı ($SUBJECT); CA imzalı sertifika gerekli." >&2
-    exit 1
-fi
+[[ "${SUBJECT#subject=}" != "${ISSUER#issuer=}" ]] \
+    || fail "Windows sertifikası kendinden imzalı ($SUBJECT); CA imzalı sertifika gerekli."
 ENDDATE="$(openssl x509 -in "$TMP_DIR/signer.pem" -noout -enddate | cut -d= -f2)"
-if ! openssl x509 -in "$TMP_DIR/signer.pem" -noout -checkend 0 >/dev/null 2>&1; then
-    echo "HATA: Sertifika süresi dolmuş (bitiş: $ENDDATE)." >&2
-    exit 1
-fi
+openssl x509 -in "$TMP_DIR/signer.pem" -noout -checkend 0 >/dev/null \
+    || fail "Sertifika süresi dolmuş (bitiş: $ENDDATE)."
 echo "Sertifika CA imzalı: $SUBJECT / $ISSUER"
 echo "  geçerli (bitiş: $ENDDATE)"
 
 for file in "$@"; do
-    if [[ ! -f "$file" ]]; then
-        echo "HATA: Dosya bulunamadı: $file" >&2
-        exit 1
-    fi
+    [[ -f "$file" ]] || fail "Dosya bulunamadı: $file"
     OUT="$(osslsigncode verify -CAfile "$CA_BUNDLE" -TSA-CAfile "$CA_BUNDLE" -in "$file" 2>&1)" || {
         echo "$OUT" >&2
-        echo "HATA: Authenticode imzası geçersiz: $file" >&2
-        exit 1
+        fail "Authenticode imzası geçersiz: $file"
     }
     if ! printf '%s\n' "$OUT" | grep -q "Timestamp time:"; then
         echo "$OUT" >&2
-        echo "HATA: Authenticode zaman damgası yok: $file" >&2
-        exit 1
+        fail "Authenticode zaman damgası yok: $file"
     fi
     echo "Authenticode imzası doğrulandı: $file"
 done
