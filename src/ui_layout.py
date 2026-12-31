@@ -188,38 +188,77 @@ class UiLayoutMixin:
 
 
     def show_onboarding_if_needed(self):
-        """İlk çalıştırmada kısa kullanım rehberi gösterir."""
+        """İlk çalıştırmada adım adım kurulum rehberi gösterir."""
         flag_path = os.path.join(os.path.expanduser("~"), ".kelimeogren_onboarded")
         if os.path.exists(flag_path):
             return
         try:
             guide = tk.Toplevel(self.root)
-            guide.title("Hoş Geldiniz")
+            guide.title("Kurulum Sihirbazı")
             guide.configure(bg="#f8f9fa")
-            guide.geometry("520x360")
-            tk.Label(guide, text="Kelime Öğren'e Hoş Geldiniz",
-                     font=("Arial", 14, "bold"), bg="#f8f9fa", fg="#2c3e50").pack(pady=(15, 8))
-            text = (
-                "Hızlı başlangıç:\n"
-                "1) Dosya menüsünden Kelimeler Dosyası Seç (F1).\n"
-                "2) Öğrenme menüsünden Öğrenmeye Başla (F2).\n"
-                "3) Araçlar menüsünde Bakım/Dev mod, Sözlük ve AI özellikleri bulunur.\n"
-                "4) Ayarlar menüsünden API key ve sağlayıcı seçin.\n\n"
-                "Kısayollar: F1 Dosya, F2 Öğren, F3 Analiz, F5 Tekrar, Ctrl+S Kaydet."
-            )
-            tk.Label(guide, text=text, justify="left", bg="#f8f9fa",
-                     font=("Arial", 10)).pack(padx=20, pady=10, anchor="w")
-            def _close():
-                try:
-                    with open(flag_path, "w", encoding="utf-8") as f:
-                        f.write("ok")
-                except OSError:
-                    pass
-                guide.destroy()
-            tk.Button(guide, text="Başla", command=_close,
-                      bg="#27ae60", fg="white", width=12).pack(pady=15)
+            guide.geometry("560x400")
             guide.transient(self.root)
             guide.grab_set()
+
+            title = tk.Label(guide, text="Kelime Öğren - Kurulum Sihirbazı",
+                             font=("Arial", 14, "bold"), bg="#f8f9fa", fg="#2c3e50")
+            title.pack(pady=(15, 8))
+            body = tk.Label(guide, text="", justify="left", bg="#f8f9fa",
+                            font=("Arial", 10), wraplength=500)
+            body.pack(padx=20, pady=10, anchor="w")
+
+            steps = [
+                ("Hoş geldiniz",
+                 "Bu sihirbaz birkaç adımda uygulamayı kullanıma hazırlar.\n"
+                 "İleri butonuyla devam edin."),
+                ("API anahtarı",
+                 "Yapay zeka özellikleri için Ayarlar menüsünden API anahtarınızı girin.\n"
+                 "Anahtar yoksa bu adımı atlayabilirsiniz."),
+                ("Kelime dosyası",
+                 "Öğrenmeye başlamak için Dosya menüsünden bir kelime dosyası seçin.\n"
+                 "Örnek: kelimeler.toml"),
+                ("Tamamlandı",
+                 "Kurulum tamamlandı. Kısayollar: F1 Dosya, F2 Öğren, F3 Analiz, F5 Tekrar, Ctrl+S Kaydet."),
+            ]
+            idx = {"i": 0}
+
+            def render():
+                t, msg = steps[idx["i"]]
+                title.config(text=t)
+                body.config(text=msg)
+                back_btn.config(state="normal" if idx["i"] > 0 else "disabled")
+                next_btn.config(text="Bitir" if idx["i"] == len(steps) - 1 else "İleri")
+
+            def go_next():
+                if idx["i"] < len(steps) - 1:
+                    idx["i"] += 1
+                    render()
+                else:
+                    try:
+                        with open(flag_path, "w", encoding="utf-8") as f:
+                            f.write("ok")
+                    except OSError:
+                        pass
+                    guide.destroy()
+
+            def go_back():
+                if idx["i"] > 0:
+                    idx["i"] -= 1
+                    render()
+
+            btn_row = tk.Frame(guide, bg="#f8f9fa")
+            btn_row.pack(pady=15)
+            back_btn = tk.Button(btn_row, text="Geri", command=go_back, width=10)
+            back_btn.pack(side=tk.LEFT, padx=5)
+            next_btn = tk.Button(btn_row, text="İleri", command=go_next,
+                                 bg="#27ae60", fg="white", width=10)
+            next_btn.pack(side=tk.LEFT, padx=5)
+            tk.Button(btn_row, text="API Ayarları", command=self.set_api_key,
+                      width=12).pack(side=tk.LEFT, padx=5)
+            tk.Button(btn_row, text="Dosya Seç", command=self.load_file,
+                      width=12).pack(side=tk.LEFT, padx=5)
+
+            render()
         except tk.TclError:
             pass
 
