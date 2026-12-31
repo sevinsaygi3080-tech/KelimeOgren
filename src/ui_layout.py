@@ -262,51 +262,36 @@ class UiLayoutMixin:
         except tk.TclError:
             pass
 
-    def apply_theme(self, dark=None):
+    def apply_theme(self):
         """Ana pencere ve alt widget'lara açık/koyu temayı uygular."""
-        if dark is None:
-            dark = getattr(self, "dark_mode", False)
-        self.dark_mode = bool(dark)
-        bg = "#1e1e1e" if self.dark_mode else "#e8f4fd"
-        fg = "#f0f0f0" if self.dark_mode else "#2c3e50"
-        try:
-            self.root.configure(bg=bg)
-        except tk.TclError:
-            pass
+        bg = "#1e1e1e" if getattr(self, "dark_mode", False) else "#e8f4fd"
+        fg = "#f0f0f0" if getattr(self, "dark_mode", False) else "#2c3e50"
+        self.root.configure(bg=bg)
 
         def walk(widget):
             try:
                 if isinstance(widget, (tk.Frame, tk.LabelFrame, tk.Canvas)):
                     widget.configure(bg=bg)
                 elif isinstance(widget, tk.Label):
-                    try:
-                        current_fg = str(widget.cget("fg"))
-                    except tk.TclError:
-                        current_fg = ""
                     widget.configure(bg=bg)
-                    if current_fg.lower() in {"#2c3e50", "#7f8c8d", "#95a5a6", "#555555", "black", "#000000"}:
+                    if str(widget.cget("fg")).lower() in {
+                        "#2c3e50", "#7f8c8d", "#95a5a6", "#555555", "black", "#000000"
+                    }:
                         widget.configure(fg=fg)
-                elif isinstance(widget, (tk.Text, scrolledtext.ScrolledText)):
+                elif isinstance(widget, tk.Text):
                     widget.configure(bg=bg, fg=fg, insertbackground=fg)
             except tk.TclError:
                 pass
             for child in widget.winfo_children():
                 walk(child)
 
-        try:
-            for child in self.root.winfo_children():
-                walk(child)
-        except tk.TclError:
-            pass
-        if hasattr(self, "scrollable_frame"):
-            try:
-                self.scrollable_frame.configure(bg=bg)
-            except tk.TclError:
-                pass
+        for child in self.root.winfo_children():
+            walk(child)
 
     def toggle_theme(self):
         """Basit açık/koyu tema geçişi (ana pencere)."""
-        self.apply_theme(not getattr(self, "dark_mode", False))
+        self.dark_mode = not getattr(self, "dark_mode", False)
+        self.apply_theme()
         self.save_ui_settings()
 
     def show_debug(self):
