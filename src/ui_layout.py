@@ -98,7 +98,6 @@ class UiLayoutMixin:
         tk.Button(file_frame, text="Debug: Dosya İçeriğini Göster", command=self.show_debug,
                  font=("Arial", 9), bg="#9b59b6", fg="white").pack(pady=5)
         
-        # ✅ Son Dosyalar Menüsü (her satırda ✕ kaldırma butonu)
         # Ana CTA: öğrenmeye başla
         study_frame = tk.Frame(scrollable_frame, bg="#e8f4fd")
         study_frame.pack(pady=10, padx=30, fill="x")
@@ -111,10 +110,10 @@ class UiLayoutMixin:
             fg="white",
             width=24,
             height=2,
-            state="disabled",
         )
         self.study_button.pack()
 
+        # ✅ Son Dosyalar Menüsü (her satırda ✕ kaldırma butonu)
         self.recent_files_frame = tk.LabelFrame(
             scrollable_frame, text="Son Dosyalar",
             font=("Arial", 12, "bold"), bg="#e8f4fd"
@@ -149,29 +148,27 @@ class UiLayoutMixin:
         learn_menu.add_command(label="Hızlı Analiz", command=self.quick_analysis)
         learn_menu.add_command(label="Sesli Okuma", command=self.speak_first_entry)
         learn_menu.add_command(label="ML Kişiselleştirme", command=self.show_personalization)
-        learn_menu.add_command(label="Paragraf Bağlam", command=self.open_paragraph_analysis, accelerator="F3")
+        learn_menu.add_command(label="Paragraf Bağlam", command=self.open_paragraph_analysis)
         learn_menu.add_command(label="Analiz Geçmişi", command=self.open_analysis_history)
         menubar.add_cascade(label="Öğrenme", menu=learn_menu)
 
         tools_menu = tk.Menu(menubar, tearoff=0)
         tools_menu.add_command(label="Bakım Modu", command=self.show_maintenance_mode)
         tools_menu.add_command(label="Dev Mod", command=self.show_dev_mode)
-        tools_menu.add_command(label="Yerel Sözlük Oluştur", command=self.open_dictionary_generator, state="disabled")
-        tools_menu.add_command(label="AI Özellikleri", command=self.open_ai_features, state="disabled")
+        tools_menu.add_command(label="Yerel Sözlük Oluştur", command=self.open_dictionary_generator)
+        tools_menu.add_command(label="AI Özellikleri", command=self.open_ai_features)
         tools_menu.add_command(label="Çevrimdışı Çeviri", command=self.open_offline_translation)
         tools_menu.add_separator()
         tools_menu.add_command(label="Güncelle", command=self.check_for_updates)
         tools_menu.add_command(label="Yedek Al", command=self.manual_backup)
         tools_menu.add_command(label="Yedekten Geri Yükle", command=self.show_restore_dialog)
         menubar.add_cascade(label="Araçlar", menu=tools_menu)
-        self.tools_menu = tools_menu
 
         settings_menu = tk.Menu(menubar, tearoff=0)
         settings_menu.add_command(label="API Key Ayarla", command=self.set_api_key)
         settings_menu.add_command(label="Sağlayıcı Değiştir", command=self.switch_ai_provider)
         menubar.add_cascade(label="Ayarlar", menu=settings_menu)
 
-        self.menubar = menubar
         self.root.config(menu=menubar)
 
 

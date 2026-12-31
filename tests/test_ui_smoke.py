@@ -22,18 +22,14 @@ def test_main_app_menu_and_study_button():
 
     app = MainApp()
     try:
-        assert hasattr(app, "menubar")
-        menubar = app.menubar
-        # Menü çubuğu en az Dosya/Araçlar/Ayarlar içerir
+        menubar = app.root.nametowidget(app.root.cget("menu"))
         labels = []
         for i in range(menubar.index("end") + 1):
             try:
                 labels.append(menubar.entrycget(i, "label"))
             except tk.TclError:
                 pass
-        assert "Dosya" in labels
-        assert "Araçlar" in labels
-        assert "Ayarlar" in labels
+        assert labels == ["Dosya", "Öğrenme", "Araçlar", "Ayarlar"]
         assert hasattr(app, "study_button")
     finally:
         app.root.destroy()
