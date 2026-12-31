@@ -29,7 +29,7 @@ def test_main_app_menu_and_study_button():
                 labels.append(menubar.entrycget(i, "label"))
             except tk.TclError:
                 pass
-        assert labels == ["Dosya", "Öğrenme", "Araçlar", "Ayarlar"]
+        assert labels == ["Dosya", "Öğrenme", "Araçlar", "Ayarlar", "Yardım"]
         assert hasattr(app, "study_button")
     finally:
         app.root.destroy()

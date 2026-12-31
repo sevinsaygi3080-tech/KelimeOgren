@@ -1,5 +1,6 @@
 """Kelime Öğren - ana pencere yerleşimi ve kısayollar (mixin)."""
 
+import os
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
@@ -183,6 +184,42 @@ class UiLayoutMixin:
 
         self.root.config(menu=menubar)
 
+
+    def show_onboarding_if_needed(self):
+        """İlk çalıştırmada kısa kullanım rehberi gösterir."""
+        flag_path = os.path.join(os.path.expanduser("~"), ".kelimeogren_onboarded")
+        if os.path.exists(flag_path):
+            return
+        try:
+            guide = tk.Toplevel(self.root)
+            guide.title("Hoş Geldiniz")
+            guide.configure(bg="#f8f9fa")
+            guide.geometry("520x360")
+            tk.Label(guide, text="Kelime Öğren'e Hoş Geldiniz",
+                     font=("Arial", 14, "bold"), bg="#f8f9fa", fg="#2c3e50").pack(pady=(15, 8))
+            text = (
+                "Hızlı başlangıç:\n"
+                "1) Dosya menüsünden Kelimeler Dosyası Seç (F1).\n"
+                "2) Öğrenme menüsünden Öğrenmeye Başla (F2).\n"
+                "3) Araçlar menüsünde Bakım/Dev mod, Sözlük ve AI özellikleri bulunur.\n"
+                "4) Ayarlar menüsünden API key ve sağlayıcı seçin.\n\n"
+                "Kısayollar: F1 Dosya, F2 Öğren, F3 Analiz, F5 Tekrar, Ctrl+S Kaydet."
+            )
+            tk.Label(guide, text=text, justify="left", bg="#f8f9fa",
+                     font=("Arial", 10)).pack(padx=20, pady=10, anchor="w")
+            def _close():
+                try:
+                    with open(flag_path, "w", encoding="utf-8") as f:
+                        f.write("ok")
+                except OSError:
+                    pass
+                guide.destroy()
+            tk.Button(guide, text="Başla", command=_close,
+                      bg="#27ae60", fg="white", width=12).pack(pady=15)
+            guide.transient(self.root)
+            guide.grab_set()
+        except tk.TclError:
+            pass
 
     def show_debug(self):
         if not self.entries:
