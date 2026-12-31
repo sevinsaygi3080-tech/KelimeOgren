@@ -74,8 +74,6 @@ Bu belge, Kelime Ogren uygulamasinin her noktasinda uygulanacak kalite olcutleri
 - Bagimlilik guvenlik taramasi temizdir.
 - Bandit baseline ihlalleri sifirdir.
 - Windows ikilisi kurulumu icin istege bagli Authenticode imzalama desteklenir.
-- Yayin sonrasi dogrulama, imzali exe ve kurucunun Authenticode imzasini ve zaman damgasini osslsigncode ile kontrol eder.
-- Sertifika kendinden imzaliysa guvenilir CA zinciri kontrolu atlanir ve uyari yazilir; imza ve zaman damgasi yine kontrol edilir.
 - Her yayin icin CycloneDX SBOM (sbom.json) uretilir.
 
 ### 2.12 Paketleme

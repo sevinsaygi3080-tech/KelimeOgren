@@ -46,8 +46,8 @@ class UiLayoutMixin:
         subtitle_label = tk.Label(scrollable_frame, text="TOML dosyanızdan kelimelerle öğrenin!",
                                  font=("Arial", 11), bg="#e8f4fd", fg="#7f8c8d")
         subtitle_label.pack(pady=5)
-        # Menü çubuğu: ana sayfadaki hızlı erişim butonları Araçlar/Ayarlar menülerine taşındı
-        self.create_menu_bar()
+        # ✅ YENİ: Hızlı Erişim Butonları
+        self.create_quick_access_buttons(scrollable_frame)
         api_frame = tk.Frame(scrollable_frame, bg="#e8f4fd")
         api_frame.pack(pady=10)
         
@@ -99,22 +99,6 @@ class UiLayoutMixin:
                  font=("Arial", 9), bg="#9b59b6", fg="white").pack(pady=5)
         
         # ✅ Son Dosyalar Menüsü (her satırda ✕ kaldırma butonu)
-        # Ana CTA: öğrenmeye başla
-        study_frame = tk.Frame(scrollable_frame, bg="#e8f4fd")
-        study_frame.pack(pady=10, padx=30, fill="x")
-        self.study_button = tk.Button(
-            study_frame,
-            text="🚀 Öğrenmeye Başla",
-            command=self.start_study,
-            font=("Arial", 12, "bold"),
-            bg="#27ae60",
-            fg="white",
-            width=24,
-            height=2,
-            state="disabled",
-        )
-        self.study_button.pack()
-
         self.recent_files_frame = tk.LabelFrame(
             scrollable_frame, text="Son Dosyalar",
             font=("Arial", 12, "bold"), bg="#e8f4fd"
@@ -130,49 +114,64 @@ class UiLayoutMixin:
         self.root.after(100, self.auto_load_last_file)
 
 
-    def create_menu_bar(self):
-        """Ana sayfadaki hızlı erişim butonlarını menü çubuğuna taşır."""
-        menubar = tk.Menu(self.root)
+    def create_quick_access_buttons(self, parent_frame):
+        quick_frame = tk.LabelFrame(parent_frame, text="Hızlı Erişim", 
+                               font=("Arial", 12, "bold"), bg="#e8f4fd")
+        quick_frame.pack(pady=10, padx=30, fill="x")
+        
+        # 1. Satır
+        btn_frame1 = tk.Frame(quick_frame, bg="#e8f4fd")
+        btn_frame1.pack(pady=5)
+        buttons1 = [
+            ("📚 Son Dosya", self.load_last_file, "#3498db"),
+            ("🔄 Tekrar Testi", self.quick_review, "#9b59b6"),
+            ("📊 İstatistik", self.show_stats, "#27ae60"),
+            ("⚡ Hızlı Analiz", self.quick_analysis, "#e67e22")
+        ]
+        for text, command, color in buttons1:
+            tk.Button(btn_frame1, text=text, command=command,
+                     font=("Arial", 10), bg=color, fg="white", 
+                     width=12, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame1, text="🔊 Sesli Okuma", command=self.speak_first_entry,
+                 font=("Arial", 10), bg="#8e44ad", fg="white", width=12, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame1, text="🎯 ML Kişiselleştirme", command=self.show_personalization,
+                 font=("Arial", 10), bg="#16a085", fg="white", width=18, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame1, text="🔀 Çevrimdışı Çeviri", command=self.open_offline_translation,
+                 font=("Arial", 10), bg="#2c3e50", fg="white", width=20, height=1).pack(side=tk.LEFT, padx=5)
 
-        file_menu = tk.Menu(menubar, tearoff=0)
-        file_menu.add_command(label="Kelimeler Dosyası Seç", command=self.load_file, accelerator="F1")
-        file_menu.add_command(label="Son Dosya", command=self.load_last_file)
-        file_menu.add_command(label="Debug: Dosya İçeriğini Göster", command=self.show_debug)
-        file_menu.add_separator()
-        file_menu.add_command(label="Çıkış", command=self.on_closing)
-        menubar.add_cascade(label="Dosya", menu=file_menu)
+        # 2. Satır
+        btn_frame2 = tk.Frame(quick_frame, bg="#e8f4fd")
+        btn_frame2.pack(pady=5)
+        tk.Button(btn_frame2, text="🔧 Bakım Modu", command=self.show_maintenance_mode,
+                 font=("Arial", 10), bg="#e67e22", fg="white", width=12, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame2, text="⚙️ Dev Mod", command=self.show_dev_mode,
+                 font=("Arial", 10), bg="#34495e", fg="white", width=12, height=1).pack(side=tk.LEFT, padx=5)
+        self.dict_button = tk.Button(btn_frame2, text="📖 Yerel Sözlük Oluştur",
+                                    command=self.open_dictionary_generator, font=("Arial", 10),
+                                    bg="#8e44ad", fg="white", width=18, height=1, state="disabled")
+        self.dict_button.pack(side=tk.LEFT, padx=5)
+        self.ai_features_button = tk.Button(btn_frame2, text="🤖 AI Özellikleri",
+                                           command=self.open_ai_features, font=("Arial", 10),
+                                           bg="#8e44ad", fg="white", width=18, height=1, state="disabled")
+        self.ai_features_button.pack(side=tk.LEFT, padx=5)
 
-        learn_menu = tk.Menu(menubar, tearoff=0)
-        learn_menu.add_command(label="Öğrenmeye Başla", command=self.start_study, accelerator="F2")
-        learn_menu.add_command(label="Tekrar Testi", command=self.quick_review, accelerator="F5")
-        learn_menu.add_command(label="İstatistik", command=self.show_stats)
-        learn_menu.add_command(label="Hızlı Analiz", command=self.quick_analysis)
-        learn_menu.add_command(label="Sesli Okuma", command=self.speak_first_entry)
-        learn_menu.add_command(label="ML Kişiselleştirme", command=self.show_personalization)
-        learn_menu.add_command(label="Paragraf Bağlam", command=self.open_paragraph_analysis, accelerator="F3")
-        learn_menu.add_command(label="Analiz Geçmişi", command=self.open_analysis_history)
-        menubar.add_cascade(label="Öğrenme", menu=learn_menu)
+        # 3. Satır
+        btn_frame3 = tk.Frame(quick_frame, bg="#e8f4fd")
+        btn_frame3.pack(pady=5)
+        tk.Button(btn_frame3, text="📝 Paragraf Bağlam", command=self.open_paragraph_analysis,
+                 font=("Arial", 10), bg="#16a085", fg="white", width=20, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame3, text="📜 Analiz Geçmişi", command=self.open_analysis_history,
+                 font=("Arial", 10), bg="#2980b9", fg="white", width=18, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame3, text="🔄 Güncelle", command=self.check_for_updates,
+                 font=("Arial", 10), bg="#7f8c8d", fg="white", width=12, height=1).pack(side=tk.LEFT, padx=5)
 
-        tools_menu = tk.Menu(menubar, tearoff=0)
-        tools_menu.add_command(label="Bakım Modu", command=self.show_maintenance_mode)
-        tools_menu.add_command(label="Dev Mod", command=self.show_dev_mode)
-        tools_menu.add_command(label="Yerel Sözlük Oluştur", command=self.open_dictionary_generator, state="disabled")
-        tools_menu.add_command(label="AI Özellikleri", command=self.open_ai_features, state="disabled")
-        tools_menu.add_command(label="Çevrimdışı Çeviri", command=self.open_offline_translation)
-        tools_menu.add_separator()
-        tools_menu.add_command(label="Güncelle", command=self.check_for_updates)
-        tools_menu.add_command(label="Yedek Al", command=self.manual_backup)
-        tools_menu.add_command(label="Yedekten Geri Yükle", command=self.show_restore_dialog)
-        menubar.add_cascade(label="Araçlar", menu=tools_menu)
-        self.tools_menu = tools_menu
-
-        settings_menu = tk.Menu(menubar, tearoff=0)
-        settings_menu.add_command(label="API Key Ayarla", command=self.set_api_key)
-        settings_menu.add_command(label="Sağlayıcı Değiştir", command=self.switch_ai_provider)
-        menubar.add_cascade(label="Ayarlar", menu=settings_menu)
-
-        self.menubar = menubar
-        self.root.config(menu=menubar)
+        # 4. Satır - Yedekleme
+        btn_frame4 = tk.Frame(quick_frame, bg="#e8f4fd")
+        btn_frame4.pack(pady=5)
+        tk.Button(btn_frame4, text="💾 Yedek Al", command=self.manual_backup,
+                 font=("Arial", 10), bg="#27ae60", fg="white", width=14, height=1).pack(side=tk.LEFT, padx=5)
+        tk.Button(btn_frame4, text="♻️ Yedekten Geri Yükle", command=self.show_restore_dialog,
+                 font=("Arial", 10), bg="#2980b9", fg="white", width=22, height=1).pack(side=tk.LEFT, padx=5)
 
 
     def show_debug(self):

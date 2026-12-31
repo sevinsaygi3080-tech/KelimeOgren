@@ -79,7 +79,7 @@ kelimeogren
 python src/main.py
 
 # AppImage kullan
-./KelimeOgren-v1019-platform-independent-x86_64.AppImage
+./KelimeOgren-v1018-platform-independent-x86_64.AppImage
 ```
 
 ## 🔑 API Anahtarları
@@ -120,8 +120,8 @@ NVIDIA NIM, OpenAI uyumlu `https://integrate.api.nvidia.com/v1` endpoint'i üzer
 # Docker ile (temiz, tutarlı ortam)
 ./docker_build.sh
 
-# Sonuç (dosya adı etiketten gelir; ör. v1.0.19)
-KelimeOgren-v1019-platform-independent-x86_64.AppImage  (≈194 MB)
+# Sonuç (dosya adı etiketten gelir; ör. v1.0.18)
+KelimeOgren-v1018-platform-independent-x86_64.AppImage  (≈194 MB)
 ```
 
 ### Otomatik Sürüm
@@ -138,42 +138,42 @@ Bu komut `src/__init__.py` ve `README.md` içindeki sürümü birlikte güncelle
 AppImage ve SHA-256 dosyasını oluşturur ve GitHub release'e yükler:
 
 ```bash
-git tag v1.0.19
-git push origin v1.0.19
+git tag v1.0.18
+git push origin v1.0.18
 ```
 
-Dosya adları etiketteki sürümden üretilir: `v1.0.19` etiketi
-`KelimeOgren-v1019-platform-independent-x86_64.AppImage` ve
-`KelimeOgren-v1019.sha256` dosyalarını oluşturur.
+Dosya adları etiketteki sürümden üretilir: `v1.0.18` etiketi
+`KelimeOgren-v1018-platform-independent-x86_64.AppImage` ve
+`KelimeOgren-v1018.sha256` dosyalarını oluşturur.
 
 ### AppImage İndirme ve Doğrulama
 
-v1.0.19 sürümünün dosyaları GitHub release sayfasındadır:
+v1.0.18 sürümünün dosyaları GitHub release sayfasındadır:
 
-- `KelimeOgren-v1019-platform-independent-x86_64.AppImage`
-- `KelimeOgren-v1019.sha256`
+- `KelimeOgren-v1018-platform-independent-x86_64.AppImage`
+- `KelimeOgren-v1018.sha256`
 
 SHA-256 dosyasını ve AppImage'ı aynı klasöre indirin. Ardından özeti doğrulayın:
 
 ```bash
-chmod +x KelimeOgren-v1019-platform-independent-x86_64.AppImage
-sha256sum -c KelimeOgren-v1019.sha256
+chmod +x KelimeOgren-v1018-platform-independent-x86_64.AppImage
+sha256sum -c KelimeOgren-v1018.sha256
 ```
 
-Beklenen SHA-256 değeri release sayfasındaki `KelimeOgren-v1019.sha256` dosyasında bulunur.
+Beklenen SHA-256 değeri release sayfasındaki `KelimeOgren-v1018.sha256` dosyasında bulunur.
 
 Güncelleme, HTTPS üzerinden indirilir ve SHA-256 ile doğrulanır.
 
-### Diğer platformlar (v1.0.19)
+### Diğer platformlar (v1.0.18)
 
 Aynı sürüm için aşağıdaki varlıklar da yayınlanır:
 
-- Windows kurucusu: `KelimeOgren-v1019-setup.exe` (Inno Setup, Program Files kurulumu)
+- Windows kurucusu: `KelimeOgren-v1018-setup.exe` (Inno Setup, Program Files kurulumu)
 - Windows çalıştırılabilir: `kelimeogren.exe`
 - macOS çalıştırılabilir: `kelimeogren` (tek dosya, çalıştırılabilir bit ayarlı)
-- Debian paketi: `KelimeOgren-v1019-x86_64.deb`
+- Debian paketi: `KelimeOgren-v1018-x86_64.deb`
 
-SHA-256 dosyaları: `kelimeogren.exe.sha256`, `kelimeogren.sha256`, `KelimeOgren-v1019-x86_64.deb.sha256`.
+SHA-256 dosyaları: `kelimeogren.exe.sha256`, `kelimeogren.sha256`, `KelimeOgren-v1018-x86_64.deb.sha256`.
 Her varlık Ed25519 imzası (`.sig`) ve GitHub Attestations ile doğrulanabilir.
 
 ### Yayın Kanıtı Doğrulama (GitHub Attestations)
@@ -181,7 +181,7 @@ Her varlık Ed25519 imzası (`.sig`) ve GitHub Attestations ile doğrulanabilir.
 Release dosyaları GitHub Actions içinde imzalı yayın kanıtı (provenance) ile doğrulanabilir. [GitHub CLI](https://cli.github.com/) kurun ve dosyayı doğrulayın (AppImage örneği):
 
 ```bash
-gh attestation verify KelimeOgren-v1019-platform-independent-x86_64.AppImage \
+gh attestation verify KelimeOgren-v1018-platform-independent-x86_64.AppImage \
   --repo sevinsaygi3080-tech/KelimeOgren
 ```
 
@@ -191,10 +191,10 @@ Başarılı doğrulama `✓ Verification succeeded` yazar. `.deb` paketi için a
 
 ```bash
 # Doğrudan (GUI için X11 forwarding veya xvfb gerekir)
-xvfb-run -a ./KelimeOgren-v1019-platform-independent-x86_64.AppImage
+xvfb-run -a ./KelimeOgren-v1018-platform-independent-x86_64.AppImage
 
 # Ya da normal X11 ortamında
-./KelimeOgren-v1019-platform-independent-x86_64.AppImage
+./KelimeOgren-v1018-platform-independent-x86_64.AppImage
 ```
 
 ## 🔀 Çevrimdışı Çeviri Modeli

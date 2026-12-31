@@ -78,11 +78,8 @@ class UiFileLoadingMixin:
             text=f"✅ {len(self.entries)} kelime yüklendi: {file_name}",
             fg="#27ae60"
         )
-        if hasattr(self, "tools_menu"):
-            self.tools_menu.entryconfig("Yerel Sözlük Oluştur", state="normal")
-            self.tools_menu.entryconfig("AI Özellikleri", state="normal")
-        if hasattr(self, "study_button"):
-            self.study_button.config(state="normal")
+        self.dict_button.config(state="normal")
+        self.ai_features_button.config(state="normal")
         # STATS-FIX: Dosya bazlı istatistik takibi - yeni dosya için istatistik dosyasını güncelle
         self.learning_stats.set_current_toml_file(self.last_file_path)
         messagebox.showinfo("Başarılı", f"{len(self.entries)} kelime başarıyla yüklendi!")

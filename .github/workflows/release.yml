@@ -166,9 +166,6 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    env:
-      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
-      WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -412,24 +409,3 @@ jobs:
           for f in "${VERIFY_FILES[@]}"; do
             gh attestation verify "$f" --repo "${{ github.repository }}"
           done
-          if [ -n "$WINDOWS_CERTIFICATE" ]; then
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq osslsigncode
-            CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
-            printf '%s' "$WINDOWS_CERTIFICATE" | base64 -d > cert.pfx
-            openssl pkcs12 -in cert.pfx -passin env:WINDOWS_CERT_PASSWORD -clcerts -nokeys -out signer.pem 2>/dev/null
-            rm -f cert.pfx
-            SUBJECT="$(openssl x509 -in signer.pem -noout -subject -nameopt RFC2253)"
-            ISSUER="$(openssl x509 -in signer.pem -noout -issuer -nameopt RFC2253)"
-            if [ "${SUBJECT#subject=}" = "${ISSUER#issuer=}" ]; then
-              SIGN_CA="$PWD/signer.pem"
-              echo "UYARI: Windows sertifikası kendinden imzalı; güvenilir CA doğrulaması atlandı."
-            else
-              SIGN_CA="$CA_BUNDLE"
-            fi
-            for f in kelimeogren.exe "$INSTALLER_NAME"; do
-              OUT="$(osslsigncode verify -CAfile "$SIGN_CA" -TSA-CAfile "$CA_BUNDLE" -in "$f" 2>&1)" || { echo "$OUT" >&2; echo "HATA: Authenticode imzası geçersiz: $f" >&2; exit 1; }
-              echo "$OUT" | grep -q "Timestamp time:" || { echo "$OUT" >&2; echo "HATA: Authenticode zaman damgası yok: $f" >&2; exit 1; }
-              echo "Authenticode imzası doğrulandı: $f"
-            done
-          fi
