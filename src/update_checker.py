@@ -514,7 +514,7 @@ class UpdateChecker:
                         message = "Güncelleme doğrulanamadı (imza): %s" % sig_exc
                     raise
                 try:
-                    os.chmod(tmp_output, 0o755)
+                    os.chmod(tmp_output, 0o700)
                 except OSError:
                     pass
                 check_cancelled()
