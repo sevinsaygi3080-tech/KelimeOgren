@@ -111,10 +111,10 @@ fi
 echo "== 8. Testler =="
 TEST_LOG="$(mktemp)"
 trap 'rm -f "$TEST_LOG"' EXIT
-if python3 -m pytest tests/test_version_consistency.py -q >"$TEST_LOG" 2>&1; then
-  echo "  test_version_consistency: geçti"
+if python3 -m pytest tests/test_version_consistency.py tests/test_bump_version.py -q >"$TEST_LOG" 2>&1; then
+  echo "  test_version_consistency ve test_bump_version: geçti"
 else
-  fail "test_version_consistency testleri başarısız."
+  fail "Sürüm testleri başarısız."
   cat "$TEST_LOG" >&2
 fi
 
