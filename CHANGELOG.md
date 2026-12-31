@@ -2,6 +2,19 @@
 
 Bu dosya, her sürümde kullanıcıların gördüğü önemli değişiklikleri listeler.
 
+## [1.0.20] - 2026-12-31
+
+### Yenilikler
+
+- Yayın akışına varlık yükleme retry/backoff eklendi (macOS ve Windows). Her varlık için tek retry, 20 sn bekleme.
+- Yayın notları artık `CHANGELOG.md` içindeki sürüm bölümüden alınır; bölüm yoksa hata verir (git log yedeği yalnızca `ALLOW_GITLOG_NOTES=true` ile açıkken).
+- Windows CA imzalı sertifika ön kontrolü ve sıkı doğrulama eklendi; kendinden imzalı sertifika yayını durdurur.
+- Yayın öncesi kontrol betiği (`scripts/preflight_release.sh`) eklendi.
+
+### Düzeltmeler
+
+- Windows ve macOS varlık yükleme adımları kısmi hataları yönetecek şekilde güncellendi.
+
 ## [1.0.19] - 2026-12-31
 
 ### Yenilikler
