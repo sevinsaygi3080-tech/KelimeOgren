@@ -25,8 +25,13 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 printf '%s' "$WINDOWS_CERTIFICATE" | base64 -d > "$TMP_DIR/cert.pfx" \
     || fail "WINDOWS_CERTIFICATE geçerli base64 değil."
 openssl pkcs12 -in "$TMP_DIR/cert.pfx" -passin env:WINDOWS_CERT_PASSWORD \
-    -clcerts -nokeys -out "$TMP_DIR/signer.pem" 2>/dev/null \
+    -nokeys -out "$TMP_DIR/all.pem" 2>/dev/null \
     || fail "Sertifika açılamadı; WINDOWS_CERTIFICATE veya WINDOWS_CERT_PASSWORD hatalı."
+
+# Bazı .pfx biçimlerinde -clcerts boş çıktı üretir; ilk sertifikayı seç.
+awk 'BEGIN{c=0} /-----BEGIN CERTIFICATE-----/{c++} c==1{print} /-----END CERTIFICATE-----/{if(c==1) exit}' \
+    "$TMP_DIR/all.pem" > "$TMP_DIR/signer.pem"
+[[ -s "$TMP_DIR/signer.pem" ]] || fail "Sertifika bulunamadı; .pfx dosyası geçersiz olabilir."
 
 SUBJECT="$(openssl x509 -in "$TMP_DIR/signer.pem" -noout -subject -nameopt RFC2253)"
 ISSUER="$(openssl x509 -in "$TMP_DIR/signer.pem" -noout -issuer -nameopt RFC2253)"

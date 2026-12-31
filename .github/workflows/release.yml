@@ -99,6 +99,17 @@ jobs:
             "${{ github.workspace }}\scripts\windows_installer.iss"
           if (-not (Test-Path "installer\$outputBase.exe")) { throw "installer missing" }
 
+      - name: Sertifika CA ön kontrolü
+        if: env.WINDOWS_CERTIFICATE != ''
+        shell: powershell
+        run: |
+          $certPath = Join-Path $env:RUNNER_TEMP "windows-cert.pfx"
+          [IO.File]::WriteAllBytes($certPath, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2($certPath, $env:WINDOWS_CERT_PASSWORD)
+          if ($cert.Subject -eq $cert.Issuer) { throw "Windows sertifikası kendinden imzalı; CA imzalı sertifika gerekli." }
+          if ($cert.NotAfter -lt (Get-Date)) { throw "Windows sertifikasının süresi dolmuş." }
+          Write-Host "Sertifika CA imzalı: $($cert.Subject) (bitiş: $($cert.NotAfter))"
+
       - name: Windows Authenticode imzalama
         if: env.WINDOWS_CERTIFICATE != ''
         run: |
