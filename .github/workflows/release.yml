@@ -280,21 +280,48 @@ jobs:
           sha256sum "$DEB_NAME" > "${DEB_NAME}.sha256"
 
       - name: Yayın notlarını oluştur
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          PREV_TAG="$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)"
-          {
-            echo "# ${{ github.ref_name }}"
-            echo
-            if [ -n "$PREV_TAG" ]; then
-              echo "## Değişiklikler ($PREV_TAG..${{ github.ref_name }})"
-              echo
-              git log "${PREV_TAG}..HEAD" --pretty=format:'- %s (%h)'
-              echo
-            else
-              echo "İlk yayın."
-            fi
-          } > release_notes.md
+          python3 - "$TAG" <<'PY'
+          import re
+          import subprocess
+          import sys
+
+          tag = sys.argv[1]
+          version = tag.removeprefix("v")
+
+          section = ""
+          try:
+              with open("CHANGELOG.md", encoding="utf-8") as f:
+                  text = f.read()
+          except FileNotFoundError:
+              text = ""
+          match = re.search(rf"^## \[{re.escape(version)}\].*?(?=^## |\Z)", text, re.M | re.S)
+          if match:
+              section = match.group(0).split("\n", 1)[1].strip()
+
+          if section:
+              body = f"# {tag}\n\n{section}\n"
+          else:
+              prev = subprocess.run(
+                  ["git", "describe", "--tags", "--abbrev=0", "HEAD^"],
+                  capture_output=True, text=True,
+              ).stdout.strip()
+              if prev:
+                  log = subprocess.run(
+                      ["git", "log", f"{prev}..HEAD", "--pretty=format:- %s (%h)"],
+                      capture_output=True, text=True,
+                  ).stdout
+                  body = f"# {tag}\n\n## Değişiklikler ({prev}..{tag})\n\n{log}\n"
+              else:
+                  body = f"# {tag}\n\nİlk yayın.\n"
+
+          with open("release_notes.md", "w", encoding="utf-8") as f:
+              f.write(body)
+          print(body)
+          PY
 
       - name: SBOM oluştur (CycloneDX)
         run: |
