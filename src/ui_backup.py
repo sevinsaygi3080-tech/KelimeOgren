@@ -55,8 +55,8 @@ class UiBackupMixin:
         try:
             settings = {
                 "dark_mode": bool(getattr(self, "dark_mode", False)),
-                "window_state": self.root.state() if hasattr(self, "root") else "normal",
-                "window_geometry": self.root.geometry() if hasattr(self, "root") else "",
+                "window_state": self.root.state(),
+                "window_geometry": self.root.geometry(),
             }
             path = data_path("ui_settings.toml")
             try:

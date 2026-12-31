@@ -168,6 +168,7 @@ class UiLayoutMixin:
         settings_menu = tk.Menu(menubar, tearoff=0)
         settings_menu.add_command(label="API Key Ayarla", command=self.set_api_key)
         settings_menu.add_command(label="Sağlayıcı Değiştir", command=self.switch_ai_provider)
+        settings_menu.add_command(label="Tema: Açık/Koyu", command=self.toggle_theme)
         menubar.add_cascade(label="Ayarlar", menu=settings_menu)
 
         help_menu = tk.Menu(menubar, tearoff=0)
@@ -294,6 +295,12 @@ class UiLayoutMixin:
         """Sonradan oluşturulan widget ve diyalogları temaya uygular."""
         bg, fg = self._theme_colors()
         self._theme_one(event.widget, bg, fg)
+
+    def toggle_theme(self):
+        """Açık/koyu tema geçişi."""
+        self.dark_mode = not getattr(self, "dark_mode", False)
+        self.apply_theme()
+        self.save_ui_settings()
 
     def show_debug(self):
         if not self.entries:

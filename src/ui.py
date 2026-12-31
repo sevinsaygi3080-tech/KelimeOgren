@@ -74,7 +74,6 @@ class MainApp(
             sw = self.root.winfo_screenwidth()
             sh = self.root.winfo_screenheight()
             self.root.geometry(f"{sw}x{sh}+0+0")
-        self.root.configure(bg="#1e1e1e" if self.dark_mode else "#e8f4fd")
         self.data_loader = WordDataLoader()
         self.entries = []
         self._offline_translator = None
