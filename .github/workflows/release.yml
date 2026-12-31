@@ -114,16 +114,68 @@ jobs:
           Remove-Item $certPath -Force
 
       - name: Varlıkları yükle
+        id: upload_windows_asset
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-asset
           path: windows/
 
+      - name: Yükleme öncesi bekleme (tekrar)
+        if: steps.upload_windows_asset.outcome == 'failure'
+        shell: bash
+        run: sleep 20
+
+      - name: Varlıkları yükle (tekrar)
+        id: upload_windows_asset_retry
+        if: steps.upload_windows_asset.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-asset
+          path: windows/
+          overwrite: true
+
+      - name: Yükleme doğrulama
+        if: steps.upload_windows_asset.outcome == 'failure'
+        shell: bash
+        run: |
+          if [ "${{ steps.upload_windows_asset_retry.outcome }}" != "success" ]; then
+            echo "HATA: windows-asset yükleme başarısız." >&2
+            exit 1
+          fi
+
       - name: Kurucu varlığını yükle
+        id: upload_windows_installer
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-installer
           path: installer/
+
+      - name: Yükleme öncesi bekleme (tekrar)
+        if: steps.upload_windows_installer.outcome == 'failure'
+        shell: bash
+        run: sleep 20
+
+      - name: Kurucu varlığını yükle (tekrar)
+        id: upload_windows_installer_retry
+        if: steps.upload_windows_installer.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-installer
+          path: installer/
+          overwrite: true
+
+      - name: Yükleme doğrulama
+        if: steps.upload_windows_installer.outcome == 'failure'
+        shell: bash
+        run: |
+          if [ "${{ steps.upload_windows_installer_retry.outcome }}" != "success" ]; then
+            echo "HATA: windows-installer yükleme başarısız." >&2
+            exit 1
+          fi
 
   build-macos:
     needs: checks
@@ -154,6 +206,7 @@ jobs:
 
       - name: Varlıkları yükle
         id: upload_macos
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: macos-asset
@@ -165,6 +218,7 @@ jobs:
       - name: Varlıkları yükle (tekrar 1 - upload)
         if: steps.upload_macos.outcome == 'failure'
         id: upload_macos_retry1
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: macos-asset
@@ -177,11 +231,20 @@ jobs:
       - name: Varlıkları yükle (tekrar 2 - upload)
         if: steps.upload_macos.outcome == 'failure' && steps.upload_macos_retry1.outcome == 'failure'
         id: upload_macos_retry2
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: macos-asset
           path: macos/
           overwrite: true
+
+      - name: Yükleme doğrulama
+        if: steps.upload_macos_retry1.outcome == 'failure'
+        run: |
+          if [ "${{ steps.upload_macos_retry2.outcome }}" != "success" ]; then
+            echo "HATA: macos-asset yükleme başarısız." >&2
+            exit 1
+          fi
 
   release:
     needs: [checks, build-windows, build-macos]
