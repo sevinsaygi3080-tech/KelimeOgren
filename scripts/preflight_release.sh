@@ -101,32 +101,21 @@ if [[ ! -f "$CERT" ]]; then
 elif [[ ! -f "$PASS_FILE" ]]; then
   fail "Parola dosyası bulunamadı: $PASS_FILE"
 else
-  CERT_DIR="$(mktemp -d)"
-  trap 'rm -rf "$CERT_DIR"' EXIT
-  openssl pkcs12 -in "$CERT" -passin "file:$PASS_FILE" -clcerts -nokeys -out "$CERT_DIR/signer.pem" 2>/dev/null || fail "Sertifika parola ile açılamadı: $CERT"
-  if [[ -f "$CERT_DIR/signer.pem" ]]; then
-    SUBJECT="$(openssl x509 -in "$CERT_DIR/signer.pem" -noout -subject -nameopt RFC2253)"
-    ISSUER="$(openssl x509 -in "$CERT_DIR/signer.pem" -noout -issuer -nameopt RFC2253)"
-    if [[ "${SUBJECT#subject=}" == "${ISSUER#issuer=}" ]]; then
-      fail "Sertifika kendinden imzalı ($SUBJECT). CA imzalı sertifika gerekli."
-    else
-      echo "  CA imzalı: $SUBJECT"
-    fi
-    ENDDATE="$(openssl x509 -in "$CERT_DIR/signer.pem" -noout -enddate | cut -d= -f2)"
-    if ! openssl x509 -in "$CERT_DIR/signer.pem" -noout -checkend 0 >/dev/null 2>&1; then
-      fail "Sertifika süresi dolmuş (bitiş: $ENDDATE)."
-    else
-      echo "  geçerli (bitiş: $ENDDATE)"
-    fi
+  if ! WINDOWS_CERTIFICATE="$(base64 -w0 "$CERT")" \
+       WINDOWS_CERT_PASSWORD="$(cat "$PASS_FILE")" \
+       bash "$ROOT/scripts/verify_windows_cert.sh"; then
+    fail "Sertifika CA kontrolü başarısız."
   fi
 fi
 
 echo "== 8. Testler =="
-if python3 -m pytest tests/test_version_consistency.py -q >/tmp/preflight-tests.log 2>&1; then
+TEST_LOG="$(mktemp)"
+trap 'rm -f "$TEST_LOG"' EXIT
+if python3 -m pytest tests/test_version_consistency.py -q >"$TEST_LOG" 2>&1; then
   echo "  test_version_consistency: geçti"
 else
   fail "test_version_consistency testleri başarısız."
-  cat /tmp/preflight-tests.log >&2
+  cat "$TEST_LOG" >&2
 fi
 
 echo
