@@ -3,7 +3,8 @@
 import os
 from tkinter import filedialog, messagebox
 
-from .common import data_path, logger
+from .common import logger
+from . import ui_backup
 
 
 class UiFileLoadingMixin:
@@ -93,11 +94,9 @@ class UiFileLoadingMixin:
             if self.data_loader.load_file_automatically():
                 self.entries = self.data_loader.entries
                 # Otomatik yüklenen dosyayı last_file_path olarak kaydet
-                filepath = data_path("kelimeler.toml")
+                filepath = ui_backup.data_path("kelimeler.toml")
                 self.last_file_path = filepath
                 self.save_last_file_path(filepath)
-                # STATS-FIX: Dosya bazlı istatistik takibi - otomatik yüklenen dosya için stats güncelle
-                self.learning_stats.set_current_toml_file(filepath)
                 self.on_file_loaded_success(show_success_message=False)
                 logger.info(f"✅ Otomatik yükleme: {len(self.entries)} kelime")
             else:

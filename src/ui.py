@@ -1,6 +1,5 @@
 """Kelime Öğren - Tkinter arayüzü ve ana uygulama."""
 
-import os
 import threading
 import tkinter as tk
 from tkinter import messagebox

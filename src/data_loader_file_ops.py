@@ -10,10 +10,8 @@ from tkinter import filedialog, messagebox
 import tomllib as tomli
 
 from .models import WordEntry
-from .common import (
-    data_path,
-    logger,
-)
+from .common import logger
+from . import ui_backup
 
 
 class FileOpsMixin:
@@ -172,18 +170,15 @@ class FileOpsMixin:
 
     def load_file_automatically(self) -> bool:
         """Kelime dosyasını otomatik yükler"""
-        common_files = ["kelimeler.toml"]
-        for filename in common_files:
-            filepath = data_path(filename)
-            if os.path.exists(filepath):
-                logger.info(f"📁 Otomatik dosya yükleme: {filepath}")
-                self.entries = self.parse_kelimeler_toml_native(filepath)
-                if not self.entries:
-                    with open(filepath, 'r', encoding='utf-8') as f:
-                        content = f.read()
-                    self.entries = self.parse_toml_content_universal(content)
-                logger.info(f"✅ {len(self.entries)} kelime yüklendi")
-                # Recent files listesine ekle
-                self.save_recent_file(filepath)
-                return len(self.entries) > 0
-        return False
+        filepath = ui_backup.data_path("kelimeler.toml")
+        if not os.path.exists(filepath):
+            return False
+        logger.info(f"📁 Otomatik dosya yükleme: {filepath}")
+        self.entries = self.parse_kelimeler_toml_native(filepath)
+        if not self.entries:
+            with open(filepath, 'r', encoding='utf-8') as f:
+                content = f.read()
+            self.entries = self.parse_toml_content_universal(content)
+        logger.info(f"✅ {len(self.entries)} kelime yüklendi")
+        self.save_recent_file(filepath)
+        return len(self.entries) > 0

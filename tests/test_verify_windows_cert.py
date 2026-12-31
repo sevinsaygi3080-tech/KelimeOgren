@@ -68,8 +68,14 @@ def _run(env_overrides, args=(), path_prefix=None):
     env = os.environ.copy()
     env.update(env_overrides)
     if path_prefix is not None:
-        env["PATH"] = f"{path_prefix}:{env['PATH']}"
-    return subprocess.run([str(SCRIPT), *args], capture_output=True, text=True, env=env)
+        env["PATH"] = f"{path_prefix}{os.pathsep}{env['PATH']}"
+    # .sh files cannot be executed directly on Windows; use bash/sh when available.
+    interpreter = shutil.which("bash") or shutil.which("sh")
+    if interpreter:
+        cmd = [interpreter, str(SCRIPT), *args]
+    else:
+        cmd = [str(SCRIPT), *args]
+    return subprocess.run(cmd, capture_output=True, text=True, env=env)
 
 
 def _env(pfx, password):
@@ -113,9 +119,13 @@ def test_missing_authenticode_timestamp(tmp_path):
 
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
-    fake_tool = fake_bin / "osslsigncode"
-    fake_tool.write_text("#!/bin/sh\necho 'Signature verification: ok'\nexit 0\n")
-    fake_tool.chmod(0o755)
+    if os.name == "nt":
+        fake_tool = fake_bin / "osslsigncode.bat"
+        fake_tool.write_text("@echo off\r\necho Signature verification: ok\r\nexit /b 0\r\n")
+    else:
+        fake_tool = fake_bin / "osslsigncode"
+        fake_tool.write_text("#!/bin/sh\necho 'Signature verification: ok'\nexit 0\n")
+        fake_tool.chmod(0o755)
 
     dummy = tmp_path / "dummy.exe"
     dummy.write_bytes(b"dummy")

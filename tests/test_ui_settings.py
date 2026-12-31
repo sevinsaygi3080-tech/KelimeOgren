@@ -1,8 +1,5 @@
-import os
 import types
 from pathlib import Path
-
-import pytest
 
 from src.ui_backup import UiBackupMixin
 
