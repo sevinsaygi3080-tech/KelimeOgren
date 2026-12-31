@@ -212,25 +212,14 @@ jobs:
           name: macos-asset
           path: macos/
 
-      - name: Varlıkları yükle (tekrar 1)
+      - name: Yükleme öncesi bekleme (tekrar)
         if: steps.upload_macos.outcome == 'failure'
-        run: sleep 15
-      - name: Varlıkları yükle (tekrar 1 - upload)
-        if: steps.upload_macos.outcome == 'failure'
-        id: upload_macos_retry1
-        continue-on-error: true
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: macos-asset
-          path: macos/
-          overwrite: true
+        shell: bash
+        run: sleep 20
 
-      - name: Varlıkları yükle (tekrar 2 - bekle)
-        if: steps.upload_macos.outcome == 'failure' && steps.upload_macos_retry1.outcome == 'failure'
-        run: sleep 30
-      - name: Varlıkları yükle (tekrar 2 - upload)
-        if: steps.upload_macos.outcome == 'failure' && steps.upload_macos_retry1.outcome == 'failure'
-        id: upload_macos_retry2
+      - name: Varlıkları yükle (tekrar)
+        id: upload_macos_retry
+        if: steps.upload_macos.outcome == 'failure'
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -239,9 +228,10 @@ jobs:
           overwrite: true
 
       - name: Yükleme doğrulama
-        if: steps.upload_macos_retry1.outcome == 'failure'
+        if: steps.upload_macos.outcome == 'failure'
+        shell: bash
         run: |
-          if [ "${{ steps.upload_macos_retry2.outcome }}" != "success" ]; then
+          if [ "${{ steps.upload_macos_retry.outcome }}" != "success" ]; then
             echo "HATA: macos-asset yükleme başarısız." >&2
             exit 1
           fi
