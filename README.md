@@ -22,6 +22,27 @@ Kelime Öğren, Türkçe konuşanlar için İngilizce kelime öğrenimini kolayl
 - 🔀 Çevrimdışı OPUS-MT çeviri (CTranslate2 + SentencePiece; `KELIMEOGREN_OFFLINE_MODEL` ile model dizini ayarlanır)
 - 📁 Son kullanılan dosyalar listesi (✕ ile kaldırma)
 
+## 🖥️ Arayüz ve Klavye Kısayolları
+
+Ana pencerenin üstünde dört menü vardır:
+
+- **Dosya**: Kelimeler dosyası seç (F1), son dosya, debug, çıkış
+- **Öğrenme**: Öğrenmeye başla (F2), tekrar testi (F5), istatistik, hızlı analiz, sesli okuma, ML kişiselleştirme, paragraf bağlam, analiz geçmişi
+- **Araçlar**: Bakım modu, dev mod, yerel sözlük oluştur, AI özellikleri, çevrimdışı çeviri, güncelle, yedek al, yedekten geri yükle
+- **Ayarlar**: API key ayarla, sağlayıcı değiştir
+
+Ana sayfada ayrıca büyük bir **🚀 Öğrenmeye Başla** düğmesi ve son dosyalar listesi bulunur.
+
+### Klavye Kısayolları
+
+| Kısayol | İşlev |
+|---------|-------|
+| `F1` | Kelimeler dosyası seç |
+| `F2` | Öğrenmeye başla |
+| `F3` | Cümle analizi |
+| `F5` | Tekrar testi |
+| `Ctrl+S` | Mevcut oturumu kaydet |
+
 ## 🚀 Hızlı Başlangıç
 
 ### Gerekli Araçlar
