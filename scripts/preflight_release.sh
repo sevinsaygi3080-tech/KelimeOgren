@@ -84,14 +84,11 @@ if ! gh auth status >/dev/null 2>&1; then
   exit 1
 fi
 CUT="$(date -u -d "${MAX_AGE} days ago" +%Y-%m-%dT%H:%M:%SZ)"
+SECRETS_JSON="$(gh secret list --repo "${OWNER}/${REPO}" --json name,updatedAt)"
 for name in WINDOWS_CERTIFICATE WINDOWS_CERT_PASSWORD; do
-  if ! gh secret list --repo "${OWNER}/${REPO}" --json name | grep -q "\"$name\""; then
-    fail "Secret $name tanımlı değil."
-    continue
-  fi
-  UPDATED="$(gh secret list --repo "${OWNER}/${REPO}" --json name,updatedAt | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((x["updatedAt"] for x in d if x["name"]=="'"$name"'"), ""))')"
+  UPDATED="$(printf '%s' "$SECRETS_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((x["updatedAt"] for x in d if x["name"]=="'"$name"'"), ""))')"
   if [[ -z "$UPDATED" ]]; then
-    fail "$name için güncelleme tarihi alınamadı."
+    fail "Secret $name tanımlı değil veya tarihi alınamadı."
   elif [[ "$UPDATED" < "$CUT" ]]; then
     fail "$name son ${MAX_AGE} gün içinde güncellenmedi (son: $UPDATED)."
   else
