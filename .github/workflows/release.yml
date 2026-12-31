@@ -9,45 +9,15 @@ permissions:
   contents: read
 
 jobs:
-  security:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-          cache: 'pip'
-          cache-dependency-path: requirements-dev.lock
-
-      - name: Gizli anahtar taraması (gitleaks)
-        run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
-          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
-          /tmp/gitleaks detect --source . --redact
-          if git ls-files --error-unmatch api_keys.toml >/dev/null 2>&1; then
-            echo "HATA: api_keys.toml depoda izleniyor." >&2
-            exit 1
-          fi
-
-      - name: Python bağımlılıkları
-        run: |
-          pip install -r requirements-dev.lock
-          pip install pip-audit==2.10.1
-
-      - name: Bağımlılık güvenlik taraması
-        run: pip-audit
-
-  test:
-    needs: security
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -63,14 +33,28 @@ jobs:
       - name: Python bağımlılıkları
         run: |
           pip install -r requirements-dev.lock
+          pip install pip-audit==2.10.1
           pip install -e . --no-deps
+
+      - name: Gizli anahtar taraması (gitleaks)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks detect --source . --redact
+          if git ls-files --error-unmatch api_keys.toml >/dev/null 2>&1; then
+            echo "HATA: api_keys.toml depoda izleniyor." >&2
+            exit 1
+          fi
+
+      - name: Bağımlılık güvenlik taraması
+        run: pip-audit
 
       - name: Testleri çalıştır
         run: |
           xvfb-run -a python -m pytest tests/ -q
 
   build-windows:
-    needs: [security, test]
+    needs: checks
     runs-on: windows-latest
     env:
       WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
@@ -114,7 +98,6 @@ jobs:
             "/Oinstaller" `
             "${{ github.workspace }}\scripts\windows_installer.iss"
           if (-not (Test-Path "installer\$outputBase.exe")) { throw "installer missing" }
-          Get-FileHash -Algorithm SHA256 "installer\$outputBase.exe"
 
       - name: Windows Authenticode imzalama (isteğe bağlı)
         if: env.WINDOWS_CERTIFICATE != ''
@@ -129,7 +112,6 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Authenticode imzalama başarısız: $target" }
           }
           Remove-Item $certPath -Force
-          Write-Host "Authenticode imzalama tamamlandı."
 
       - name: Varlıkları yükle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -144,7 +126,7 @@ jobs:
           path: installer/
 
   build-macos:
-    needs: [security, test]
+    needs: checks
     runs-on: macos-latest
     timeout-minutes: 20
     steps:
@@ -169,8 +151,6 @@ jobs:
           cp dist/kelimeogren macos/kelimeogren
           chmod +x macos/kelimeogren
           (cd macos && shasum -a 256 kelimeogren > kelimeogren.sha256)
-          test -f macos/kelimeogren
-          ls -l macos/
 
       - name: Varlıkları yükle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -179,7 +159,7 @@ jobs:
           path: macos/
 
   release:
-    needs: [security, build-windows, build-macos, test]
+    needs: [checks, build-windows, build-macos]
     if: ${{ !cancelled() && needs.build-windows.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -306,7 +286,6 @@ jobs:
               echo "İlk yayın."
             fi
           } > release_notes.md
-          cat release_notes.md
 
       - name: SBOM oluştur (CycloneDX)
         run: |
@@ -337,17 +316,14 @@ jobs:
       - name: Varlık ön kontrolleri
         run: |
           set -euo pipefail
-          test -f windows/kelimeogren.exe || { echo "HATA: windows/kelimeogren.exe bulunamadi; imzalama durduruldu." >&2; find windows -type f >&2 || true; exit 1; }
-          echo "Windows varligi bulundu:"; ls -l windows/kelimeogren.exe
+          test -f windows/kelimeogren.exe || { echo "HATA: windows/kelimeogren.exe bulunamadi; imzalama durduruldu." >&2; exit 1; }
           if [ "${{ needs.build-macos.result }}" = "success" ]; then
-            test -f macos/kelimeogren || { echo "HATA: macos/kelimeogren bulunamadi; imzalama durduruldu." >&2; find macos -type f >&2 || true; exit 1; }
-            echo "macOS varligi bulundu:"; ls -l macos/kelimeogren
+            test -f macos/kelimeogren || { echo "HATA: macos/kelimeogren bulunamadi; imzalama durduruldu." >&2; exit 1; }
           fi
           VERSION_NODOT="${PKG_VERSION//./}"
           INSTALLER_NAME="KelimeOgren-v${VERSION_NODOT}-setup.exe"
           echo "INSTALLER_NAME=${INSTALLER_NAME}" >> "$GITHUB_ENV"
-          test -f "installer/${INSTALLER_NAME}" || { echo "HATA: installer/${INSTALLER_NAME} bulunamadi; imzalama durduruldu." >&2; find installer -type f >&2 || true; exit 1; }
-          echo "Windows kurucusu bulundu:"; ls -l "installer/${INSTALLER_NAME}"
+          test -f "installer/${INSTALLER_NAME}" || { echo "HATA: installer/${INSTALLER_NAME} bulunamadi; imzalama durduruldu." >&2; exit 1; }
 
       - name: Varlıkları imzala (Ed25519)
         env:
