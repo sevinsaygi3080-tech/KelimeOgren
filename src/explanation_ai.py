@@ -47,7 +47,7 @@ class ExplanationAIMixin:
             if widget.winfo_exists():
                 widget.after(0, callback)
         except tk.TclError:
-            pass
+            pass  # ignore intentionally
 
     @staticmethod
     def _destroy_if_exists(widget) -> None:
@@ -55,7 +55,7 @@ class ExplanationAIMixin:
             if widget.winfo_exists():
                 widget.destroy()
         except tk.TclError:
-            pass
+            pass  # ignore intentionally
 
     def get_ai_explanation_for_word_in_context(self, word, sentence) -> str:
         word_lower = word.lower().strip()

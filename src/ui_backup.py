@@ -47,7 +47,7 @@ class UiBackupMixin:
                 with open(os.path.join(os.path.expanduser("~"), ".kelimeogren_theme"), encoding="utf-8") as f:
                     settings["dark_mode"] = f.read().strip() == "dark"
             except OSError:
-                pass
+                pass  # ignore intentionally
         return settings
 
     def save_ui_settings(self):

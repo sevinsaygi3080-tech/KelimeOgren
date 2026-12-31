@@ -229,7 +229,7 @@ class UiLayoutMixin:
                         with open(flag_path, "w", encoding="utf-8") as f:
                             f.write("ok")
                     except OSError:
-                        pass
+                        pass  # ignore intentionally
                     guide.destroy()
 
             def go_back():
@@ -251,7 +251,7 @@ class UiLayoutMixin:
 
             render()
         except tk.TclError:
-            pass
+            pass  # ignore intentionally
 
     _NEUTRAL_FG = {"#2c3e50", "#7f8c8d", "#95a5a6", "#555555", "black", "#000000"}
 
@@ -283,7 +283,7 @@ class UiLayoutMixin:
             elif isinstance(widget, tk.Listbox):
                 widget.configure(bg=bg, fg=fg, selectbackground=fg, selectforeground=bg)
         except tk.TclError:
-            pass
+            pass  # ignore intentionally
 
     def apply_theme(self):
         """Ana pencere ve alt widget'lara açık/koyu temayı uygular."""
@@ -314,7 +314,7 @@ class UiLayoutMixin:
             style.configure("TCombobox", fieldbackground=bg, foreground=fg)
             style.configure("TScrollbar", background=bg)
         except tk.TclError:
-            pass
+            pass  # ignore intentionally
 
     def _on_widget_map(self, event):
         """Sonradan oluşturulan widget ve diyalogları temaya uygular."""

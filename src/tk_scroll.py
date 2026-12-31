@@ -35,7 +35,7 @@ def _make_scoped_scroll(canvas: tk.Canvas) -> tuple:
                     canvas.bind_all("<Button-5>", _scroll)
                 _SCOPED_SCROLL_ACTIVE_COUNT += 1
         except tk.TclError:
-            pass
+            pass  # ignore intentionally
 
     def _unbind(event=None) -> None:
         try:
@@ -47,7 +47,7 @@ def _make_scoped_scroll(canvas: tk.Canvas) -> tuple:
                     canvas.unbind_all("<Button-4>")
                     canvas.unbind_all("<Button-5>")
         except tk.TclError:
-            pass
+            pass  # ignore intentionally
 
     canvas.bind("<Enter>", _bind)
     canvas.bind("<Leave>", _unbind)

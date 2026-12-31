@@ -148,9 +148,9 @@ class OfflineTranslator:
                 try:
                     os.remove(tmp_path)
                 except OSError:
-                    pass
+                    pass  # ignore intentionally
         except OSError:
-            pass
+            pass  # ignore intentionally
 
     def _trim_cache_unlocked(self):
         """Önbelleği üst sınıra indirir (en eski kayıtlar silinir)."""

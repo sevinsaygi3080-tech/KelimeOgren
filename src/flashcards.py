@@ -153,7 +153,7 @@ class FlashcardMode(
             try:
                 self.window.after_cancel(self.timer_id)
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
         main_frame = tk.Frame(self.window)
         main_frame.pack(fill=tk.BOTH, expand=True)
         canvas = tk.Canvas(main_frame)

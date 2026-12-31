@@ -113,7 +113,7 @@ class UiUpdatesMixin:
                         status_var.set("%.1f MB indirildi" % mb)
                     progress_win.update_idletasks()
                 except tk.TclError:
-                    pass
+                    pass  # ignore intentionally
 
             def on_done(success, message):
                 self._handle_update_done(progress_win, info, success, message)
@@ -127,7 +127,7 @@ class UiUpdatesMixin:
             if progress_win is not None:
                 progress_win.destroy()
         except tk.TclError:
-            pass
+            pass  # ignore intentionally
         if message == "Güncelleme iptal edildi.":
             messagebox.showinfo("Güncelleme", message)
             return
@@ -160,12 +160,12 @@ class UiUpdatesMixin:
                         [new_file, "--finish-update", sys.executable], close_fds=True
                     )
                 except OSError:
-                    pass
+                    pass  # ignore intentionally
                 else:
                     try:
                         self.root.destroy()
                     except tk.TclError:
-                        pass
+                        pass  # ignore intentionally
                     return
         messagebox.showinfo(
             "Güncelleme",
@@ -192,4 +192,4 @@ class UiUpdatesMixin:
         try:
             self.root.destroy()
         except tk.TclError:
-            pass
+            pass  # ignore intentionally

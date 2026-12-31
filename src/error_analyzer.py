@@ -105,7 +105,7 @@ class ErrorAnalyzer:
                             if not _zeyrek_analyze_word(meaning):
                                 add("İngilizce Meaning", f"word='{word}' meaning='{meaning}'")
                         except (ImportError, AttributeError, TypeError):
-                            pass
+                            pass  # ignore intentionally
         except (tomli.TOMLDecodeError, OSError, KeyError, TypeError) as e:
             logger.error(f"TOML tarama hatası: {e}")
 

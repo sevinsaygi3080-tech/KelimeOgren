@@ -211,7 +211,7 @@ class UiProviderSettingsMixin:
                 try:
                     dialog.grab_release()
                 except tk.TclError:
-                    pass
+                    pass  # ignore intentionally
                 dialog.destroy()
             else:
                 if hasattr(self, "api_status_label"):

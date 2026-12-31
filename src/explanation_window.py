@@ -129,7 +129,7 @@ class ExplanationWindowMixin:
                 if explanation_window.winfo_exists():
                     explanation_window.after(delay, callback)
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
 
         def load_contents():
             self.ai_assistant.reset_provider_status()

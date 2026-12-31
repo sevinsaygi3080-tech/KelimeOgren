@@ -74,7 +74,7 @@ class BackupManager:
                 try:
                     os.unlink(tmp_path)
                 except OSError:
-                    pass
+                    pass  # ignore intentionally
             raise
 
     def list_backups(self) -> list:
@@ -124,7 +124,7 @@ class BackupManager:
                 if info["file_count"] is None:
                     info["file_count"] = sum(1 for i in zf.infolist() if not i.is_dir() and i.filename != self.META_NAME)
         except (OSError, zipfile.BadZipFile):
-            pass
+            pass  # ignore intentionally
         return info
 
     def _safe_rel(self, name: str):

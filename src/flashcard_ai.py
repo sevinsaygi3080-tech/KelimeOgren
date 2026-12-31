@@ -46,7 +46,7 @@ class FlashcardAIMixin:
                 if loading.winfo_exists():
                     loading.destroy()
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
             self.explanation_viewer.save_ai_content_auto(word, core_meaning, "core_meaning")
             popup = tk.Toplevel(self.window)
             popup.title(f"AI: {word.capitalize()}'in Temel Anlamı")
@@ -100,7 +100,7 @@ class FlashcardAIMixin:
                 if loading.winfo_exists():
                     loading.destroy()
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
 
             # İçeriği otomatik kaydet
             if content:

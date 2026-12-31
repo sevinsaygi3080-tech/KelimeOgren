@@ -133,7 +133,7 @@ class FlashcardActionsMixin:
                     if hasattr(self, 'result_label') and self.result_label.winfo_exists():
                         self.result_label.config(text=f"Süre Doldu! Doğrusu: {entry.turkish if hasattr(entry, 'turkish') else ''}", fg="red", font=("Arial", 12))
                 except tk.TclError:
-                    pass
+                    pass  # ignore intentionally
                 if hasattr(self, 'learning_stats'):
                     self.learning_stats.update_word_progress(entry.english if hasattr(entry, 'english') else "", False)
                 self._auto_next_id = self.window.after(3000, self._safe_auto_next)
@@ -233,13 +233,13 @@ class FlashcardActionsMixin:
             try:
                 self.window.after_cancel(self.timer_id)
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
             self.timer_id = None
         if self._auto_next_id:
             try:
                 self.window.after_cancel(self._auto_next_id)
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
             self._auto_next_id = None
 
     def _safe_auto_next(self):

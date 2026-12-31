@@ -56,7 +56,7 @@ class CacheManager:
             try:
                 os.unlink(tmp_path)
             except OSError:
-                pass
+                pass  # ignore intentionally
 
     def get(self, key: str) -> Optional[Any]:
         """Belirli bir anahtar için önbelleğe bakar."""

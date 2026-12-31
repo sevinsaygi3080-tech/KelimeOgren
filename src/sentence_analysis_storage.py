@@ -273,7 +273,7 @@ class SentenceAnalysisStorageMixin:
                         try:
                             os.unlink(tmp_path)
                         except OSError:
-                            pass
+                            pass  # ignore intentionally
                     raise write_err
             except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
                 logger.error(f"❌ Cümle analizi dosyaya eklenemedi: {e}")

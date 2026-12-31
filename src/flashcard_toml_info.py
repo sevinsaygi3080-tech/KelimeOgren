@@ -147,7 +147,7 @@ class FlashcardTomlInfoMixin:
                 if loading_lbl.winfo_exists():
                     loading_lbl.destroy()
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
 
             if result['error']:
                 tk.Label(info_win, text=f"Hata: {result['error']}", 
@@ -253,7 +253,7 @@ class FlashcardTomlInfoMixin:
                     elif event.num == 4 or getattr(event, 'delta', 0) > 0:
                         canvas.yview_scroll(-1, "units")
                 except tk.TclError:
-                    pass
+                    pass  # ignore intentionally
 
             # Scoped mousewheel binding
             _bind_scroll, _unbind_scroll = _make_scoped_scroll(canvas)

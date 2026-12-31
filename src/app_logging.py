@@ -28,7 +28,7 @@ def setup_logger(name: str = "KelimeOgren", log_file: str = None, level=logging.
         try:
             stream.reconfigure(errors="replace")
         except Exception:
-            pass
+            pass  # ignore intentionally
     console_handler = logging.StreamHandler()
     console_handler.setFormatter(formatter)
 

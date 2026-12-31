@@ -103,7 +103,7 @@ class MainApp(
             try:
                 self.root.after_cancel(self.backup_timer)
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
             self.backup_timer = None
         try:
             self.auto_backup(reschedule=False)
@@ -154,7 +154,7 @@ class MainApp(
                         "Güncelleme başarısız oldu; önceki sürüme dönüldü.",
                     )
                 except Exception:  # nosec B110
-                    pass
+                    pass  # ignore intentionally
         except Exception as exc:
             logger.error("Başlatma anı sağlık kontrolü hatası: %s", exc)
         self.root.mainloop()

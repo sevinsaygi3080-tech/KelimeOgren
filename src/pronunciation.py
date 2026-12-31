@@ -181,7 +181,7 @@ class PronunciationMixin:
         try:
             ai_difficulty = self.ai_assistant.analyze_pronunciation_difficulty(word)
         except (ConnectionError, TimeoutError, ValueError, AttributeError):
-            pass
+            pass  # ignore intentionally
         
         return {
             'word': word,

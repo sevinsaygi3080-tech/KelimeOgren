@@ -125,7 +125,7 @@ class FileOpsMixin:
                 if loading and loading.winfo_exists():
                     loading.destroy()
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
 
         def load_in_background():
             success = False

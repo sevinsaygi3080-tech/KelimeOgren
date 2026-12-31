@@ -143,7 +143,7 @@ def _download_file(url: str, dest: str, timeout: int = 600,
             if os.path.exists(tmp_dest):
                 os.remove(tmp_dest)
         except OSError:
-            pass
+            pass  # ignore intentionally
         raise
 
 
@@ -238,13 +238,13 @@ def _install_in_place(tmp_output: str, current: str, should_cancel=None):
                     and os.path.exists(old_path)):
                 os.replace(old_path, current)
         except OSError:
-            pass
+            pass  # ignore intentionally
         return False, "Güncelleme kurulamadı: %s" % exc
     try:
         with open(current + ".pending", "w"):
             pass
     except OSError:
-        pass
+        pass  # ignore intentionally
     return True, "Güncelleme kuruldu: %s" % current
 
 
@@ -288,7 +288,7 @@ def _rollback_to_previous(current: Optional[str] = None) -> bool:
         if os.path.exists(current + ".pending"):
             os.remove(current + ".pending")
     except OSError:
-        pass
+        pass  # ignore intentionally
     return True
 
 
@@ -337,14 +337,14 @@ def startup_health_check() -> bool:
                 if os.path.exists(marker):
                     os.remove(marker)
             except OSError:
-                pass
+                pass  # ignore intentionally
         return True
     if os.path.exists(old_path):
         # Güncelleme başarılı; eski sürümü temizle.
         try:
             os.remove(old_path)
         except OSError:
-            pass
+            pass  # ignore intentionally
     return True
 
 
@@ -418,7 +418,7 @@ class UpdateChecker:
             try:
                 callback(*args)
             except Exception:
-                pass
+                pass  # ignore intentionally
 
     def _finish(self, on_done, success, message):
         if on_done is None:
@@ -486,7 +486,7 @@ class UpdateChecker:
                     if os.path.exists(path):
                         os.remove(path)
                 except OSError:
-                    pass
+                    pass  # ignore intentionally
             def check_cancelled():
                 if should_cancel is not None and should_cancel():
                     raise RuntimeError("Güncelleme iptal edildi.")
@@ -516,7 +516,7 @@ class UpdateChecker:
                 try:
                     os.chmod(tmp_output, 0o700)
                 except OSError:
-                    pass
+                    pass  # ignore intentionally
                 check_cancelled()
                 can_install = _can_install_in_place(current)
                 if can_install:
@@ -552,7 +552,7 @@ class UpdateChecker:
                         if os.path.exists(path):
                             os.remove(path)
                     except OSError:
-                        pass
+                        pass  # ignore intentionally
 
             self._finish(on_done, success, message)
 

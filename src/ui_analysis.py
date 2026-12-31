@@ -307,7 +307,7 @@ class UiAnalysisMixin:
                         if loading.winfo_exists():
                             loading.destroy()
                     except tk.TclError:
-                        pass
+                        pass  # ignore intentionally
 
                     if error_msg:
                         messagebox.showerror("Hata", f"Analiz sırasında hata oluştu: {error_msg}")

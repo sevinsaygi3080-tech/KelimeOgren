@@ -24,7 +24,7 @@ class UiOfflineMixin:
                     existing.focus_set()
                     return
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
 
         self._offline_translation_window = None
         win = tk.Toplevel(self.root)
@@ -43,7 +43,7 @@ class UiOfflineMixin:
             try:
                 win.after(0, callback)
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
 
         tk.Label(win, text="İngilizce Metin:", font=("Arial", 12, "bold"), bg="#f8f9fa").pack(pady=10)
         input_frame = tk.Frame(win, bg="#f8f9fa")
@@ -107,7 +107,7 @@ class UiOfflineMixin:
                 self.root.clipboard_clear()
                 self.root.clipboard_append(output_text.get("1.0", tk.END).strip())
             except tk.TclError:
-                pass
+                pass  # ignore intentionally
 
         tk.Button(button_row, text="Kopyala", command=copy_result, font=("Arial", 11),
                   bg="#2980b9", fg="white", padx=10, pady=2).pack(side=tk.LEFT, padx=5)
