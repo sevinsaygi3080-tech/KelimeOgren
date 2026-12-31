@@ -92,6 +92,7 @@ class MainApp(
         if self.last_file_path:
             self.learning_stats.set_current_toml_file(self.last_file_path)
         self.create_main_interface()
+        self.apply_theme()  # Kayıtlı temayı ana widget'lara uygula
         self.show_onboarding_if_needed()  # ✅ İlk çalıştırma rehberi
         self.setup_keyboard_shortcuts()  # ✅ YENİ: Kısayol tuşları
         self.setup_auto_backup()  # ✅ YENİ: Otomatik yedekleme
