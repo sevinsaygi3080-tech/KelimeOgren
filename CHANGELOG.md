@@ -2,12 +2,6 @@
 
 Bu dosya, her sürümde kullanıcıların gördüğü önemli değişiklikleri listeler.
 
-## [1.0.20] - 2026-12-31
-
-### Düzeltmeler
-
-- Windows uygulaması ve kurucusu artık CA imzalı sertifika ile imzalanıyor. Yayın doğrulaması sertifikayı sistem güvenilir köklerine göre kontrol eder.
-
 ## [1.0.19] - 2026-12-31
 
 ### Yenilikler
