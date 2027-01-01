@@ -99,3 +99,27 @@ class TestAiContentMixin(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTomlReadCache(unittest.TestCase):
+    def test_cache_misses_when_size_changes_at_same_mtime(self):
+        loader = object.__new__(WordDataLoader)
+        with tempfile.NamedTemporaryFile("w", delete=False, encoding="utf-8", suffix=".toml") as f:
+            f.write("value = 1\n")
+            path = f.name
+        try:
+            first = loader._read_toml_data(path)
+            self.assertEqual(first["value"], 1)
+            cached_mtime = os.path.getmtime(path)
+
+            # Rewrite with different content and a different file size.
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("value = 2222222222\n")
+            # Keep mtime identical to force the cache to rely on size.
+            os.utime(path, (cached_mtime, cached_mtime))
+
+            second = loader._read_toml_data(path)
+            self.assertEqual(second["value"], 2222222222)
+            self.assertEqual(loader._toml_read_cache[2], os.path.getsize(path))
+        finally:
+            os.unlink(path)
