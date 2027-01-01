@@ -9,6 +9,7 @@ from tkinter import messagebox
 import tomllib
 
 from .common import data_path, fit_window_to_screen, logger
+from .recent_files import _atomic_text_write
 
 
 class UiBackupMixin:
@@ -26,23 +27,7 @@ class UiBackupMixin:
 
     def save_last_file_path(self, file_path):
         try:
-            import tempfile
-            last_file_path = data_path("last_opened_file.txt")
-            fd, tmp_path = tempfile.mkstemp(
-                dir=os.path.dirname(last_file_path) or ".", suffix=".tmp"
-            )
-            try:
-                with os.fdopen(fd, "w", encoding="utf-8") as f:
-                    f.write(file_path)
-                    f.flush()
-                    os.fsync(f.fileno())
-                os.replace(tmp_path, last_file_path)
-            except Exception:
-                try:
-                    os.unlink(tmp_path)
-                except OSError:
-                    pass
-                raise
+            _atomic_text_write(data_path("last_opened_file.txt"), file_path)
         except Exception as e:
             logger.error(f"Son dosya kaydedilemedi: {e}")
 

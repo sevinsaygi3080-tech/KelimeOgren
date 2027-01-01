@@ -389,7 +389,7 @@ class TomlContentParsingMixin:
             logger.info(f"🎯 TOPLAM: {len(entries)} kelime parse edildi (kelimeler.toml)")
             return entries
 
-        except (TypeError, ValueError, re.error) as e:
+        except (ValueError, re.error) as e:
             logger.error(f"Kelimeler.toml parse hatası: {e}", exc_info=True)
             return []
 
