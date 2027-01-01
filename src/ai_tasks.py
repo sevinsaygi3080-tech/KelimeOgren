@@ -75,7 +75,9 @@ class AITaskMixin:
             "D- unique\n"
             "Cevap: B\n"
             "Kısa açıklama: 'Ubiquitous' 'found everywhere' için doğru eş anlamlıdır.\n\n"
-            "Tam olarak 3 soru oluştur."
+            "Tam olarak 3 soru oluştur.\n"
+            "Her sorunun cevabını ve açıklamasını eksiksiz yaz.\n"
+            "Çıktıyı yarım bırakma."
         )
 
         response = self.make_request(prompt, max_tokens=2048, system=SYSTEM_PROMPT)
@@ -93,6 +95,7 @@ CRITICAL RULES:
 - Bold ONLY the provided vocabulary words (from the list above) like **word** when they first appear
 - NEVER bold common words like "the", "a", "an", "to", "of", "in", "on", "at", "is", "are", "was", "were", "and", "but", "or"
 - Include a short Turkish summary (2-3 sentences) at the end titled 'Özet:'
+- Write exactly ONE story, not multiple
 - Story should have a clear beginning, middle, and end
 - Grammar and spelling must be correct
 

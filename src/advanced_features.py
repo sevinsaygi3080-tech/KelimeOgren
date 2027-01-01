@@ -174,16 +174,18 @@ class AdvancedFeaturesWindow:
         notebook.pack(fill="both", expand=True, padx=10, pady=10)
         quiz_frame = ttk.Frame(notebook, padding=10)
         notebook.add(quiz_frame, text="Quiz Oluştur")
-        tk.Button(quiz_frame, text="Quiz Soruları Oluştur", 
+        self.quiz_btn = tk.Button(quiz_frame, text="Quiz Soruları Oluştur", 
                  command=self.generate_quiz,
-                 font=("Arial", 11), bg="#3498db", fg="white").pack(pady=5)
+                 font=("Arial", 11), bg="#3498db", fg="white")
+        self.quiz_btn.pack(pady=5)
         self.quiz_text = scrolledtext.ScrolledText(quiz_frame, height=15)
         self.quiz_text.pack(fill="both", expand=True, pady=5)
         story_frame = ttk.Frame(notebook, padding=10)
         notebook.add(story_frame, text="Hikaye Oluştur")
-        tk.Button(story_frame, text="Kelimelerle Hikaye Oluştur",
+        self.story_btn = tk.Button(story_frame, text="Kelimelerle Hikaye Oluştur",
                  command=self.create_story,
-                 font=("Arial", 11), bg="#27ae60", fg="white").pack(pady=5)
+                 font=("Arial", 11), bg="#27ae60", fg="white")
+        self.story_btn.pack(pady=5)
         self.story_text = scrolledtext.ScrolledText(story_frame, height=15)
         self.story_text.pack(fill="both", expand=True, pady=5)
         plan_frame = ttk.Frame(notebook, padding=10)
@@ -208,17 +210,25 @@ class AdvancedFeaturesWindow:
         self.quiz_text.delete("1.0", tk.END)
         self.quiz_text.insert("1.0", "Quiz oluşturuluyor...")
         self.generated_content_type = "quiz"
+        if hasattr(self, 'quiz_btn'):
+            self.quiz_btn.config(state="disabled")
         def create_quiz():
             self.ai_assistant.reset_provider_status()
             quiz = self.ai_assistant.generate_quiz_questions(self.current_words, difficulty="medium")
             quiz = with_provider_notice(quiz, self.ai_assistant)
-            self.window.after(0, lambda: self.update_text(self.quiz_text, quiz))
+            def done():
+                self.update_text(self.quiz_text, quiz)
+                if hasattr(self, 'quiz_btn'):
+                    self.quiz_btn.config(state="normal")
+            self.window.after(0, done)
         threading.Thread(target=create_quiz, daemon=True).start()
     
     def create_story(self):
         self.story_text.delete("1.0", tk.END)
         self.story_text.insert("1.0", "Hikaye oluşturuluyor...")
         self.generated_content_type = "story"
+        if hasattr(self, 'story_btn'):
+            self.story_btn.config(state="disabled")
         def make_story():
             self.ai_assistant.reset_provider_status()
             story = self.ai_assistant.create_story_with_words(self.current_words)
@@ -231,13 +241,21 @@ class AdvancedFeaturesWindow:
                           f"Kapsam oranı: %{coverage['coverage_percent']}\n"
             if coverage['unmatched_words']:
                 coverage_info += f"TOML'da olmayanlar: {', '.join(coverage['unmatched_words'])}\n"
-            self.window.after(0, lambda: self.update_text(self.story_text, story + coverage_info))
+            final = story + coverage_info
+            def done():
+                self.update_text(self.story_text, final)
+                if hasattr(self, 'story_btn'):
+                    self.story_btn.config(state="normal")
+            self.window.after(0, done)
         threading.Thread(target=make_story, daemon=True).start()
     
     def create_plan(self):
         self.plan_text.delete("1.0", tk.END)
         self.plan_text.insert("1.0", "Plan oluşturuluyor...")
         self.generated_content_type = "plan"
+        tk_btn = getattr(self, 'plan_btn', None)
+        if tk_btn:
+            tk_btn.config(state="disabled")
         def make_plan():
             level = self.level_var.get()
             known_count = len(self.current_words) if self.current_words else 0
@@ -254,7 +272,11 @@ class AdvancedFeaturesWindow:
             self.ai_assistant.reset_provider_status()
             plan = self.ai_assistant.suggest_learning_path(level, weak_areas, known_count)
             plan = with_provider_notice(plan, self.ai_assistant)
-            self.window.after(0, lambda: self.update_text(self.plan_text, plan))
+            def done():
+                self.update_text(self.plan_text, plan)
+                if hasattr(self, 'plan_btn'):
+                    self.plan_btn.config(state="normal")
+            self.window.after(0, done)
         threading.Thread(target=make_plan, daemon=True).start()
     
     def update_text(self, text_widget, content) -> None:
@@ -267,6 +289,7 @@ class AdvancedFeaturesWindow:
                 text_widget.insert(tk.END, part[2:-2], ("bold",))
             else:
                 text_widget.insert(tk.END, part)
+        text_widget.see("1.0")
         # İçeriği otomatik kaydet - GÜVENLİ SÜRÜM
         if hasattr(self, 'generated_content_type') and content.strip():
             content_type = self.generated_content_type
