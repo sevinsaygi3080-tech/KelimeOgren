@@ -26,9 +26,23 @@ class UiBackupMixin:
 
     def save_last_file_path(self, file_path):
         try:
+            import tempfile
             last_file_path = data_path("last_opened_file.txt")
-            with open(last_file_path, 'w', encoding='utf-8') as f:
-                f.write(file_path)
+            fd, tmp_path = tempfile.mkstemp(
+                dir=os.path.dirname(last_file_path) or ".", suffix=".tmp"
+            )
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    f.write(file_path)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp_path, last_file_path)
+            except Exception:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+                raise
         except Exception as e:
             logger.error(f"Son dosya kaydedilemedi: {e}")
 

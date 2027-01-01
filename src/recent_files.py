@@ -1,8 +1,28 @@
 """Kelime Öğren - son kullanılan dosya listesi yardımcıları (mixin)."""
 
 import os
+import tempfile
 
 from .common import data_path, logger
+
+
+def _atomic_text_write(path, content) -> None:
+    """Metni geçici dosyaya yazıp atomik olarak hedefe taşır."""
+    fd, tmp_path = tempfile.mkstemp(
+        dir=os.path.dirname(path) or ".", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
 
 
 class RecentFilesMixin:
@@ -16,9 +36,8 @@ class RecentFilesMixin:
             recent_files = [path for path in recent_files if path != file_path]
             recent_files.insert(0, file_path)
             recent_files = recent_files[:5]
-            with open(data_path("recent_files.txt"), 'w', encoding='utf-8') as f:
-                for path in recent_files:
-                    f.write(path + '\n')
+            content = "".join(path + '\n' for path in recent_files)
+            _atomic_text_write(data_path("recent_files.txt"), content)
         except OSError as e:
             logger.warning(f"Hata: {e}")
 
@@ -43,9 +62,8 @@ class RecentFilesMixin:
             if file_path not in recent_files:
                 return
             recent_files = [p for p in recent_files if p != file_path]
-            with open(recent_path, 'w', encoding='utf-8') as f:
-                for path in recent_files:
-                    f.write(path + '\n')
+            content = "".join(path + '\n' for path in recent_files)
+            _atomic_text_write(recent_path, content)
             # Kaldırılan dosya "son açılan" ise otomatik yükleme kaydını da temizle
             if getattr(self, 'last_file_path', None) == file_path:
                 self.last_file_path = None
