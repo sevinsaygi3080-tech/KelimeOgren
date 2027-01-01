@@ -3,8 +3,6 @@
 import re
 from typing import List
 
-import tomllib as tomli
-
 from .common import logger
 from .models import WordEntry
 from .toml_loading import TomlLoadingMixin
@@ -391,7 +389,7 @@ class TomlContentParsingMixin:
             logger.info(f"🎯 TOPLAM: {len(entries)} kelime parse edildi (kelimeler.toml)")
             return entries
 
-        except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
+        except (TypeError, ValueError, re.error) as e:
             logger.error(f"Kelimeler.toml parse hatası: {e}", exc_info=True)
             return []
 
