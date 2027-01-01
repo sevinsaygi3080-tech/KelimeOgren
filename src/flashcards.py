@@ -132,6 +132,7 @@ class FlashcardMode(
                 logger.debug(f"canvas_unbind hatası: {e}")
             self.canvas_unbind = None
         entry = self.entries[self.current_index]
+        self.current_entry = entry
         self.window.title(f"Flashcard Modu — Kart {self.current_index+1}/{len(self.entries)}")
         word = entry.english if hasattr(entry, 'english') else ""
         if len(self.card_history) == self.current_index:

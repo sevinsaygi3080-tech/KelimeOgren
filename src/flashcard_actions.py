@@ -5,6 +5,7 @@ import tkinter as tk
 from tkinter import messagebox
 
 from .common import logger, screen_wraplength
+from .stuck_signal import evaluate_stuck_signal
 
 
 class FlashcardActionsMixin:
@@ -143,6 +144,11 @@ class FlashcardActionsMixin:
         # Hazırlanmış metni göster — frame zaten doğru konumda
         if hasattr(self, '_pending_answer') and hasattr(self, 'answer_var'):
             self.answer_var.set(self._pending_answer)
+        entry = getattr(self, 'current_entry', None)
+        word = getattr(entry, 'english', '') if entry is not None else ''
+        if word:
+            self._new_info_shown = getattr(self, '_new_info_shown', {})
+            self._new_info_shown[word] = True
 
     def check_multiple_choice(self, entry) -> bool:
         if self.time_left <= 0:
@@ -159,11 +165,25 @@ class FlashcardActionsMixin:
         # ✅ İstatistik güncelleme
         if hasattr(self, 'learning_stats'):
             self.learning_stats.update_word_progress(entry.english if hasattr(entry, 'english') else "", is_correct)
+        word = getattr(entry, 'english', '') or ''
         if is_correct:
             self.result_label.config(text="Doğru! 🎉", fg="green", font=("Arial", 14, "bold"))
             self.correct_count += 1
+            self._recent_behaviors = getattr(self, '_recent_behaviors', {})
+            self._new_info_shown = getattr(self, '_new_info_shown', {})
+            self._recent_behaviors.pop(word, None)
+            self._new_info_shown.pop(word, None)
         else:
-            self.result_label.config(text=f"Yanlış! Doğrusu: {entry.turkish if hasattr(entry, 'turkish') else ''}", fg="red", font=("Arial", 12))
+            text_msg = f"Yanlış! Doğrusu: {entry.turkish if hasattr(entry, 'turkish') else ''}"
+            self._recent_behaviors = getattr(self, '_recent_behaviors', {})
+            self._new_info_shown = getattr(self, '_new_info_shown', {})
+            recent = self._recent_behaviors.setdefault(word, [])
+            recent.append("wrong")
+            new_info = bool(self._new_info_shown.get(word, False))
+            signal = evaluate_stuck_signal(recent, new_info, False)
+            if signal.stuck_signal:
+                text_msg = f"{text_msg}\n{signal.message}"
+            self.result_label.config(text=text_msg, fg="red", font=("Arial", 12))
         self.stop_timer()
         if self.current_index < len(self.card_history):
             self.card_history[self.current_index]['answered'] = True
@@ -178,11 +198,25 @@ class FlashcardActionsMixin:
         # ✅ İstatistik güncelleme
         if hasattr(self, 'learning_stats'):
             self.learning_stats.update_word_progress(entry.english if hasattr(entry, 'english') else "", is_correct)
+        word = getattr(entry, 'english', '') or ''
         if is_correct:
             self.result_label.config(text="Doğru! 🎉", fg="green", font=("Arial", 14, "bold"))
             self.correct_count += 1
+            self._recent_behaviors = getattr(self, '_recent_behaviors', {})
+            self._new_info_shown = getattr(self, '_new_info_shown', {})
+            self._recent_behaviors.pop(word, None)
+            self._new_info_shown.pop(word, None)
         else:
-            self.result_label.config(text=f"Yanlış! Doğrusu: {entry.turkish if hasattr(entry, 'turkish') else ''}", fg="red", font=("Arial", 12))
+            text_msg = f"Yanlış! Doğrusu: {entry.turkish if hasattr(entry, 'turkish') else ''}"
+            self._recent_behaviors = getattr(self, '_recent_behaviors', {})
+            self._new_info_shown = getattr(self, '_new_info_shown', {})
+            recent = self._recent_behaviors.setdefault(word, [])
+            recent.append("wrong")
+            new_info = bool(self._new_info_shown.get(word, False))
+            signal = evaluate_stuck_signal(recent, new_info, False)
+            if signal.stuck_signal:
+                text_msg = f"{text_msg}\n{signal.message}"
+            self.result_label.config(text=text_msg, fg="red", font=("Arial", 12))
         self.guess_entry.delete(0, tk.END)
         self.stop_timer()
         if self.current_index < len(self.card_history):

@@ -14,6 +14,7 @@ from .data_loader_file_ops import (
     DECISION_NO,
     DECISION_UNKNOWN,
     DECISION_YES,
+    kelime_format_error_message,
 )
 
 AUTO_LOAD_NO_FILE_MESSAGE = "ℹ️ Otomatik yüklenecek kelimeler.toml bulunamadı"
@@ -48,19 +49,9 @@ class UiFileLoadingMixin:
             self.load_quizlet_txt_file(file_path)
             return
         format_decision = self._kelime_format_decision(file_path)
-        if format_decision != DECISION_YES:
-            if format_decision == DECISION_UNKNOWN:
-                messagebox.showerror(
-                    "Hata",
-                    "Dosya formatı belirlenemedi. Dosya okunamadı veya bozuk olabilir.\n\n"
-                    "Lütfen dosyayı kontrol edin."
-                )
-            else:
-                messagebox.showerror(
-                    "Hata",
-                    "Seçilen dosya kelimeler.toml formatında değil.\n\n"
-                    "Lütfen sadece kelimeler.toml formatındaki dosyaları seçin."
-                )
+        message = kelime_format_error_message(format_decision)
+        if message is not None:
+            messagebox.showerror("Hata", message)
             return
         self.load_specific_file(file_path)
 
@@ -183,7 +174,6 @@ class UiFileLoadingMixin:
         """Otomatik yükleme başarısızlığını durum etiketi ve log ile bildirir."""
         status = getattr(self.data_loader, "auto_load_status", None)
         error = getattr(self.data_loader, "auto_load_error", None)
-        reason_code = getattr(self.data_loader, "auto_load_reason_code", None)
         if status == AUTO_LOAD_NO_FILE:
             logger.info(AUTO_LOAD_NO_FILE_MESSAGE)
             text, color = AUTO_LOAD_NO_FILE_MESSAGE, "#7f8c8d"
@@ -191,8 +181,6 @@ class UiFileLoadingMixin:
             text = AUTO_LOAD_FAILURE_MESSAGES.get(status, AUTO_LOAD_UNKNOWN_FAILURE_MESSAGE)
             color = "#e67e22"
             details = f" (durum: {status or 'bilinmiyor'})"
-            if reason_code:
-                details += f", neden: {reason_code}"
             if error:
                 details += f": {error}"
             logger.warning(f"{text}{details}")
