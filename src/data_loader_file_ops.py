@@ -198,7 +198,7 @@ class FileOpsMixin:
                 if not _is_lock_error(e) or attempt == self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS:
                     raise
                 logger.warning(
-                    "Otomatik yükleme denemesi %s/%s başarısız, tekrar denenecek: %s",
+                    "Dosya okuma denemesi %s/%s başarısız, tekrar denenecek: %s",
                     attempt,
                     self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS,
                     e,

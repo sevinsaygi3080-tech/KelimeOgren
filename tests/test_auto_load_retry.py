@@ -36,7 +36,6 @@ def test_auto_load_retries_when_file_locked(monkeypatch, tmp_path):
         calls["count"] += 1
         if calls["count"] < 3:
             raise PermissionError("locked")
-        loader.entries = ["ok"]
         return ["ok"]
 
     monkeypatch.setattr(loader, "parse_kelimeler_toml_native", flaky_parse)
@@ -119,7 +118,6 @@ def test_auto_load_normal_load_has_no_retry_delay(monkeypatch, tmp_path):
 
     def ok_parse(_filepath):
         calls["count"] += 1
-        loader.entries = ["ok"]
         return ["ok"]
 
     monkeypatch.setattr(loader, "parse_kelimeler_toml_native", ok_parse)
