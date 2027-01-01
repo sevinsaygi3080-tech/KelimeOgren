@@ -147,3 +147,17 @@ class TestTomlReadCacheReuse(unittest.TestCase):
             self.assertEqual(second["value"], 1)
         finally:
             os.unlink(path)
+
+
+class TestTomlReadCacheClear(unittest.TestCase):
+    def test_clear_toml_read_cache_resets_cache(self):
+        loader = object.__new__(WordDataLoader)
+        loader._toml_read_cache = ("path", 1.0, 10, {"value": 1})
+        loader._clear_toml_read_cache()
+        self.assertIsNone(loader._toml_read_cache)
+
+    def test_clear_alias_resets_cache(self):
+        loader = object.__new__(WordDataLoader)
+        loader._toml_read_cache = ("path", 1.0, 10, {"value": 1})
+        loader.clear_toml_read_cache()
+        self.assertIsNone(loader._toml_read_cache)

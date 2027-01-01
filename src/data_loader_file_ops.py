@@ -33,6 +33,9 @@ def _is_lock_error(exc: OSError) -> bool:
 
 
 class FileOpsMixin:
+    def _clear_toml_read_cache(self) -> None:
+        """Okuma önbelleğini temizler (gerçek uygulama TomlLoadingMixin'dedir)."""
+        self._toml_read_cache = None
     def get_file_hash(self, file_path) -> str:
         hasher = hashlib.blake2b(digest_size=32)
         try:
@@ -163,6 +166,8 @@ class FileOpsMixin:
                     new_entries = self.parse_kelimeler_toml_table(content)
 
                 success = len(new_entries) > 0
+                if success:
+                    self._clear_toml_read_cache()
 
             except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
                 error_msg = str(e)
@@ -236,6 +241,7 @@ class FileOpsMixin:
                     return False
             self.entries = entries
             self.save_recent_file(filepath)
+            self._clear_toml_read_cache()
             return True
         except OSError as e:
             self.auto_load_status = AUTO_LOAD_READ_ERROR

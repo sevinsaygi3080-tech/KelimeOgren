@@ -108,3 +108,9 @@ class TomlLoadingMixin:
         except OSError as e:
             logger.error(f"tomllib dosya okuma hatası ({filepath}): {e}")
             return None
+
+    def _clear_toml_read_cache(self) -> None:
+        """Başarılı yükleme sonrası okuma önbelleğini temizler."""
+        self._toml_read_cache = None
+
+    clear_toml_read_cache = _clear_toml_read_cache
