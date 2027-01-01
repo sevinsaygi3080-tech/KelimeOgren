@@ -11,6 +11,9 @@ from .data_loader_file_ops import (
     AUTO_LOAD_NO_FILE,
     AUTO_LOAD_PARSE_ERROR,
     AUTO_LOAD_READ_ERROR,
+    DECISION_NO,
+    DECISION_UNKNOWN,
+    DECISION_YES,
 )
 
 AUTO_LOAD_NO_FILE_MESSAGE = "ℹ️ Otomatik yüklenecek kelimeler.toml bulunamadı"
@@ -23,6 +26,12 @@ AUTO_LOAD_FAILURE_MESSAGES = {
 
 
 class UiFileLoadingMixin:
+    def _kelime_format_decision(self, file_path: str) -> str:
+        decision_fn = getattr(self.data_loader, "_kelime_toml_format_decision", None)
+        if callable(decision_fn):
+            return decision_fn(file_path)
+        return DECISION_YES if self.data_loader._is_valid_kelime_toml_format(file_path) else DECISION_NO
+
     def load_file(self):
         self._cancel_startup_load()
         file_path = filedialog.askopenfilename(
@@ -38,12 +47,20 @@ class UiFileLoadingMixin:
         if lower.endswith(".txt"):
             self.load_quizlet_txt_file(file_path)
             return
-        if not self.data_loader._is_valid_kelime_toml_format(file_path):
-            messagebox.showerror(
-                "Hata",
-                "Seçilen dosya kelimeler.toml formatında değil.\n\n"
-                "Lütfen sadece kelimeler.toml formatındaki dosyaları seçin."
-            )
+        format_decision = self._kelime_format_decision(file_path)
+        if format_decision != DECISION_YES:
+            if format_decision == DECISION_UNKNOWN:
+                messagebox.showerror(
+                    "Hata",
+                    "Dosya formatı belirlenemedi. Dosya okunamadı veya bozuk olabilir.\n\n"
+                    "Lütfen dosyayı kontrol edin."
+                )
+            else:
+                messagebox.showerror(
+                    "Hata",
+                    "Seçilen dosya kelimeler.toml formatında değil.\n\n"
+                    "Lütfen sadece kelimeler.toml formatındaki dosyaları seçin."
+                )
             return
         self.load_specific_file(file_path)
 
@@ -140,13 +157,14 @@ class UiFileLoadingMixin:
     def auto_load_last_file(self):
         self._cancel_startup_load()
         if self.last_file_path and os.path.exists(self.last_file_path):
-            if self.data_loader._is_valid_kelime_toml_format(self.last_file_path):
+            format_decision = self._kelime_format_decision(self.last_file_path)
+            if format_decision == DECISION_YES:
                 self.load_specific_file(self.last_file_path, show_success_message=False)
                 return
-            logger.warning(
-                "Son dosya bozuk veya geçersiz, otomatik yüklemeye geçiliyor: %s",
-                self.last_file_path,
-            )
+            if format_decision == DECISION_UNKNOWN:
+                logger.warning("Son dosya formatı belirlenemedi, otomatik yüklemeye geçiliyor: %s", self.last_file_path)
+            else:
+                logger.warning("Son dosya bozuk veya geçersiz, otomatik yüklemeye geçiliyor: %s", self.last_file_path)
         # Son dosya yoksa veya bozuksa otomatik olarak kelimeler.toml yüklemeyi dene
         logger.info("Son dosya bulunamadı, otomatik yükleniyor...")
         if self.data_loader.load_file_automatically():
@@ -165,6 +183,7 @@ class UiFileLoadingMixin:
         """Otomatik yükleme başarısızlığını durum etiketi ve log ile bildirir."""
         status = getattr(self.data_loader, "auto_load_status", None)
         error = getattr(self.data_loader, "auto_load_error", None)
+        reason_code = getattr(self.data_loader, "auto_load_reason_code", None)
         if status == AUTO_LOAD_NO_FILE:
             logger.info(AUTO_LOAD_NO_FILE_MESSAGE)
             text, color = AUTO_LOAD_NO_FILE_MESSAGE, "#7f8c8d"
@@ -172,6 +191,8 @@ class UiFileLoadingMixin:
             text = AUTO_LOAD_FAILURE_MESSAGES.get(status, AUTO_LOAD_UNKNOWN_FAILURE_MESSAGE)
             color = "#e67e22"
             details = f" (durum: {status or 'bilinmiyor'})"
+            if reason_code:
+                details += f", neden: {reason_code}"
             if error:
                 details += f": {error}"
             logger.warning(f"{text}{details}")

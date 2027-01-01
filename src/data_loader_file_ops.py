@@ -6,6 +6,7 @@ import os
 import threading
 import time
 import tkinter as tk
+from dataclasses import dataclass
 from tkinter import filedialog, messagebox
 
 import tomllib as tomli
@@ -18,6 +19,32 @@ AUTO_LOAD_NO_FILE = "no_file"
 AUTO_LOAD_READ_ERROR = "read_error"
 AUTO_LOAD_PARSE_ERROR = "parse_error"
 AUTO_LOAD_EMPTY = "empty"
+
+# Neden kodları (sonuçtan ayrı tutulur).
+REASON_MISSING_FILE = "missing_file"
+REASON_FILE_LOCKED_OR_UNREADABLE = "file_locked_or_unreadable"
+REASON_TOML_PARSE_ERROR = "toml_parse_error"
+REASON_EMPTY_OR_NO_VALID_WORDS = "empty_or_no_valid_words"
+REASON_INVALID_VALUE = "invalid_value"
+
+# Üç değerli karar: evet / hayır / belirlenemiyor.
+DECISION_YES = "yes"
+DECISION_NO = "no"
+DECISION_UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True)
+class AutoLoadOutcome:
+    """Otomatik yükleme kararı: sonuç, neden kodu ve hata notu ayrıdır."""
+
+    status: str | None
+    entries: list
+    error: str | None = None
+    reason_code: str | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.status is None and bool(self.entries)
 
 _LOCK_WINERRORS = (32, 33)  # Windows: dosya başka süreçte açık / kilitli
 
@@ -43,22 +70,45 @@ class FileOpsMixin:
                 for chunk in iter(lambda: f.read(4096), b""):
                     hasher.update(chunk)
             return hasher.hexdigest()
-        except (OSError, PermissionError, FileNotFoundError) as e:
+        except OSError as e:
             logger.warning(f"Dosya hash hesaplanamadı: {file_path} - {e}")
             return None
 
-    def should_reload_file(self, file_path) -> bool:
+    def _file_changed_decision(self, file_path) -> str:
+        """Dosya değişti mi? yes/no/unknown döndürür."""
         if not file_path or not os.path.isfile(file_path):
-            return True
+            return DECISION_YES
         if getattr(self, 'last_file_path', None) != file_path:
-            return True
+            return DECISION_YES
+
         current_hash = self.get_file_hash(file_path)
-        if getattr(self, 'last_file_hash', None) != current_hash:
+        last_hash = getattr(self, 'last_file_hash', None)
+        if current_hash is None or last_hash is None:
+            hash_decision = DECISION_UNKNOWN
+        elif current_hash != last_hash:
+            return DECISION_YES
+        else:
+            hash_decision = DECISION_NO
+
+        try:
+            current_mod_time = os.path.getmtime(file_path)
+        except OSError:
+            return DECISION_UNKNOWN
+        last_mod_time = getattr(self, 'last_modification_time', None)
+        if last_mod_time is None:
+            return DECISION_UNKNOWN
+        if current_mod_time != last_mod_time:
+            return DECISION_YES
+        if hash_decision == DECISION_UNKNOWN:
+            return DECISION_UNKNOWN
+        return DECISION_NO
+
+    def should_reload_file(self, file_path) -> bool:
+        decision = self._file_changed_decision(file_path)
+        if decision == DECISION_UNKNOWN:
+            logger.warning("Dosya değişim durumu belirlenemedi; güvenli tarafta kalınıyor: %s", file_path)
             return True
-        current_mod_time = os.path.getmtime(file_path)
-        if getattr(self, 'last_modification_time', None) != current_mod_time:
-            return True
-        return False
+        return decision == DECISION_YES
 
     def load_entries_from_anki_csv(self, file_path) -> list:
         """Anki CSV dosyasından (Front;Back;Example) WordEntry listesi üretir."""
@@ -104,12 +154,24 @@ class FileOpsMixin:
             return False
 
         # Format kontrolü - sadece kelimeler.toml formatına uygun dosyaları kabul et
-        if not self._is_valid_kelime_toml_format(file_path):
-            messagebox.showerror(
-                "Hata",
-                "Seçilen dosya kelimeler.toml formatında değil.\n\n"
-                "Lütfen sadece kelimeler.toml formatındaki dosyaları seçin."
-            )
+        decision_fn = getattr(self, "_kelime_toml_format_decision", None)
+        if callable(decision_fn):
+            format_decision = decision_fn(file_path)
+        else:
+            format_decision = DECISION_YES if self._is_valid_kelime_toml_format(file_path) else DECISION_NO
+        if format_decision != DECISION_YES:
+            if format_decision == DECISION_UNKNOWN:
+                messagebox.showerror(
+                    "Hata",
+                    "Dosya formatı belirlenemedi. Dosya okunamadı veya bozuk olabilir.\n\n"
+                    "Lütfen dosyayı kontrol edin."
+                )
+            else:
+                messagebox.showerror(
+                    "Hata",
+                    "Seçilen dosya kelimeler.toml formatında değil.\n\n"
+                    "Lütfen sadece kelimeler.toml formatındaki dosyaları seçin."
+                )
             return False
 
         self.save_recent_file(file_path)
@@ -210,6 +272,42 @@ class FileOpsMixin:
                 )
                 time.sleep(self.AUTO_LOAD_LOCK_RETRY_DELAY)
 
+    def _classify_empty_toml_content(self, content: str) -> AutoLoadOutcome:
+        """Boş parse sonucunu sabit sırayla sınıflar."""
+        # 1) TOML biçimi bozuk mu?
+        try:
+            tomli.loads(content)
+        except tomli.TOMLDecodeError as e:
+            return AutoLoadOutcome(AUTO_LOAD_PARSE_ERROR, [], str(e), REASON_TOML_PARSE_ERROR)
+        # 2) TOML geçerli ama kullanılabilir kelime yok mu?
+        return AutoLoadOutcome(
+            AUTO_LOAD_EMPTY, [], reason_code=REASON_EMPTY_OR_NO_VALID_WORDS
+        )
+
+    def _decide_auto_load_outcome(self, filepath: str) -> AutoLoadOutcome:
+        """Gözlem/ayrıştırma sonucunu karar katmanına çevirir (yan etki yok)."""
+        if not os.path.exists(filepath):
+            return AutoLoadOutcome(
+                status=AUTO_LOAD_NO_FILE, entries=[], reason_code=REASON_MISSING_FILE
+            )
+        try:
+            entries = self._parse_kelimeler_toml_with_retry(filepath)
+            if not entries:
+                with open(filepath, "r", encoding="utf-8") as f:
+                    content = f.read()
+                entries = self.parse_toml_content_universal(content)
+                if not entries:
+                    return self._classify_empty_toml_content(content)
+            return AutoLoadOutcome(status=None, entries=entries)
+        except OSError as e:
+            return AutoLoadOutcome(
+                AUTO_LOAD_READ_ERROR, [], str(e), REASON_FILE_LOCKED_OR_UNREADABLE
+            )
+        except ValueError as e:
+            return AutoLoadOutcome(
+                AUTO_LOAD_PARSE_ERROR, [], str(e), REASON_INVALID_VALUE
+            )
+
     def load_file_automatically(self) -> bool:
         """Kelime dosyasını otomatik yükler.
 
@@ -218,36 +316,19 @@ class FileOpsMixin:
         """
         self.auto_load_status = None
         self.auto_load_error = None
+        self.auto_load_reason_code = None
         filepath = ui_backup.data_path("kelimeler.toml")
-        if not os.path.exists(filepath):
-            self.auto_load_status = AUTO_LOAD_NO_FILE
-            return False
-        logger.info(f"📁 Otomatik dosya yükleme: {filepath}")
+        if os.path.exists(filepath):
+            logger.info(f"📁 Otomatik dosya yükleme: {filepath}")
+        outcome = self._decide_auto_load_outcome(filepath)
 
-        try:
-            entries = self._parse_kelimeler_toml_with_retry(filepath)
-            if not entries:
-                with open(filepath, "r", encoding="utf-8") as f:
-                    content = f.read()
-                entries = self.parse_toml_content_universal(content)
-                if not entries:
-                    try:
-                        tomli.loads(content)
-                    except tomli.TOMLDecodeError as e:
-                        self.auto_load_status = AUTO_LOAD_PARSE_ERROR
-                        self.auto_load_error = str(e)
-                    else:
-                        self.auto_load_status = AUTO_LOAD_EMPTY
-                    return False
-            self.entries = entries
-            self.save_recent_file(filepath)
-            self._clear_toml_read_cache()
-            return True
-        except OSError as e:
-            self.auto_load_status = AUTO_LOAD_READ_ERROR
-            self.auto_load_error = str(e)
+        if not outcome.ok:
+            self.auto_load_status = outcome.status
+            self.auto_load_error = outcome.error
+            self.auto_load_reason_code = outcome.reason_code
             return False
-        except ValueError as e:
-            self.auto_load_status = AUTO_LOAD_PARSE_ERROR
-            self.auto_load_error = str(e)
-            return False
+
+        self.entries = outcome.entries
+        self.save_recent_file(filepath)
+        self._clear_toml_read_cache()
+        return True

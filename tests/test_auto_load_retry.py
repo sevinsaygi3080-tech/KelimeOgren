@@ -84,7 +84,7 @@ def test_last_file_load_retries_when_locked(monkeypatch, tmp_path):
             self.target()
 
     loader = FakeLoader()
-    loader._is_valid_kelime_toml_format = lambda _path: True
+    loader._kelime_toml_format_decision = lambda _path: "yes"
     path = tmp_path / "last.toml"
     path.write_text("dummy", encoding="utf-8")
     calls = {"count": 0}

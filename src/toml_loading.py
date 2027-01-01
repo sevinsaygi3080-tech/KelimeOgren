@@ -5,35 +5,22 @@ import time
 import tomllib
 
 from .common import logger
-from .data_loader_file_ops import _is_lock_error
+from .data_loader_file_ops import _is_lock_error, DECISION_YES, DECISION_NO, DECISION_UNKNOWN
 
 
 class TomlLoadingMixin:
     AUTO_LOAD_LOCK_RETRY_ATTEMPTS = 3
     AUTO_LOAD_LOCK_RETRY_DELAY = 0.2
 
-    def _is_valid_kelime_toml_format(self, file_path: str) -> bool:
-        """
-        Dosya kelimeler.toml formatında mı kontrol et.
-
-        kelimeler.toml formatı:
-        - [s_...] section başlığı
-        - original_sentence alanı
-        - [[...words]] array formatında kelimeler
-        - [meta] section opsiyonel (ilk section olabilir)
-
-        Diğer formatlar (ai_aciklamalar.toml vb.):
-        - [KELIME_...] section başlığı
-        - content alanı
-        """
-        # Mevcut _load_toml_safe metodunu kullan — fallback mantığı orada var
+    def _kelime_toml_format_decision(self, file_path: str) -> str:
+        """Dosya formatı: yes (geçerli), no (geçersiz), unknown (okunamadı)."""
         data = self._load_toml_safe(file_path)
         if data is None:
             logger.warning(f"Dosya parse edilemedi: {file_path}")
-            return False
+            return DECISION_UNKNOWN
         if not data:
             logger.warning(f"Dosya boş: {file_path}")
-            return False
+            return DECISION_NO
 
         # İlk section'ı kontrol et
         first_key = list(data.keys())[0]
@@ -43,7 +30,7 @@ class TomlLoadingMixin:
         if first_key == 'meta':
             if len(data) < 2:
                 logger.warning(f"Sadece [meta] section var, veri section'ı eksik: {file_path}")
-                return False
+                return DECISION_NO
             # İkinci section'ı al
             second_key = list(data.keys())[1]
             logger.info(f"İkinci section: {second_key}")
@@ -55,14 +42,18 @@ class TomlLoadingMixin:
         if check_key.startswith('s_'):
             if 'original_sentence' in data[check_key]:
                 logger.info(f"✅ kelimeler.toml formatı doğrulandı: {file_path}")
-                return True
+                return DECISION_YES
             logger.warning(f"original_sentence alanı bulunamadı: {file_path}")
-        elif check_key.startswith('KELIME_'):
+            return DECISION_NO
+        if check_key.startswith('KELIME_'):
             logger.warning(f"AI açıklama formatı (ai_aciklamalari.toml) kelimeler.toml olarak kullanılamaz: {file_path}")
-        else:
-            logger.warning(f"Section başlığı 's_' ile başlamıyor: {check_key}")
+            return DECISION_NO
+        logger.warning(f"Section başlığı 's_' ile başlamıyor: {check_key}")
+        return DECISION_NO
 
-        return False
+    def _is_valid_kelime_toml_format(self, file_path: str) -> bool:
+        """Geriye dönük uyumluluk için boolean sarmalayıcı."""
+        return self._kelime_toml_format_decision(file_path) == DECISION_YES
 
     def _read_toml_data(self, filepath: str):
         """TOML dosyasını okur ve önbelleğe alır. Kilit hatalarında yeniden dener;
