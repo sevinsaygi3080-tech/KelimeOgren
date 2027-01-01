@@ -1,5 +1,6 @@
 import tomllib
 
+from src.data_loader_file_ops import FileOpsMixin
 from src.ui_file_loading import UiFileLoadingMixin
 
 
@@ -108,6 +109,41 @@ def test_startup_load_prefers_last_file(tmp_path):
 
     assert str(last) in app.data_loader.pending
     assert app.entries == []
+
+
+def test_startup_load_retries_when_auto_load_file_locked(tmp_path, monkeypatch):
+    class LockedFirstLoader(FileOpsMixin):
+        def __init__(self, fail_attempts):
+            self.entries = []
+            self.calls = 0
+            self.fail_attempts = fail_attempts
+
+        def parse_kelimeler_toml_native(self, _filepath):
+            self.calls += 1
+            if self.calls <= self.fail_attempts:
+                raise PermissionError("locked")
+            return ["auto"]
+
+        def save_recent_file(self, _filepath):
+            pass
+
+    app = FakeApp()
+    loader = LockedFirstLoader(fail_attempts=2)
+    app.data_loader = loader
+    (tmp_path / "kelimeler.toml").write_text("dummy", encoding="utf-8")
+    monkeypatch.setattr(
+        "src.ui_file_loading.ui_backup.data_path",
+        lambda filename: str(tmp_path / filename),
+    )
+    monkeypatch.setattr("src.data_loader_file_ops.time.sleep", lambda _seconds: None)
+
+    app.schedule_startup_load()
+    _, _, run_startup = app.root.after_calls[0]
+    run_startup()
+
+    assert loader.calls == 3
+    assert app.entries == ["auto"]
+    assert app.last_file_path == str(tmp_path / "kelimeler.toml")
 
 
 def test_startup_load_falls_back_to_auto_load(tmp_path, monkeypatch):

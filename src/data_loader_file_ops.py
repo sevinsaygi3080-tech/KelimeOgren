@@ -19,6 +19,18 @@ AUTO_LOAD_READ_ERROR = "read_error"
 AUTO_LOAD_PARSE_ERROR = "parse_error"
 AUTO_LOAD_EMPTY = "empty"
 
+_LOCK_WINERRORS = (32, 33)  # Windows: dosya başka süreçte açık / kilitli
+
+
+def _is_lock_error(exc: OSError) -> bool:
+    """Hatanın geçici bir dosya kilidi olup olmadığını döndürür."""
+    if isinstance(exc, BlockingIOError):
+        return True
+    winerror = getattr(exc, "winerror", None)
+    if winerror is not None:
+        return winerror in _LOCK_WINERRORS
+    return isinstance(exc, PermissionError)
+
 
 class FileOpsMixin:
     def get_file_hash(self, file_path) -> str:
@@ -211,7 +223,7 @@ class FileOpsMixin:
                 self.save_recent_file(filepath)
                 return True
             except OSError as e:
-                if attempt == self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS:
+                if not _is_lock_error(e) or attempt == self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS:
                     self.auto_load_status = AUTO_LOAD_READ_ERROR
                     self.auto_load_error = str(e)
                     return False
