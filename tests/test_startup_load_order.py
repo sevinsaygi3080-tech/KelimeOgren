@@ -1,6 +1,5 @@
-import tomllib
-
 from src.data_loader_file_ops import FileOpsMixin
+from src.toml_loading import TomlLoadingMixin
 from src.ui_file_loading import UiFileLoadingMixin
 
 
@@ -20,18 +19,11 @@ class FakeRoot:
         self.cancelled.append(after_id)
 
 
-class FakeDataLoader:
+class FakeDataLoader(TomlLoadingMixin):
     def __init__(self):
         self.pending = {}
         self.entries = []
         self.auto_load_result = False
-
-    def _load_toml_safe(self, path):
-        try:
-            with open(path, "rb") as f:
-                return tomllib.load(f)
-        except Exception:
-            return None
 
     def load_from_toml_file(self, file_path, parent_window=None, on_complete=None):
         self.pending[file_path] = on_complete

@@ -1,6 +1,5 @@
 import os
 import types
-import tomllib
 
 from src import boot_sequence as boot
 from src import data_loader_file_ops as file_ops
@@ -44,18 +43,11 @@ class FakeStats:
         self.files.append(path)
 
 
-class StartupDataLoader:
+class StartupDataLoader(TomlLoadingMixin):
     def __init__(self, auto_entries):
         self.entries = []
         self.auto_entries = auto_entries
         self.loaded_files = []
-
-    def _load_toml_safe(self, path):
-        try:
-            with open(path, "rb") as f:
-                return tomllib.load(f)
-        except Exception:
-            return None
 
     def load_from_toml_file(self, file_path, parent_window=None, on_complete=None):
         self.loaded_files.append(file_path)
