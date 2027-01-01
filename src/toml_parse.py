@@ -239,8 +239,10 @@ class TomlContentParsingMixin:
         entries = []
         try:
             logger.info(f"📂 TOML okunuyor: {filepath}")
-            with open(filepath, 'rb') as f:
-                data = tomli.load(f)
+            data = self._read_toml_data(filepath)
+            if data is None:
+                logger.error(f"❌ TOML okuma hatası: {filepath}")
+                return entries
             logger.info(f"📊 TOML anahtar sayısı: {len(data)}")
 
             # Filtrelenen kelimeleri yükle (global_filtered.toml'dan)
