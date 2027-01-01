@@ -8,7 +8,7 @@ import tomllib as tomli
 
 import tomli_w
 
-from .common import data_path, fit_window_to_screen, logger
+from .common import atomic_write_text, data_path, fit_window_to_screen, logger
 from .error_analyzer import ErrorAnalyzer
 
 
@@ -146,8 +146,7 @@ class UiMaintenanceMixin:
                     del data[section_id]
                     data.update(parsed_response)
                     
-                    with open(toml_path, 'wb') as f:
-                        tomli_w.dump(data, f)
+                    atomic_write_text(toml_path, tomli_w.dumps(data))
                     success_count += 1
                     logger.info(f"Section {section_id} başarıyla düzeltildi")
                 except Exception as e:
@@ -192,8 +191,7 @@ class UiMaintenanceMixin:
             }
             
             # Kaydet
-            with open(log_path, 'wb') as f:
-                tomli_w.dump(log_data, f)
+            atomic_write_text(log_path, tomli_w.dumps(log_data))
             
             logger.info(f"📝 Bakım logu kaydedildi: {action} - {len(section_ids)} kayıt")
         except Exception as e:
@@ -207,19 +205,11 @@ class UiMaintenanceMixin:
             for sid in section_ids:
                 if sid in data:
                     del data[sid]
-            import tempfile
-            fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(toml_path), suffix='.tmp')
-            try:
-                with os.fdopen(fd, 'wb') as f:
-                    tomli_w.dump(data, f)
-                os.replace(tmp_path, toml_path)
-                self._log_maintenance_action("delete", section_ids, "Bakım modu: hatalı kayıtlar silindi")
-                messagebox.showinfo("Başarılı", f"{len(section_ids)} kayıt silindi.")
-            except (OSError, PermissionError, IOError) as e:
-                import contextlib
-                with contextlib.suppress(OSError):
-                    os.unlink(tmp_path)
-                logger.error(f"Kayıt silme hatası: {e}")
-                messagebox.showerror("Hata", f"Kayıt silinirken hata: {e}")
+            atomic_write_text(toml_path, tomli_w.dumps(data))
+            self._log_maintenance_action("delete", section_ids, "Bakım modu: hatalı kayıtlar silindi")
+            messagebox.showinfo("Başarılı", f"{len(section_ids)} kayıt silindi.")
+        except (OSError, PermissionError, IOError) as e:
+            logger.error(f"Kayıt silme hatası: {e}")
+            messagebox.showerror("Hata", f"Kayıt silinirken hata: {e}")
         except (OSError, tomli.TOMLDecodeError) as e:
             logger.error(f"TOML silme hatası: {e}")

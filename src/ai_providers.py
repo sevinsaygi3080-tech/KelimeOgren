@@ -1,7 +1,6 @@
 """Kelime Öğren - yapay zeka sağlayıcıları."""
 
 import os
-import tempfile
 
 import tomllib
 
@@ -12,6 +11,7 @@ from .ai_sentence_analysis import AISentenceAnalysisMixin
 from .ai_tasks import AITaskMixin
 from .common import (
     _validate_chunks_language_impl,
+    atomic_write_text,
     data_path,
     logger,
 )
@@ -219,19 +219,7 @@ temperature = 0.3
 provider = "ollama"
 """
                 os.makedirs(os.path.dirname(toml_path), exist_ok=True)
-                fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(toml_path), suffix=".tmp")
-                try:
-                    with os.fdopen(fd, "w", encoding="utf-8") as f:
-                        f.write(template)
-                        f.flush()
-                        os.fsync(f.fileno())
-                    os.replace(tmp_path, toml_path)
-                except Exception:
-                    try:
-                        os.unlink(tmp_path)
-                    except OSError:
-                        pass
-                    raise
+                atomic_write_text(toml_path, template)
                 logger.warning(
                     f"⚠️ API key dosyası bulunamadı, TOML şablonu oluşturuldu: {toml_path}\n"
                     "  Lütfen 'data/user/api_keys.toml' dosyasına key'lerinizi girin."
@@ -299,20 +287,11 @@ provider = "ollama"
                     "provider": api_keys.get("provider", "") or "ollama",
                 },
             }
-            fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(toml_path), suffix=".tmp")
-            try:
-                with os.fdopen(fd, "wb") as f:
-                    tomli_w.dump(toml_data, f)
-                    f.flush()
-                    os.fsync(f.fileno())
-                os.chmod(tmp_path, 0o600)
-                os.replace(tmp_path, toml_path)
-            except Exception:
-                try:
-                    os.unlink(tmp_path)
-                except OSError:
-                    pass
-                raise
+            atomic_write_text(
+                toml_path,
+                tomli_w.dumps(toml_data),
+                chmod=0o600,
+            )
             logger.info(f"✅ API key'leri kaydedildi (TOML): {toml_path}")
             return True
         except OSError as e:

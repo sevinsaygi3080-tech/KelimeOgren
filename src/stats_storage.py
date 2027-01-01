@@ -4,14 +4,13 @@ import datetime
 import glob
 import hashlib
 import os
-import tempfile
 import uuid
 
 import tomllib
 
 import tomli_w
 
-from .common import data_path, logger
+from .common import atomic_write_text, data_path, logger
 
 _RESERVED_KEYS = ('_streak', '_last_study_date')
 _STATS_RESERVED_KEYS = frozenset({*_RESERVED_KEYS, 'session_words'})
@@ -19,10 +18,7 @@ _STATS_RESERVED_KEYS = frozenset({*_RESERVED_KEYS, 'session_words'})
 
 def _atomic_toml_write(filename, data) -> None:
     """TOML verisini geçici dosyaya yazıp atomik olarak hedefe taşır."""
-    fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(filename), suffix='.tmp')
-    with os.fdopen(fd, 'wb') as f:
-        tomli_w.dump(data, f)
-    os.replace(tmp_path, filename)
+    atomic_write_text(filename, tomli_w.dumps(data))
 
 
 def _unique_id_from_data(data):

@@ -8,8 +8,7 @@ from tkinter import messagebox
 
 import tomllib
 
-from .common import data_path, fit_window_to_screen, logger
-from .recent_files import _atomic_text_write
+from .common import atomic_write_text, data_path, fit_window_to_screen, logger
 
 
 class UiBackupMixin:
@@ -27,7 +26,7 @@ class UiBackupMixin:
 
     def save_last_file_path(self, file_path):
         try:
-            _atomic_text_write(data_path("last_opened_file.txt"), file_path)
+            atomic_write_text(data_path("last_opened_file.txt"), file_path)
         except Exception as e:
             logger.error(f"Son dosya kaydedilemedi: {e}")
 
@@ -58,30 +57,15 @@ class UiBackupMixin:
                 "window_geometry": self.root.geometry(),
             }
             path = data_path("ui_settings.toml")
-            import tempfile
-            fd, tmp_path = tempfile.mkstemp(
-                dir=os.path.dirname(path) or ".", suffix=".tmp"
-            )
             try:
-                try:
-                    import tomli_w
-                    with os.fdopen(fd, "wb") as f:
-                        tomli_w.dump(settings, f)
-                        f.flush()
-                        os.fsync(f.fileno())
-                except ImportError:
-                    with os.fdopen(fd, "w", encoding="utf-8") as f:
-                        for key, value in settings.items():
-                            f.write(f"{key} = {json.dumps(value, ensure_ascii=False)}\n")
-                        f.flush()
-                        os.fsync(f.fileno())
-                os.replace(tmp_path, path)
-            except Exception:
-                try:
-                    os.unlink(tmp_path)
-                except OSError:
-                    pass
-                raise
+                import tomli_w
+                atomic_write_text(path, tomli_w.dumps(settings))
+            except ImportError:
+                text = "".join(
+                    f"{key} = {json.dumps(value, ensure_ascii=False)}\n"
+                    for key, value in settings.items()
+                )
+                atomic_write_text(path, text)
         except Exception as e:
             logger.error(f"UI ayarları kaydedilemedi: {e}")
 
@@ -146,19 +130,15 @@ class UiBackupMixin:
                 'save_time': int(time.time()),
                 'stats_summary': self.learning_stats.get_stats_summary(),
             }
-            import tempfile
-            fd, tmp_path = tempfile.mkstemp(dir=os.path.dirname(session_file), suffix='.tmp')
             try:
                 import tomli_w
-                with os.fdopen(fd, 'wb') as f:
-                    tomli_w.dump(session_data, f)
-                    f.flush()
-                    os.fsync(f.fileno())
+                atomic_write_text(session_file, tomli_w.dumps(session_data))
             except ImportError:
-                with os.fdopen(fd, 'w', encoding='utf-8') as f:
-                    for k, v in session_data.items():
-                        f.write(f'{k} = {json.dumps(v, ensure_ascii=False)}\n')
-            os.replace(tmp_path, session_file)
+                text = "".join(
+                    f'{k} = {json.dumps(v, ensure_ascii=False)}\n'
+                    for k, v in session_data.items()
+                )
+                atomic_write_text(session_file, text)
             messagebox.showinfo("Başarılı", "Oturum kaydedildi!")
         except Exception as e:
             messagebox.showerror("Hata", f"Oturum kaydedilemedi: {e}")

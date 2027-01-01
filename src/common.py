@@ -9,6 +9,8 @@ Modüller:
 """
 
 import importlib.util
+import os
+import tempfile
 
 from .data_paths import (
     DATA_DIR,
@@ -58,7 +60,46 @@ def screen_wraplength(window, desired: int) -> int:
     """Sabit wraplength değerini küçük ekranlara sığdırır."""
     return max(200, min(desired, window.winfo_screenwidth() - 160))
 
+
+def _atomic_replace(path, writer, *, chmod=None) -> None:
+    """İçeriği geçici dosyaya yazıp atomik olarak hedefe taşır."""
+    directory = os.path.dirname(path) or "."
+    fd, tmp_path = tempfile.mkstemp(dir=directory, suffix=".tmp")
+    try:
+        writer(fd, tmp_path)
+        if chmod is not None:
+            os.chmod(tmp_path, chmod)
+        os.replace(tmp_path, path)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def atomic_write_text(path, content, *, encoding="utf-8", chmod=None) -> None:
+    """Metni geçici dosyaya yazıp atomik olarak hedefe taşır."""
+    def writer(fd, tmp_path):
+        with os.fdopen(fd, "w", encoding=encoding) as f:
+            f.write(content)
+            f.flush()
+            os.fsync(f.fileno())
+    _atomic_replace(path, writer, chmod=chmod)
+
+
+def atomic_write_bytes(path, content, *, chmod=None) -> None:
+    """Baytları geçici dosyaya yazıp atomik olarak hedefe taşır."""
+    def writer(fd, tmp_path):
+        with os.fdopen(fd, "wb") as f:
+            f.write(content)
+            f.flush()
+            os.fsync(f.fileno())
+    _atomic_replace(path, writer, chmod=chmod)
+
 __all__ = [
+    "atomic_write_bytes",
+    "atomic_write_text",
     "DATA_DIR",
     "USER_DIR",
     "WORDFREQ_AVAILABLE",
