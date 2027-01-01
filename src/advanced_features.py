@@ -197,8 +197,9 @@ class AdvancedFeaturesWindow:
         level_combo = ttk.Combobox(level_frame, textvariable=self.level_var, 
                                   values=["beginner", "intermediate", "advanced"], width=12)
         level_combo.pack(side=tk.LEFT, padx=5)
-        tk.Button(level_frame, text="Plan Oluştur", command=self.create_plan,
-                 font=("Arial", 11), bg="#9b59b6", fg="white").pack(side=tk.LEFT, padx=10)
+        self.plan_btn = tk.Button(level_frame, text="Plan Oluştur", command=self.create_plan,
+                 font=("Arial", 11), bg="#9b59b6", fg="white")
+        self.plan_btn.pack(side=tk.LEFT, padx=10)
         self.plan_text = scrolledtext.ScrolledText(plan_frame, height=15)
         self.plan_text.pack(fill="both", expand=True, pady=5)
 
@@ -213,9 +214,20 @@ class AdvancedFeaturesWindow:
         if hasattr(self, 'quiz_btn'):
             self.quiz_btn.config(state="disabled")
         def create_quiz():
-            self.ai_assistant.reset_provider_status()
-            quiz = self.ai_assistant.generate_quiz_questions(self.current_words, difficulty="medium")
-            quiz = with_provider_notice(quiz, self.ai_assistant)
+            try:
+                self.ai_assistant.reset_provider_status()
+                quiz = self.ai_assistant.generate_quiz_questions(self.current_words, difficulty="medium")
+                quiz = with_provider_notice(quiz, self.ai_assistant)
+            except Exception as e:
+                error_text = str(e)
+                logger.error(f"Quiz oluşturma hatası: {e}", exc_info=True)
+                def error_done(error_text=error_text):
+                    self.quiz_text.delete("1.0", tk.END)
+                    self.quiz_text.insert("1.0", f"❌ Quiz oluşturulamadı: {error_text}")
+                    if hasattr(self, 'quiz_btn'):
+                        self.quiz_btn.config(state="normal")
+                self.window.after(0, error_done)
+                return
             def done():
                 self.update_text(self.quiz_text, quiz)
                 if hasattr(self, 'quiz_btn'):
@@ -230,18 +242,29 @@ class AdvancedFeaturesWindow:
         if hasattr(self, 'story_btn'):
             self.story_btn.config(state="disabled")
         def make_story():
-            self.ai_assistant.reset_provider_status()
-            story = self.ai_assistant.create_story_with_words(self.current_words)
-            story = with_provider_notice(story, self.ai_assistant)
-            # Kapsam kontrolü
-            coverage = self.ai_assistant.check_story_word_coverage(story, self.current_words)
-            coverage_info = f"\n\n📊 Kelime Kapsamı Analizi:\n" \
-                          f"Toplam bold kelime: {coverage['total_bold_words']}\n" \
-                          f"TOML'dan gelen: {coverage['matched_from_toml']}\n" \
-                          f"Kapsam oranı: %{coverage['coverage_percent']}\n"
-            if coverage['unmatched_words']:
-                coverage_info += f"TOML'da olmayanlar: {', '.join(coverage['unmatched_words'])}\n"
-            final = story + coverage_info
+            try:
+                self.ai_assistant.reset_provider_status()
+                story = self.ai_assistant.create_story_with_words(self.current_words)
+                story = with_provider_notice(story, self.ai_assistant)
+                # Kapsam kontrolü
+                coverage = self.ai_assistant.check_story_word_coverage(story, self.current_words)
+                coverage_info = f"\n\n📊 Kelime Kapsamı Analizi:\n" \
+                              f"Toplam bold kelime: {coverage['total_bold_words']}\n" \
+                              f"TOML'dan gelen: {coverage['matched_from_toml']}\n" \
+                              f"Kapsam oranı: %{coverage['coverage_percent']}\n"
+                if coverage['unmatched_words']:
+                    coverage_info += f"TOML'da olmayanlar: {', '.join(coverage['unmatched_words'])}\n"
+                final = story + coverage_info
+            except Exception as e:
+                error_text = str(e)
+                logger.error(f"Hikaye oluşturma hatası: {e}", exc_info=True)
+                def error_done(error_text=error_text):
+                    self.story_text.delete("1.0", tk.END)
+                    self.story_text.insert("1.0", f"❌ Hikaye oluşturulamadı: {error_text}")
+                    if hasattr(self, 'story_btn'):
+                        self.story_btn.config(state="normal")
+                self.window.after(0, error_done)
+                return
             def done():
                 self.update_text(self.story_text, final)
                 if hasattr(self, 'story_btn'):
@@ -257,21 +280,32 @@ class AdvancedFeaturesWindow:
         if tk_btn:
             tk_btn.config(state="disabled")
         def make_plan():
-            level = self.level_var.get()
-            known_count = len(self.current_words) if self.current_words else 0
-            # Seviyeye göre zayıf alanları özelleştir
-            level_lower = level.lower() if level else ""
-            if "beginner" in level_lower or "a1" in level_lower or "a2" in level_lower:
-                weak_areas = ["temel kelime haznesi", "basit gramer", "telaffuz"]
-            elif "intermediate" in level_lower or "b1" in level_lower or "b2" in level_lower:
-                weak_areas = ["orta seviye kelimeler", "karmaşık gramer", "collocations"]
-            elif "advanced" in level_lower or "c1" in level_lower or "c2" in level_lower:
-                weak_areas = ["ileri seviye kelimeler", "deyimler", "nuanced grammar"]
-            else:
-                weak_areas = ["kelime haznesi", "gramer"]
-            self.ai_assistant.reset_provider_status()
-            plan = self.ai_assistant.suggest_learning_path(level, weak_areas, known_count)
-            plan = with_provider_notice(plan, self.ai_assistant)
+            try:
+                level = self.level_var.get()
+                known_count = len(self.current_words) if self.current_words else 0
+                # Seviyeye göre zayıf alanları özelleştir
+                level_lower = level.lower() if level else ""
+                if "beginner" in level_lower or "a1" in level_lower or "a2" in level_lower:
+                    weak_areas = ["temel kelime haznesi", "basit gramer", "telaffuz"]
+                elif "intermediate" in level_lower or "b1" in level_lower or "b2" in level_lower:
+                    weak_areas = ["orta seviye kelimeler", "karmaşık gramer", "collocations"]
+                elif "advanced" in level_lower or "c1" in level_lower or "c2" in level_lower:
+                    weak_areas = ["ileri seviye kelimeler", "deyimler", "nuanced grammar"]
+                else:
+                    weak_areas = ["kelime haznesi", "gramer"]
+                self.ai_assistant.reset_provider_status()
+                plan = self.ai_assistant.suggest_learning_path(level, weak_areas, known_count)
+                plan = with_provider_notice(plan, self.ai_assistant)
+            except Exception as e:
+                error_text = str(e)
+                logger.error(f"Plan oluşturma hatası: {e}", exc_info=True)
+                def error_done(error_text=error_text):
+                    self.plan_text.delete("1.0", tk.END)
+                    self.plan_text.insert("1.0", f"❌ Plan oluşturulamadı: {error_text}")
+                    if hasattr(self, 'plan_btn'):
+                        self.plan_btn.config(state="normal")
+                self.window.after(0, error_done)
+                return
             def done():
                 self.update_text(self.plan_text, plan)
                 if hasattr(self, 'plan_btn'):
@@ -289,7 +323,7 @@ class AdvancedFeaturesWindow:
                 text_widget.insert(tk.END, part[2:-2], ("bold",))
             else:
                 text_widget.insert(tk.END, part)
-        text_widget.see("1.0")
+        text_widget.see(tk.END)
         # İçeriği otomatik kaydet - GÜVENLİ SÜRÜM
         if hasattr(self, 'generated_content_type') and content.strip():
             content_type = self.generated_content_type
