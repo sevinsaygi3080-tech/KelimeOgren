@@ -126,8 +126,6 @@ class UiLayoutMixin:
         info_label = tk.Label(scrollable_frame, text="AI destekli öğrenme ile daha etkili kelime öğrenin!",
                              font=("Arial", 9), bg="#e8f4fd", fg="#95a5a6")
         info_label.pack(side="bottom", pady=10)
-        
-        self.root.after(100, self.auto_load_last_file)
 
 
     def create_menu_bar(self):

@@ -317,8 +317,10 @@ class TomlContentParsingMixin:
                                 logger.debug(f"    Kelime eklendi: {word_text} (seviye={cefr}, zeyrek={zeyrek_bool})")
 
             logger.info(f"✅ TOML'dan {len(entries)} kelime yüklendi")
-        except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
+        except ValueError as e:
             logger.error(f"❌ TOML okuma hatası: {e}", exc_info=True)
+        except OSError:
+            raise
         return entries
 
     def parse_kelimeler_toml_table(self, content: str) -> List[WordEntry]:

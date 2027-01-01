@@ -4,6 +4,7 @@ import csv
 import hashlib
 import os
 import threading
+import time
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
@@ -12,6 +13,11 @@ import tomllib as tomli
 from .models import WordEntry
 from .common import logger
 from . import ui_backup
+
+AUTO_LOAD_NO_FILE = "no_file"
+AUTO_LOAD_READ_ERROR = "read_error"
+AUTO_LOAD_PARSE_ERROR = "parse_error"
+AUTO_LOAD_EMPTY = "empty"
 
 
 class FileOpsMixin:
@@ -168,17 +174,55 @@ class FileOpsMixin:
         threading.Thread(target=load_in_background, daemon=True).start()
         return True  # Async — gerçek sonuç on_complete callback ile gelir
 
+    AUTO_LOAD_LOCK_RETRY_ATTEMPTS = 3
+    AUTO_LOAD_LOCK_RETRY_DELAY = 0.2
+
     def load_file_automatically(self) -> bool:
-        """Kelime dosyasını otomatik yükler"""
+        """Kelime dosyasını otomatik yükler.
+
+        Sonuç: True/False. Başarısızlık nedeni `auto_load_status` ve
+        `auto_load_error` alanlarında tutulur (sessiz başarısızlık yok).
+        """
+        self.auto_load_status = None
+        self.auto_load_error = None
         filepath = ui_backup.data_path("kelimeler.toml")
         if not os.path.exists(filepath):
+            self.auto_load_status = AUTO_LOAD_NO_FILE
             return False
         logger.info(f"📁 Otomatik dosya yükleme: {filepath}")
-        self.entries = self.parse_kelimeler_toml_native(filepath)
-        if not self.entries:
-            with open(filepath, 'r', encoding='utf-8') as f:
-                content = f.read()
-            self.entries = self.parse_toml_content_universal(content)
-        logger.info(f"✅ {len(self.entries)} kelime yüklendi")
-        self.save_recent_file(filepath)
-        return len(self.entries) > 0
+
+        for attempt in range(1, self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS + 1):
+            try:
+                entries = self.parse_kelimeler_toml_native(filepath)
+                if not entries:
+                    with open(filepath, "r", encoding="utf-8") as f:
+                        content = f.read()
+                    entries = self.parse_toml_content_universal(content)
+                    if not entries:
+                        try:
+                            tomli.loads(content)
+                        except tomli.TOMLDecodeError as e:
+                            self.auto_load_status = AUTO_LOAD_PARSE_ERROR
+                            self.auto_load_error = str(e)
+                        else:
+                            self.auto_load_status = AUTO_LOAD_EMPTY
+                        return False
+                self.entries = entries
+                self.save_recent_file(filepath)
+                return True
+            except OSError as e:
+                if attempt == self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS:
+                    self.auto_load_status = AUTO_LOAD_READ_ERROR
+                    self.auto_load_error = str(e)
+                    return False
+                logger.warning(
+                    "Otomatik yükleme denemesi %s/%s başarısız, tekrar denenecek: %s",
+                    attempt,
+                    self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS,
+                    e,
+                )
+                time.sleep(self.AUTO_LOAD_LOCK_RETRY_DELAY)
+            except ValueError as e:
+                self.auto_load_status = AUTO_LOAD_PARSE_ERROR
+                self.auto_load_error = str(e)
+                return False

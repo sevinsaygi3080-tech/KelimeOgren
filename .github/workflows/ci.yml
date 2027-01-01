@@ -48,6 +48,67 @@ jobs:
       - name: Güvenlik statik analizi (bandit)
         run: bandit -r src -b bandit-baseline.json
 
+  ui-smoke:
+    name: ui-smoke (headless)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+      KELIMEOGREN_REQUIRE_DISPLAY: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: 'pip'
+          cache-dependency-path: requirements-dev.lock
+
+      - name: Sistem paketleri (Tk ve sanal ekran)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tk8.6 xvfb xauth
+
+      - name: Python bağımlılıkları
+        run: |
+          pip install -r requirements-dev.lock
+          pip install -e . --no-deps
+
+      - name: Headless UI duman testi (zorunlu)
+        run: xvfb-run -a python -m pytest tests/test_ui_smoke.py -q
+
+  cold-start:
+    name: cold-start (headless)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: 'pip'
+          cache-dependency-path: requirements-dev.lock
+
+      - name: Sistem paketleri (Tk ve sanal ekran)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tk8.6 xvfb xauth
+
+      - name: Python bağımlılıkları
+        run: |
+          pip install -r requirements-dev.lock
+          pip install -e . --no-deps
+
+      - name: Soğuk başlangıç benchmark (bütçe kontrolü)
+        run: xvfb-run -a python scripts/benchmark_cold_start.py --runs 3 --json-out cold_start_result.json
+
   test:
     name: test (${{ matrix.os }}, py${{ matrix.python-version }})
     runs-on: ${{ matrix.os }}

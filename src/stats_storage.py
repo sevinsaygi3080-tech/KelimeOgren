@@ -35,7 +35,10 @@ class StatsStorageMixin:
         """TOML dosyası için istatistik dosyası yolunu oluştur - stats/ klasöründe"""
         # Stats klasörünü oluştur (varsa hata vermez)
         stats_dir = data_path("stats")
-        os.makedirs(stats_dir, exist_ok=True)
+        try:
+            os.makedirs(stats_dir, exist_ok=True)
+        except OSError as e:
+            logger.warning(f"İstatistik klasörü oluşturulamadı: {e}")
 
         if not toml_file:
             # Varsayılan global stats - artık stats/ klasöründe
@@ -66,7 +69,7 @@ class StatsStorageMixin:
                 data = tomllib.load(f)
             # [meta] section'ındaki unique_id'yi oku
             return _unique_id_from_data(data)
-        except (tomllib.TOMLDecodeError, OSError, KeyError, TypeError) as e:
+        except (OSError, ValueError, KeyError, TypeError) as e:
             logger.debug(f"unique_id okuma hatası: {e}")
             return None
 
@@ -131,7 +134,7 @@ class StatsStorageMixin:
 
             logger.info(f"✅ TOML dosyasına unique_id eklendi: {unique_id} -> {toml_file}")
             return unique_id
-        except (OSError, tomllib.TOMLDecodeError) as e:
+        except (OSError, ValueError) as e:
             logger.warning(f"unique_id ekleme hatası: {e}")
             return None
 
@@ -142,15 +145,19 @@ class StatsStorageMixin:
                 return {}
             with open(self.stats_file, 'rb') as f:
                 toml_data = tomllib.load(f)
-        except (OSError, tomllib.TOMLDecodeError, ValueError, TypeError) as e:
+        except (OSError, ValueError, TypeError) as e:
             logger.warning(f"İstatistik yükleme hatası: {e}")
             return {}
 
         # TOML'dan stats formatına çevir
         stats = {key: toml_data[key] for key in _RESERVED_KEYS if key in toml_data}
         # session_words TOML'dan yüklenmez - her oturumda sıfırdan başlar (STATS-5)
-        for word, data in toml_data.get('words', {}).items():
-            if word != 'session_words':
+        words = toml_data.get('words', {})
+        if not isinstance(words, dict):
+            logger.warning(f"Bozuk istatistik dosyası (words bölümü): {self.stats_file}")
+            words = {}
+        for word, data in words.items():
+            if word != 'session_words' and isinstance(data, dict):
                 stats[word] = data
 
         logger.info(f"✅ İstatistik yüklendi (TOML): {self.stats_file}")

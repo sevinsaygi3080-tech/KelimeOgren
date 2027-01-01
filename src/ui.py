@@ -5,11 +5,8 @@ import tkinter as tk
 from tkinter import messagebox
 
 from .advanced_features import AdvancedFeaturesWindow, build_paragraph_context_ui
-from .backup_manager import BackupManager
+from .boot_sequence import PHASE_INIT, PHASE_RUN, run_boot_sequence
 from .common import logger
-from .data_loader import WordDataLoader
-from .explanation_viewer import WordExplanationViewer
-from .learning_stats import LearningStats
 from .logic import build_personalization_report, first_entry_text
 from .tts import TTSManager
 from .ui_analysis import UiAnalysisMixin
@@ -57,43 +54,13 @@ class MainApp(
         self.root.report_callback_exception = _tk_callback_exception
 
         self.root.title("Kelime Öğrenme Uygulaması")
-        # Açılışta kayıtlı pencere/tema ayarlarını uygula.
-        settings = self.load_ui_settings()
-        self.dark_mode = bool(settings.get("dark_mode", False))
-        saved_state = settings.get("window_state")
-        saved_geometry = settings.get("window_geometry")
-        try:
-            if saved_state == "zoomed":
-                self.root.state("zoomed")
-            elif saved_geometry:
-                self.root.geometry(saved_geometry)
-            else:
-                self.root.state("zoomed")
-        except tk.TclError:
-            sw = self.root.winfo_screenwidth()
-            sh = self.root.winfo_screenheight()
-            self.root.geometry(f"{sw}x{sh}+0+0")
-        self.data_loader = WordDataLoader()
         self.entries = []
+        self.last_file_path = None
         self._offline_translator = None
         self._offline_translation_window = None
         self._offline_translator_lock = threading.Lock()
-        self.explanation_viewer = WordExplanationViewer(self.root, data_loader=self.data_loader)
-        self.explanation_viewer.set_ai_assistant(self.data_loader.ai_assistant)
-        self.last_file_path = self.load_last_file_path()
-        # ✅ YENİ: Öğrenme İstatistikleri
-        # STATS-FIX: Dosya bazlı istatistik takibi - son dosya varsa kullan
-        self.learning_stats = LearningStats(current_toml_file=None)  # Başlangıçta None, set_current_toml_file ile ayarla
-        self.root.learning_stats = self.learning_stats  # Assign to root for cross-session access
-        self.backup_manager = BackupManager()
-        # STATS-FIX: Başlangıçta doğru istatistik dosyasını yükle
-        if self.last_file_path:
-            self.learning_stats.set_current_toml_file(self.last_file_path)
-        self.create_main_interface()
-        self.apply_theme()  # Kayıtlı temayı ana widget'lara uygula
-        self.show_onboarding_if_needed()  # ✅ İlk çalıştırma rehberi
-        self.setup_keyboard_shortcuts()  # ✅ YENİ: Kısayol tuşları
-        self.setup_auto_backup()  # ✅ YENİ: Otomatik yedekleme
+        # Açılış adımları tek bir sırada: ayarlar, veri, istatistik, yedek, arayüz.
+        run_boot_sequence(self, PHASE_INIT)
 
 
     def on_closing(self):
@@ -142,19 +109,7 @@ class MainApp(
 
 
     def run(self):
-        try:
-            from .update_checker import rollback_did_occur, startup_health_check
-
-            startup_health_check()
-            if rollback_did_occur():
-                try:
-                    messagebox.showinfo(
-                        "Güncelleme",
-                        "Güncelleme başarısız oldu; önceki sürüme dönüldü.",
-                    )
-                except Exception:  # nosec B110
-                    pass  # ignore intentionally
-        except Exception as exc:
-            logger.error("Başlatma anı sağlık kontrolü hatası: %s", exc)
+        # Çalışma anı adımları: sağlık kontrolü, sonra otomatik dosya yükleme.
+        run_boot_sequence(self, PHASE_RUN)
         self.root.mainloop()
 

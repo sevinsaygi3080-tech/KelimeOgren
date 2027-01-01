@@ -1,9 +1,6 @@
-"""Kelime Öğren - TOML dosya yükleme, doğrulama ve onarım (mixin)."""
+"""Kelime Öğren - TOML dosya yükleme ve doğrulama (mixin)."""
 
-import shutil
-import time
-
-import tomllib as tomli
+import tomllib
 
 from .common import logger
 
@@ -62,63 +59,17 @@ class TomlLoadingMixin:
                 logger.warning(f"Section başlığı 's_' ile başlamıyor: {check_key}")
 
             return False
-        except (OSError, PermissionError, tomli.TOMLDecodeError, ValueError) as e:
+        except (OSError, ValueError) as e:
             logger.error(f"Dosya format kontrol hatası ({file_path}): {e}")
             return False
 
     def _load_toml_safe(self, filepath: str):
-        """TOML dosyasını yükler (Python 3.11+ stdlib tomllib)."""
+        """TOML dosyasını yükler. Bozuk dosyayı değiştirmez, None döndürür."""
         try:
-            import tomllib
             with open(filepath, 'rb') as f:
                 return tomllib.load(f)
-        except tomllib.TOMLDecodeError as e:
+        except ValueError as e:
             logger.error(f"tomllib parse hatası ({filepath}): {e}")
-            self._repair_toml_file(filepath)
-            return None
         except OSError as e:
             logger.error(f"tomllib dosya okuma hatası ({filepath}): {e}")
-            return None
-        except ValueError as e:
-            logger.error(f"tomllib parse hatası ({filepath}): {e}", exc_info=True)
-            self._repair_toml_file(filepath)
-            return None
-
-        # 2. Üçüncü parti toml paketi (pip install toml)
-        try:
-            import toml
-            with open(filepath, 'r', encoding='utf-8') as f:
-                return toml.load(f)
-        except ImportError:
-            logger.error(
-                "❌ TOML kütüphanesi bulunamadı.\n"
-                "   Python 3.11+: tomllib otomatik gelir.\n"
-                "   Eski Python : pip install toml"
-            )
-        except OSError as e:
-            logger.error(f"toml dosya okuma hatası ({filepath}): {e}")
-            return None
-        except (tomli.TOMLDecodeError, ValueError) as e:
-            logger.error(f"toml parse hatası ({filepath}): {e}")
-            self._repair_toml_file(filepath)
-
         return None
-
-    def _repair_toml_file(self, filepath: str):
-        """Bozuk TOML dosyasını yedekle ve yenisini oluştur"""
-        try:
-            timestamp = time.strftime("%Y%m%d_%H%M%S")
-            backup_path = filepath + f".bozuk_{timestamp}"
-            shutil.copy2(filepath, backup_path)
-            logger.info(f"Bozuk dosya yedeklendi: {backup_path}")
-
-            # Boş geçerli TOML oluştur
-            with open(filepath, 'w', encoding='utf-8') as f:
-                f.write("# Kelime Öğrenme - Cümle Analizleri\n")
-                f.write("# Format: TOML\n")
-                f.write(f"# Yeniden oluşturuldu: {timestamp}\n")
-
-            logger.info(f"✅ kelimeler.toml sıfırlandı")
-
-        except OSError as e:
-            logger.error(f"TOML onarım hatası: {e}")

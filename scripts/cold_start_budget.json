@@ -1,0 +1,4 @@
+{
+  "max_total_ms": 10000,
+  "max_load_ms": 600
+}
