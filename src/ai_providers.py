@@ -41,6 +41,7 @@ class AIAssistant(
         self.provider = self.client_preference
         self.last_provider_used = ""
         self.last_request_fallback = False
+        self._response_cache = {}
 
         self.active_client_for_last_request = None
 
