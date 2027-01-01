@@ -1,4 +1,12 @@
+import random
 import pytest
+
+random.seed(0)
+try:
+    import numpy as np
+    np.random.seed(0)
+except Exception:
+    pass
 
 
 @pytest.fixture(autouse=True)
