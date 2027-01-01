@@ -58,14 +58,30 @@ class UiBackupMixin:
                 "window_geometry": self.root.geometry(),
             }
             path = data_path("ui_settings.toml")
+            import tempfile
+            fd, tmp_path = tempfile.mkstemp(
+                dir=os.path.dirname(path) or ".", suffix=".tmp"
+            )
             try:
-                import tomli_w
-                with open(path, "wb") as f:
-                    tomli_w.dump(settings, f)
-            except ImportError:
-                with open(path, "w", encoding="utf-8") as f:
-                    for key, value in settings.items():
-                        f.write(f"{key} = {json.dumps(value, ensure_ascii=False)}\n")
+                try:
+                    import tomli_w
+                    with os.fdopen(fd, "wb") as f:
+                        tomli_w.dump(settings, f)
+                        f.flush()
+                        os.fsync(f.fileno())
+                except ImportError:
+                    with os.fdopen(fd, "w", encoding="utf-8") as f:
+                        for key, value in settings.items():
+                            f.write(f"{key} = {json.dumps(value, ensure_ascii=False)}\n")
+                        f.flush()
+                        os.fsync(f.fileno())
+                os.replace(tmp_path, path)
+            except Exception:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+                raise
         except Exception as e:
             logger.error(f"UI ayarları kaydedilemedi: {e}")
 
