@@ -28,7 +28,8 @@ class UiLayoutMixin:
         canvas.configure(yscrollcommand=v_scroll.set)
         v_scroll.pack(side="right", fill="y")
         canvas.pack(side="left", fill="both", expand=True)
-        scrollable_frame = tk.Frame(canvas, bg="#e8f4fd")
+        self.scrollable_frame = tk.Frame(canvas, bg="#e8f4fd")
+        scrollable_frame = self.scrollable_frame
         canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
         def on_frame_configure(event):
             canvas.configure(scrollregion=canvas.bbox("all"))
@@ -166,6 +167,7 @@ class UiLayoutMixin:
         settings_menu = tk.Menu(menubar, tearoff=0)
         settings_menu.add_command(label="API Key Ayarla", command=self.set_api_key)
         settings_menu.add_command(label="Sağlayıcı Değiştir", command=self.switch_ai_provider)
+        settings_menu.add_command(label="Yüksek Kontrast", command=self.toggle_high_contrast)
         settings_menu.add_command(label="Tema: Açık/Koyu", command=self.toggle_theme)
         menubar.add_cascade(label="Ayarlar", menu=settings_menu)
 
@@ -368,6 +370,23 @@ class UiLayoutMixin:
         self.dark_mode = not getattr(self, "dark_mode", False)
         self.apply_theme()
         self.save_ui_settings()
+
+    def toggle_high_contrast(self):
+        """Yüksek kontrast modunu aç/kapat (ana pencere)."""
+        enabled = not getattr(self, "high_contrast", False)
+        self.high_contrast = enabled
+        if enabled:
+            bg, fg = "#000000", "#ffffff"
+        else:
+            bg, fg = "#e8f4fd", "#2c3e50"
+        self.root.configure(bg=bg)
+        if hasattr(self, "scrollable_frame"):
+            self.scrollable_frame.configure(bg=bg)
+        try:
+            with open(os.path.join(os.path.expanduser("~"), ".kelimeogren_contrast"), "w", encoding="utf-8") as f:
+                f.write("1" if enabled else "0")
+        except OSError:
+            pass
 
     def show_debug(self):
         if not self.entries:
