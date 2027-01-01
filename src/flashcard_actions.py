@@ -6,9 +6,22 @@ from tkinter import messagebox
 
 from .common import logger, screen_wraplength
 from .stuck_signal import evaluate_stuck_signal
+from .answer_outcome import classify_answer
+from .decision_record import make_decision_record
 
 
 class FlashcardActionsMixin:
+    def _record_answer_outcome(self, entry, outcome, evidence):
+        return make_decision_record(
+            entity=f"word:{getattr(entry, 'english', '') or ''}",
+            before_state="question_shown",
+            event="answer_checked",
+            after_state=outcome.status,
+            status="yes" if outcome.status == "correct" else ("unknown" if outcome.status == "unknown" else "no"),
+            reason_code=outcome.reason_code,
+            evidence=evidence,
+        )
+
     def generate_multiple_choice_options(self, correct_answer) -> list:
         # HATA-O27: correct_answer normalize et (case-insensitive karşılaştırma için)
         correct_answer_lower = correct_answer.lower().strip() if correct_answer else ""
@@ -162,6 +175,9 @@ class FlashcardActionsMixin:
         selected_norm = ' '.join(selected.strip().lower().split())
         turkish_norm = ' '.join(turkish_answer.strip().lower().split())
         is_correct = selected_norm == turkish_norm
+        outcome = classify_answer(is_correct)
+        self.last_answer_outcome = outcome
+        self.last_answer_record = self._record_answer_outcome(entry, outcome, "multiple_choice")
         # ✅ İstatistik güncelleme
         if hasattr(self, 'learning_stats'):
             self.learning_stats.update_word_progress(entry.english if hasattr(entry, 'english') else "", is_correct)
@@ -195,6 +211,9 @@ class FlashcardActionsMixin:
         turkish = getattr(entry, 'turkish', None) or ""
         correct_answer = ' '.join(turkish.strip().lower().split())
         is_correct = user_guess == correct_answer and correct_answer != ""
+        outcome = classify_answer(is_correct)
+        self.last_answer_outcome = outcome
+        self.last_answer_record = self._record_answer_outcome(entry, outcome, "guess")
         # ✅ İstatistik güncelleme
         if hasattr(self, 'learning_stats'):
             self.learning_stats.update_word_progress(entry.english if hasattr(entry, 'english') else "", is_correct)
