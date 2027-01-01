@@ -73,7 +73,11 @@ class AIRequestMixin:
         temperature = temperature if temperature is not None else self.temperature
 
         cache_key = (requested_provider, prompt, max_tokens, temperature, system or "")
-        cached = self._response_cache.get(cache_key)
+        cache = getattr(self, "_response_cache", None)
+        if cache is None:
+            cache = {}
+            self._response_cache = cache
+        cached = cache.get(cache_key)
         if cached is not None:
             return cached
 
@@ -119,9 +123,9 @@ class AIRequestMixin:
             if response and str(response).strip():
                 self.last_provider_used = provider
                 self.last_request_fallback = provider != initial_provider
-                self._response_cache[cache_key] = response
-                if len(self._response_cache) > 256:
-                    self._response_cache.pop(next(iter(self._response_cache)))
+                cache[cache_key] = response
+                if len(cache) > 256:
+                    cache.pop(next(iter(cache)))
                 return response
 
             last_error = f"❌ {provider.upper()} yanıt alınamadı."
