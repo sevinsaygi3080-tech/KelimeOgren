@@ -11,6 +11,19 @@ def test_mastery_breakdown_separates_observed_computed_assumed():
     assert b.assumed["weak_threshold"] == 60
 
 
+def test_get_mastery_breakdown_wires_into_stats_summary():
+    from src.learning_stats import LearningStats
+
+    stats = object.__new__(LearningStats)
+    stats.stats = {"elma": {"correct": 2, "total": 4, "last_practice": "2027-01-01"}}
+
+    breakdown = stats.get_mastery_breakdown("elma")
+
+    assert breakdown is not None
+    assert breakdown.observed == {"correct": 2, "total": 4}
+    assert breakdown.computed["mastery"] == 50.0
+
+
 def test_mastery_breakdown_zero_total():
     b = mastery_breakdown(correct=0, total=0)
     assert b.observed == {"correct": 0, "total": 0}
