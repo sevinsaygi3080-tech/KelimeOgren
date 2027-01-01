@@ -6,7 +6,6 @@ from tkinter import messagebox
 
 from .common import logger, screen_wraplength
 from .stuck_signal import evaluate_stuck_signal
-from .decision_record import make_decision_record
 
 
 class FlashcardActionsMixin:
@@ -163,15 +162,6 @@ class FlashcardActionsMixin:
         selected_norm = ' '.join(selected.strip().lower().split())
         turkish_norm = ' '.join(turkish_answer.strip().lower().split())
         is_correct = selected_norm == turkish_norm
-        self.last_answer_record = make_decision_record(
-            entity=f"word:{getattr(entry, 'english', '') or ''}",
-            before_state="question_shown",
-            event="answer_checked",
-            after_state="correct" if is_correct else "wrong",
-            status="yes" if is_correct else "no",
-            reason_code="answered_correct" if is_correct else "answered_wrong",
-            evidence="multiple_choice",
-        )
         # ✅ İstatistik güncelleme
         if hasattr(self, 'learning_stats'):
             self.learning_stats.update_word_progress(entry.english if hasattr(entry, 'english') else "", is_correct)
@@ -205,15 +195,6 @@ class FlashcardActionsMixin:
         turkish = getattr(entry, 'turkish', None) or ""
         correct_answer = ' '.join(turkish.strip().lower().split())
         is_correct = user_guess == correct_answer and correct_answer != ""
-        self.last_answer_record = make_decision_record(
-            entity=f"word:{getattr(entry, 'english', '') or ''}",
-            before_state="question_shown",
-            event="answer_checked",
-            after_state="correct" if is_correct else "wrong",
-            status="yes" if is_correct else "no",
-            reason_code="answered_correct" if is_correct else "answered_wrong",
-            evidence="guess",
-        )
         # ✅ İstatistik güncelleme
         if hasattr(self, 'learning_stats'):
             self.learning_stats.update_word_progress(entry.english if hasattr(entry, 'english') else "", is_correct)
@@ -263,9 +244,7 @@ class FlashcardActionsMixin:
                 result_text += ", ".join(weak_words[:8])
                 if len(weak_words) > 8:
                     result_text += f" ... ve {len(weak_words) - 8} kelime daha"
-        record = getattr(self, 'last_answer_record', None)
-        if record is not None and record.after_state == "wrong":
-            result_text += "\nSon cevap: yanlış."
+
         messagebox.showinfo("Sonuç", result_text)
         
         # BACKUP-1: Oturum sonunda otomatik yedekleme

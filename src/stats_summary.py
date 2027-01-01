@@ -2,24 +2,18 @@
 
 from .common import WORDFREQ_AVAILABLE, logger, zipf_frequency
 from .stats_storage import _STATS_RESERVED_KEYS
-from .score_breakdown import mastery_breakdown
 
 
 class StatsSummaryMixin:
     def get_mastery_level(self, word) -> float:
-        breakdown = self.get_mastery_breakdown(word)
-        if not breakdown:
-            return 0
-        return float(breakdown.computed.get('mastery', 0))
-
-    def get_mastery_breakdown(self, word):
-        """Kelimenin ustalık skorunu gözlem/hesap/varsayım olarak döndürür."""
         if not word or word in _STATS_RESERVED_KEYS:
-            return None
+            return 0
+        # STATS-3 FIX: Tip kontrolü - dict olmayan değerler için (örn: _streak integer)
         if word not in self.stats or not isinstance(self.stats[word], dict):
-            return None
-        stats = self.stats[word]
-        return mastery_breakdown(stats.get('correct', 0), stats.get('total', 0))
+            return 0
+        if self.stats[word].get('total', 0) == 0:
+            return 0
+        return (self.stats[word]['correct'] / self.stats[word]['total']) * 100
 
     def get_weak_words(self, threshold=60) -> list:
         # STATS-3 FIX: Sadece dict tipindeki kelime istatistiklerini kontrol et
