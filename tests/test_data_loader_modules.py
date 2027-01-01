@@ -123,3 +123,27 @@ class TestTomlReadCache(unittest.TestCase):
             self.assertEqual(loader._toml_read_cache[2], os.path.getsize(path))
         finally:
             os.unlink(path)
+
+
+class TestTomlReadCacheReuse(unittest.TestCase):
+    def test_cache_reuses_data_when_path_mtime_size_unchanged(self):
+        loader = object.__new__(WordDataLoader)
+        with tempfile.NamedTemporaryFile("w", delete=False, encoding="utf-8", suffix=".toml") as f:
+            f.write("value = 1\n")
+            path = f.name
+        try:
+            first = loader._read_toml_data(path)
+            self.assertEqual(first["value"], 1)
+            cached_mtime = os.path.getmtime(path)
+
+            # Rewrite with different content but the same byte size and mtime.
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("value = 2\n")
+            os.utime(path, (cached_mtime, cached_mtime))
+
+            second = loader._read_toml_data(path)
+            # Cached (stale) data is reused because key is unchanged.
+            self.assertIs(second, first)
+            self.assertEqual(second["value"], 1)
+        finally:
+            os.unlink(path)
