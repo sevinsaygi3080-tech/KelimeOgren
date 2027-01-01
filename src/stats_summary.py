@@ -7,14 +7,10 @@ from .score_breakdown import mastery_breakdown
 
 class StatsSummaryMixin:
     def get_mastery_level(self, word) -> float:
-        if not word or word in _STATS_RESERVED_KEYS:
+        breakdown = self.get_mastery_breakdown(word)
+        if not breakdown:
             return 0
-        # STATS-3 FIX: Tip kontrolü - dict olmayan değerler için (örn: _streak integer)
-        if word not in self.stats or not isinstance(self.stats[word], dict):
-            return 0
-        if self.stats[word].get('total', 0) == 0:
-            return 0
-        return (self.stats[word]['correct'] / self.stats[word]['total']) * 100
+        return float(breakdown.computed.get('mastery', 0))
 
     def get_mastery_breakdown(self, word):
         """Kelimenin ustalık skorunu gözlem/hesap/varsayım olarak döndürür."""
