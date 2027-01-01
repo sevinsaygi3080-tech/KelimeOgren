@@ -150,7 +150,7 @@ class FileOpsMixin:
             try:
                 self.last_file_path = file_path
 
-                new_entries = self.parse_kelimeler_toml_native(file_path)
+                new_entries = self._parse_kelimeler_toml_with_retry(file_path)
 
                 if not new_entries:
                     with open(file_path, 'r', encoding='utf-8') as f:
@@ -189,6 +189,22 @@ class FileOpsMixin:
     AUTO_LOAD_LOCK_RETRY_ATTEMPTS = 3
     AUTO_LOAD_LOCK_RETRY_DELAY = 0.2
 
+    def _parse_kelimeler_toml_with_retry(self, filepath):
+        """Geçici kilit hatalarında yeniden dener, son hatayı yükseltir."""
+        for attempt in range(1, self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS + 1):
+            try:
+                return self.parse_kelimeler_toml_native(filepath)
+            except OSError as e:
+                if not _is_lock_error(e) or attempt == self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS:
+                    raise
+                logger.warning(
+                    "Otomatik yükleme denemesi %s/%s başarısız, tekrar denenecek: %s",
+                    attempt,
+                    self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS,
+                    e,
+                )
+                time.sleep(self.AUTO_LOAD_LOCK_RETRY_DELAY)
+
     def load_file_automatically(self) -> bool:
         """Kelime dosyasını otomatik yükler.
 
@@ -203,38 +219,29 @@ class FileOpsMixin:
             return False
         logger.info(f"📁 Otomatik dosya yükleme: {filepath}")
 
-        for attempt in range(1, self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS + 1):
-            try:
-                entries = self.parse_kelimeler_toml_native(filepath)
+        try:
+            entries = self._parse_kelimeler_toml_with_retry(filepath)
+            if not entries:
+                with open(filepath, "r", encoding="utf-8") as f:
+                    content = f.read()
+                entries = self.parse_toml_content_universal(content)
                 if not entries:
-                    with open(filepath, "r", encoding="utf-8") as f:
-                        content = f.read()
-                    entries = self.parse_toml_content_universal(content)
-                    if not entries:
-                        try:
-                            tomli.loads(content)
-                        except tomli.TOMLDecodeError as e:
-                            self.auto_load_status = AUTO_LOAD_PARSE_ERROR
-                            self.auto_load_error = str(e)
-                        else:
-                            self.auto_load_status = AUTO_LOAD_EMPTY
-                        return False
-                self.entries = entries
-                self.save_recent_file(filepath)
-                return True
-            except OSError as e:
-                if not _is_lock_error(e) or attempt == self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS:
-                    self.auto_load_status = AUTO_LOAD_READ_ERROR
-                    self.auto_load_error = str(e)
+                    try:
+                        tomli.loads(content)
+                    except tomli.TOMLDecodeError as e:
+                        self.auto_load_status = AUTO_LOAD_PARSE_ERROR
+                        self.auto_load_error = str(e)
+                    else:
+                        self.auto_load_status = AUTO_LOAD_EMPTY
                     return False
-                logger.warning(
-                    "Otomatik yükleme denemesi %s/%s başarısız, tekrar denenecek: %s",
-                    attempt,
-                    self.AUTO_LOAD_LOCK_RETRY_ATTEMPTS,
-                    e,
-                )
-                time.sleep(self.AUTO_LOAD_LOCK_RETRY_DELAY)
-            except ValueError as e:
-                self.auto_load_status = AUTO_LOAD_PARSE_ERROR
-                self.auto_load_error = str(e)
-                return False
+            self.entries = entries
+            self.save_recent_file(filepath)
+            return True
+        except OSError as e:
+            self.auto_load_status = AUTO_LOAD_READ_ERROR
+            self.auto_load_error = str(e)
+            return False
+        except ValueError as e:
+            self.auto_load_status = AUTO_LOAD_PARSE_ERROR
+            self.auto_load_error = str(e)
+            return False
