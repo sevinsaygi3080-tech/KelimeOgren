@@ -3,19 +3,12 @@
 import random
 import re
 
-from .common import logger
+from .common import WORDFREQ_AVAILABLE, logger, zipf_frequency
 from .prompts_v99 import (
     PARAGRAPH_CONTEXT_SYSTEM_PROMPT,
     SYSTEM_PROMPT,
     build_paragraph_context_prompt,
 )
-
-try:
-    from wordfreq import zipf_frequency
-    WORDFREQ_AVAILABLE = True
-except ImportError:
-    zipf_frequency = None
-    WORDFREQ_AVAILABLE = False
 
 
 class AITaskMixin:

@@ -1,13 +1,7 @@
 """Telaffuz yardımcıları (mixin)."""
 
-try:
-    from wordfreq import zipf_frequency
-    WORDFREQ_AVAILABLE = True
-except ImportError:
-    zipf_frequency = None
-    WORDFREQ_AVAILABLE = False
-
 from .analysis import _spacy_helper
+from .common import WORDFREQ_AVAILABLE, zipf_frequency
 
 
 class PronunciationMixin:

@@ -1,14 +1,7 @@
 """Kelime Öğren - ustalık, CEFR seviyesi ve istatistik özeti (mixin)."""
 
-from .common import logger
+from .common import WORDFREQ_AVAILABLE, logger, zipf_frequency
 from .stats_storage import _STATS_RESERVED_KEYS
-
-try:
-    from wordfreq import zipf_frequency
-    WORDFREQ_AVAILABLE = True
-except ImportError:
-    zipf_frequency = None
-    WORDFREQ_AVAILABLE = False
 
 
 class StatsSummaryMixin:

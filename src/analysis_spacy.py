@@ -1,18 +1,11 @@
 """Kelime Öğren - spaCy çözümleme yardımcısı."""
 
+import importlib.util
 import threading
-
-try:
-    import spacy
-    SPACY_AVAILABLE = True
-except ImportError:
-    spacy = None
-    SPACY_AVAILABLE = False
 
 from .common import logger
 
-if SPACY_AVAILABLE:
-    logger.info("✅ spaCy kütüphanesi yüklendi")
+SPACY_AVAILABLE = importlib.util.find_spec("spacy") is not None
 
 _WORD_STRIP_CHARS = '.,!?;:"\'()[]{}'
 _FALLBACK_STOP_WORDS = frozenset({
@@ -56,7 +49,9 @@ class SpacyHelper:
 
             self._load_attempted = True
 
-            if not SPACY_AVAILABLE:
+            try:
+                import spacy
+            except ImportError:
                 return False
 
             for model_name in (

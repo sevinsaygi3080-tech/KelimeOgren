@@ -8,6 +8,8 @@ Modüller:
 - tk_scroll: Tkinter canvas mousewheel bağlaması
 """
 
+import importlib.util
+
 from .data_paths import (
     DATA_DIR,
     USER_DIR,
@@ -30,6 +32,17 @@ from .zeyrek_utils import (
 )
 
 
+WORDFREQ_AVAILABLE = importlib.util.find_spec("wordfreq") is not None
+
+
+def zipf_frequency(word: str, language: str) -> float:
+    """wordfreq paketini yalnızca ilk kullanımda yükler."""
+    if not WORDFREQ_AVAILABLE:
+        return 0.0
+    from wordfreq import zipf_frequency as _zipf_frequency
+    return _zipf_frequency(word, language)
+
+
 def fit_window_to_screen(window, width: int, height: int) -> None:
     """Pencereyi ekrana sığacak biçimde boyutlandırır ve ortalar."""
     screen_w = window.winfo_screenwidth()
@@ -48,6 +61,7 @@ def screen_wraplength(window, desired: int) -> int:
 __all__ = [
     "DATA_DIR",
     "USER_DIR",
+    "WORDFREQ_AVAILABLE",
     "ZEYREK_AVAILABLE",
     "_get_zeyrek_analyzer",
     "_has_tr_suffix",
@@ -65,4 +79,5 @@ __all__ = [
     "screen_wraplength",
     "logger",
     "setup_logger",
+    "zipf_frequency",
 ]

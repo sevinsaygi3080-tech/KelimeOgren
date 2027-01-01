@@ -1,43 +1,18 @@
 """Kelime Öğren - AI sağlayıcı istemci başlatma (mixin)."""
 
+import importlib.util
+
 from .common import logger
 
-# Opsiyonel AI kütüphaneleri
-try:
-    from groq import Groq as GroqClient
-    GROQ_AVAILABLE = True
-    logger.info("✅ Groq kütüphanesi yüklendi")
-except ImportError:
-    GroqClient = None
-    GROQ_AVAILABLE = False
-    logger.warning("⚠️ Groq kütüphanesi yüklenemedi. 'pip install groq' ile yükleyin.")
-
-try:
-    from openai import OpenAI as NimClient
-    NIM_AVAILABLE = True
-    logger.info("✅ OpenAI (NVIDIA NIM) kütüphanesi yüklendi")
-except ImportError:
-    NimClient = None
-    NIM_AVAILABLE = False
-    logger.warning("⚠️ OpenAI kütüphanesi bulunamadı. 'pip install openai' ile yükleyin.")
+# Opsiyonel AI kütüphaneleri ilk kullanımda içe aktarılır.
+OLLAMA_LIB_AVAILABLE = importlib.util.find_spec("ollama") is not None
 
 try:
     import cohere
     COHERE_AVAILABLE = True
-    logger.info("✅ Cohere kütüphanesi yüklendi")
 except ImportError:
     cohere = None
     COHERE_AVAILABLE = False
-    logger.warning("⚠️ Cohere kütüphanesi yüklenemedi. 'pip install cohere' ile yükleyin.")
-
-try:
-    from ollama import Client as OllamaClient
-    OLLAMA_LIB_AVAILABLE = True
-    logger.info("✅ Ollama Python kütüphanesi yüklendi")
-except ImportError:
-    OllamaClient = None
-    OLLAMA_LIB_AVAILABLE = False
-    logger.warning("⚠️ Ollama Python kütüphanesi bulunamadı. 'pip install ollama' ile yükleyin.")
 
 
 class ProviderClientInitMixin:
@@ -46,13 +21,12 @@ class ProviderClientInitMixin:
             if not self.groq_api_key:
                 logger.warning("⚠️ Groq API key tanımlanmamış")
                 return
-            if not GROQ_AVAILABLE:
-                logger.warning("⚠️ Groq kütüphanesi yüklü değil")
-                return
 
             cleaned_key = self.groq_api_key.strip()
             if len(cleaned_key) < 30:
                 logger.warning(f"⚠️ Groq key çok kısa: {len(cleaned_key)} karakter")
+
+            from groq import Groq as GroqClient
 
             self.groq_client = GroqClient(api_key=cleaned_key)
             logger.info(f"✅ Groq client hazır - Model: {self.groq_model}")
@@ -85,15 +59,14 @@ class ProviderClientInitMixin:
             if not self.nim_api_key:
                 logger.warning("⚠️ NVIDIA NIM API key tanımlanmamış")
                 return
-            if not NIM_AVAILABLE:
-                logger.warning("⚠️ OpenAI kütüphanesi yüklü değil")
-                return
 
             cleaned_key = self.nim_api_key.strip()
             if len(cleaned_key) < 10:
                 logger.warning(f"⚠️ NIM key çok kısa: {len(cleaned_key)} karakter")
 
             # NVIDIA NIM, OpenAI uyumlu endpoint kullanır
+            from openai import OpenAI as NimClient
+
             self.nim_client = NimClient(
                 api_key=cleaned_key,
                 base_url="https://integrate.api.nvidia.com/v1",
@@ -110,7 +83,9 @@ class ProviderClientInitMixin:
                 logger.warning("⚠️ Ollama API key tanımlanmamış")
                 return
 
-            if OLLAMA_LIB_AVAILABLE and OllamaClient:
+            if OLLAMA_LIB_AVAILABLE:
+                from ollama import Client as OllamaClient
+
                 self.ollama_client = OllamaClient(
                     host="https://ollama.com",
                     headers={"Authorization": "Bearer " + self.ollama_api_key},

@@ -2,17 +2,11 @@
 
 import os
 
-try:
-    from wordfreq import zipf_frequency
-    WORDFREQ_AVAILABLE = True
-except ImportError:
-    zipf_frequency = None
-    WORDFREQ_AVAILABLE = False
-    print("wordfreq kutuphanesi bulunamadi. CEFR seviyesi belirleme devre disi.")
-
 from .common import (
+    WORDFREQ_AVAILABLE,
     data_path,
     logger,
+    zipf_frequency,
 )
 
 
