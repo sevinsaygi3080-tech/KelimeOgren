@@ -13,6 +13,7 @@ from tkinter import messagebox
 
 from .backup_manager import BackupManager
 from .common import logger
+from .feature_flags import is_feature_enabled
 from .data_loader import WordDataLoader
 from .explanation_viewer import WordExplanationViewer
 from .learning_stats import LearningStats
@@ -87,17 +88,21 @@ def _setup_stats(app):
 
 def _setup_backup(app):
     app.backup_manager = BackupManager()
-    app.setup_auto_backup()
+    if is_feature_enabled("auto_backup"):
+        app.setup_auto_backup()
 
 
 def _build_ui(app):
     app.create_main_interface()
     app.apply_theme()
-    app.show_onboarding_if_needed()
+    if is_feature_enabled("onboarding"):
+        app.show_onboarding_if_needed()
     app.setup_keyboard_shortcuts()
 
 
 def _check_startup_health(app):
+    if not is_feature_enabled("startup_health"):
+        return
     from .update_checker import rollback_did_occur, startup_health_check
 
     startup_health_check()
@@ -109,6 +114,8 @@ def _check_startup_health(app):
 
 
 def _schedule_auto_load(app):
+    if not is_feature_enabled("auto_load"):
+        return
     app.schedule_startup_load()
 
 
