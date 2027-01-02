@@ -23,6 +23,45 @@ def _clean_line(line):
     return line.replace("**", "").strip()
 
 
+_QUOTED_WORD_RE = re.compile(r"['\"‘’]([A-Za-z][A-Za-z'-]{1,})['\"‘’]")
+
+
+def _clean_quiz_lookup(value):
+    return re.sub(r"[^a-z'-]", "", str(value or "").strip().lower())
+
+
+def infer_quiz_word(question, correct_text="", current_words=None) -> str:
+    """Quiz sorusunun hedef İngilizce kelimesini soru ve doğru cevaptan çıkarır."""
+    text = _clean_line(str(question or ""))
+    word_map = {}
+    for word in current_words or []:
+        key = _clean_quiz_lookup(word)
+        if len(key) >= 2:
+            word_map[key] = str(word).strip()
+    quoted = [
+        _clean_quiz_lookup(match.group(1))
+        for match in _QUOTED_WORD_RE.finditer(text)
+    ]
+    for token in quoted:
+        if token in word_map:
+            return word_map[token]
+    correct_key = _clean_quiz_lookup(correct_text)
+    if correct_key in word_map:
+        return word_map[correct_key]
+    lower_text = text.lower()
+    best = None
+    for key, original in word_map.items():
+        if re.search(r"(?<![a-z'-])" + re.escape(key) + r"(?![a-z'-])", lower_text):
+            if best is None or len(key) > len(best[0]):
+                best = (key, original)
+    if best:
+        return best[1]
+    for token in quoted:
+        if len(token) >= 2:
+            return token
+    return ""
+
+
 def _parse_block(block):
     question_lines = []
     options = {}
@@ -121,6 +160,7 @@ def save_quiz_wrong_answers(entries):
                 break
         data[key] = {
             "timestamp": timestamp,
+            "word": entry.get("word", ""),
             "question": entry.get("question", ""),
             "options": list(entry.get("options", [])),
             "correct_answer": entry.get("correct_answer", ""),
@@ -184,6 +224,7 @@ def load_quiz_wrong_questions():
             "options": options,
             "answer": answer,
             "explanation": entry.get("explanation", ""),
+            "word": entry.get("word", ""),
         })
     return questions
 

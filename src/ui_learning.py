@@ -78,20 +78,12 @@ class UiLearningMixin:
             messagebox.showwarning("Uyarı", "Önce bir dosya yükleyin!")
             return
         
-        if not self._has_ai_client():
-            messagebox.showwarning("Uyarı", "AI özellikleri için API key ayarlayın!")
-            return
-        
         current_words = [entry.english for entry in self.entries if hasattr(entry, 'english')]
         AdvancedFeaturesWindow(self.root, self.data_loader.ai_assistant, current_words)
 
 
     def open_paragraph_analysis(self):
-        """Paragraf bağlam analizi penceresi - dosya yüklemeden çalışır."""
-        if not self._has_ai_client():
-            messagebox.showwarning("Uyarı", "Paragraf analizi için API key ayarlayın!")
-            return
-
+        """Paragraf bağlam analizi penceresi - AI yoksa çevrimdışı modda çalışır."""
         paragraph_window = tk.Toplevel(self.root)
         paragraph_window.title("Paragraf Bağlam Analizi")
         fit_window_to_screen(paragraph_window, 760, 700)

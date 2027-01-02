@@ -12,7 +12,9 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from src.quiz_learning import (
+    infer_quiz_word,
     load_quiz_wrong_answers,
+    load_quiz_wrong_questions,
     parse_quiz_questions,
     save_quiz_wrong_answers,
 )
@@ -61,9 +63,37 @@ class TestParseQuizQuestions(unittest.TestCase):
         )
 
 
+class TestInferQuizWord(unittest.TestCase):
+    def test_finds_quoted_word_from_question(self):
+        self.assertEqual(
+            infer_quiz_word("What is the Turkish meaning of 'apple'?", "elma", ["apple", "book"]),
+            "apple",
+        )
+
+    def test_finds_correct_text_in_current_words(self):
+        self.assertEqual(
+            infer_quiz_word(
+                "Which word means 'found everywhere'?",
+                "ubiquitous",
+                ["ubiquitous", "rare"],
+            ),
+            "ubiquitous",
+        )
+
+    def test_finds_word_mentioned_in_question(self):
+        self.assertEqual(
+            infer_quiz_word("apple kelimesinin anlamı nedir?", "elma", ["apple"]),
+            "apple",
+        )
+
+    def test_returns_empty_when_no_word_matches(self):
+        self.assertEqual(infer_quiz_word("First question?", "two", ["apple"]), "")
+
+
 class TestQuizWrongAnswersSave(unittest.TestCase):
     def test_saves_and_loads_wrong_answers(self):
         entry = {
+            "word": "apple",
             "question": "First question?",
             "options": ["A) one", "B) two"],
             "correct_answer": "B",
@@ -87,6 +117,25 @@ class TestQuizWrongAnswersSave(unittest.TestCase):
         self.assertEqual(first["correct_answer"], "B")
         self.assertEqual(first["user_answer"], "A")
         self.assertEqual(first["options"], ["A) one", "B) two"])
+        self.assertEqual(first["word"], "apple")
+
+    def test_wrong_questions_keep_word_for_review(self):
+        entry = {
+            "word": "book",
+            "question": "Second question?",
+            "options": ["A) one", "B) two"],
+            "correct_answer": "B",
+            "correct_text": "two",
+            "user_answer": "A",
+            "user_text": "one",
+            "explanation": "two is correct",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("src.quiz_learning.data_path",
+                       side_effect=lambda name: os.path.join(tmp, name)):
+                save_quiz_wrong_answers([entry])
+                questions = load_quiz_wrong_questions()
+        self.assertEqual(questions[0]["word"], "book")
 
 
 if __name__ == "__main__":

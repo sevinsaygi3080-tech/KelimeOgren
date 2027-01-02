@@ -78,11 +78,13 @@ class TestProviderRouting(unittest.TestCase):
     def test_get_core_meaning_reports_missing_client(self):
         assistant = self._new_assistant("nim")
         result = assistant.get_core_meaning("river")
-        self.assertIn("client aktif değil", result)
+        self.assertIn("NVIDIA NIM", result)
+        self.assertIn("API anahtarı", result)
 
     def test_get_core_meaning_unknown_provider(self):
         assistant = self._new_assistant("gemini")
-        self.assertEqual(assistant.get_core_meaning("river"), "Desteklenmeyen sağlayıcı.")
+        result = assistant.get_core_meaning("river")
+        self.assertIn("Sağlayıcı seçilmedi", result)
 
 
 class TestOllamaRetiredModelMigration(unittest.TestCase):
@@ -356,7 +358,8 @@ class TestProviderRequestFallback(unittest.TestCase):
     def test_no_provider_available_returns_error(self):
         assistant = self._new_assistant("ollama")
         result = assistant.make_request("paragraf")
-        self.assertIn("client aktif değil", result)
+        self.assertIn("Ollama", result)
+        self.assertIn("API anahtarı", result)
 
     def test_all_providers_fail_returns_error(self):
         import requests as req_lib
@@ -370,7 +373,7 @@ class TestProviderRequestFallback(unittest.TestCase):
             )
         )
         result = assistant.make_request("paragraf")
-        self.assertIn("HTTP hatası", result)
+        self.assertIn("Sunucu hatası", result)
 
     def test_sdk_exception_triggers_fallback(self):
         """openai/groq/ollama SDK hataları da yedek sağlayıcıya geçişi tetiklemeli."""

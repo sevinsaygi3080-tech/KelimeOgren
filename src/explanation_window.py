@@ -6,9 +6,11 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
+from .ai_errors import is_credit_or_quota_error, sanitize_ai_error
 from .ai_providers import with_provider_notice
 from .common import fit_window_to_screen
 from .explanation_ai import format_ai_content, format_general_ai_content
+from .offline_fallback import format_local_word_content, is_ai_error_response
 
 
 class ExplanationWindowMixin:
@@ -58,6 +60,13 @@ class ExplanationWindowMixin:
 
     def _online_ai_content(self, word, word_lower, sentence) -> str:
         general_ai_explanation = self.ai_assistant.explain_word_usage(word, sentence)
+        if is_ai_error_response(general_ai_explanation):
+            offline = self._offline_ai_content(word_lower)
+            if is_credit_or_quota_error(text=str(general_ai_explanation)):
+                provider = getattr(self.ai_assistant, "client_preference", "")
+                message = sanitize_ai_error(general_ai_explanation, provider)
+                return f"{message}\n\n{offline}"
+            return offline
         synonyms = self.ai_assistant.get_synonyms_antonyms(word)
         examples = self.ai_assistant.generate_example_sentences(word, 2)
         # Çevrimdışı kullanım için önbelleğe kaydet
@@ -79,6 +88,9 @@ class ExplanationWindowMixin:
                     cached.get("examples") or [],
                 )
             )
+        local = format_local_word_content(word_lower, getattr(self, "data_loader", None))
+        if local:
+            return local
         return "AI kullanılamıyor (çevrimdışı) ve bu kelime için önbellekte kayıt yok."
 
     def show_explanation_window(self, word, sentence=None) -> None:
@@ -156,8 +168,9 @@ class ExplanationWindowMixin:
                         self.ai_assistant,
                     )
                     self.save_ai_content_auto(word, core_meaning, "core_meaning")
-                except (ConnectionError, TimeoutError, ValueError) as e:
-                    zaman_content = f"Zaman Gezgini içeriği alınamadı: {str(e)}"
+                except Exception as e:
+                    provider = getattr(self.ai_assistant, "client_preference", "")
+                    zaman_content = sanitize_ai_error(e, provider)
             else:
                 zaman_content = self.get_cached_core_meaning(word)
                 if zaman_content:

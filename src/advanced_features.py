@@ -2,7 +2,6 @@
 
 import json
 import os
-import queue
 import re
 import threading
 import time
@@ -22,7 +21,6 @@ from .offline_fallback import (
     build_offline_story,
     is_ai_error_response,
     load_local_dictionary,
-    with_offline_notice,
 )
 
 

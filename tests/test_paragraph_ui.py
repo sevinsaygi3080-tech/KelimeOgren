@@ -86,6 +86,61 @@ class TestParagraphContextUI(unittest.TestCase):
         self.assertEqual(str(button.cget("state")), "normal")
         window.destroy()
 
+    def test_ui_uses_offline_paragraph_when_ai_has_no_credit(self):
+        import tkinter as tk
+        from unittest.mock import patch
+
+        from src.offline_fallback import OFFLINE_MODE_NOTICE
+
+        class _CreditAssistant:
+            last_request_fallback = False
+            client_preference = "ollama"
+
+            def reset_provider_status(self):
+                pass
+
+            def provider_model_label(self):
+                return "Ollama | test-model"
+
+            def translate_paragraph_with_context(self, paragraph):
+                return "Kredi veya kota yetersiz (OLLAMA)"
+
+        window = tk.Toplevel(self.root)
+        window.withdraw()
+        assistant = _CreditAssistant()
+        input_text, result_text = build_paragraph_context_ui(window, assistant, window)
+        input_text.insert("1.0", "He runs a small shop.")
+        button = _find_button(window, "Bağlamsal Anlamları Yaz")
+
+        class _InlineThread:
+            def __init__(self, target=None, daemon=None):
+                self.target = target
+
+            def start(self):
+                self.target()
+
+        with patch(
+            "src.advanced_features.build_offline_paragraph",
+            return_value="He (o) runs (koşar) a shop (dükkân).",
+        ), patch("src.advanced_features.threading.Thread", _InlineThread):
+            button.invoke()
+        deadline = time.time() + 5
+        content = ""
+        while time.time() < deadline:
+            self.root.update()
+            content = result_text.get("1.0", tk.END)
+            if OFFLINE_MODE_NOTICE in content:
+                break
+            time.sleep(0.05)
+
+        self.assertIn(OFFLINE_MODE_NOTICE, content)
+        self.assertIn("Ollama", content)
+        self.assertIn("Kredi veya kota yetersiz", content)
+        self.assertIn("kredi yükleyin", content)
+        self.assertIn("runs (koşar)", content)
+        self.assertEqual(str(button.cget("state")), "normal")
+        window.destroy()
+
 
 if __name__ == "__main__":
     unittest.main()
