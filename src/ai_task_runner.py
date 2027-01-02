@@ -7,6 +7,8 @@ import tkinter as tk
 
 from .ai_errors import is_credit_or_quota_error, sanitize_ai_error
 from .common import logger
+
+_CANCELLED_MESSAGE = "İsteği siz iptal ettiniz."
 from .offline_fallback import is_ai_error_response, with_offline_notice
 
 def _set_button_state(button, state):
@@ -130,7 +132,7 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
         timed_out = (time.monotonic() - started) > timeout_seconds and not cancelled.is_set()
         if cancelled.is_set() or timed_out:
             cancelled.set()
-            reason = "İstek zaman aşımına uğradı." if timed_out else "İsteği siz iptal ettiniz."
+            reason = "İstek zaman aşımına uğradı." if timed_out else _CANCELLED_MESSAGE
             ok, value = _cancelled_result(reason)
             _finish(ok, value)
             return
@@ -140,7 +142,7 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
             window.after(100, poll)
             return
         if cancelled.is_set():
-            ok, value = _cancelled_result("İsteği siz iptal ettiniz.")
+            ok, value = _cancelled_result(_CANCELLED_MESSAGE)
         _finish(ok, value)
 
     threading.Thread(target=worker, daemon=True).start()
