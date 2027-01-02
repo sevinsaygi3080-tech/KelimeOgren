@@ -4,6 +4,7 @@ import re
 
 import requests
 
+from .ai_errors import ai_error_message, provider_name
 from .provider_client_init import OLLAMA_LIB_AVAILABLE
 from .analysis import AnalysisValidator, _spacy_helper
 from .common import logger
@@ -30,7 +31,7 @@ class AISentenceAnalysisMixin:
         enhanced_prompt = build_analysis_prompt(sentence)
 
         for attempt in range(max_retries):
-            response = self.make_request(enhanced_prompt, max_tokens=3000, system=SYSTEM_PROMPT)
+            response = self.make_request(enhanced_prompt, max_tokens=3000, system=SYSTEM_PROMPT, cancel_event=getattr(self, "_cancel_event", None))
 
             if not response:
                 continue
@@ -115,7 +116,10 @@ class AISentenceAnalysisMixin:
         """Ollama ile tohum anlam analizi üretir."""
         try:
             if not self.ollama_client:
-                return "❌ Ollama API aktif değil."
+                return (
+                    f"❌ {provider_name('ollama')} için API anahtarı tanımlı değil. "
+                    "Ayarlar'dan API anahtarı girin."
+                )
 
             user_prompt = build_core_meaning_prompt(word)
             messages = [{"role": "user", "content": user_prompt}]
@@ -154,27 +158,24 @@ class AISentenceAnalysisMixin:
                 )
 
             if not raw_response:
-                return "❌ Ollama yanıtı boş geldi."
+                return (
+                    f"❌ {provider_name('ollama')} yanıt vermedi. "
+                    "Tekrar deneyin veya sağlayıcıyı değiştirin."
+                )
 
             logger.info("Core meaning başarılı (Ollama)")
             return raw_response
-        except (ConnectionError, TimeoutError, ValueError) as e:
+        except Exception as e:
             logger.error(f"Core meaning Ollama hatası: {e}", exc_info=True)
-            try:
-                normal_explanation = self.explain_word_usage(word)
-                return (
-                    "🛸 CORE MEANING MODU GEÇİCİ OLARAK KULLANILAMIYOR\n\n"
-                    f"    Normal AI Açıklaması:\n    {normal_explanation}\n\n"
-                    f"    Hata: {e}"
-                )
-            except (ConnectionError, TimeoutError, ValueError) as e2:
-                logger.warning(f"Core meaning hatası: {e2}")
-                return f"Core meaning hatası: {e2}"
+            return ai_error_message(e, provider="ollama")
 
     def get_cohere_core_meaning(self, word) -> str:
         """Cohere ile tohum anlam analizi üretir."""
         if not self.cohere_client:
-            return "Cohere API aktif değil."
+            return (
+                f"❌ {provider_name('cohere')} için API anahtarı tanımlı değil. "
+                "Ayarlar'dan API anahtarı girin."
+            )
 
         try:
             response = self.cohere_client.chat(
@@ -188,9 +189,9 @@ class AISentenceAnalysisMixin:
                 temperature=self.temperature,
             )
             return response.text.strip()
-        except (ConnectionError, TimeoutError, ValueError) as e:
+        except Exception as e:
             logger.error(f"Cohere hatası: {e}", exc_info=True)
-            return f"Cohere hatası: {e}"
+            return ai_error_message(e, provider="cohere")
 
     def get_core_meaning(self, word) -> str:
         """Aktif sağlayıcıya göre tohum anlam analizi üretir.
@@ -206,15 +207,24 @@ class AISentenceAnalysisMixin:
             return self.get_cohere_core_meaning(word)
         if preference in ("groq", "nim"):
             if preference == "groq" and not self.groq_client:
-                return "❌ Groq client aktif değil."
+                return (
+                    f"❌ {provider_name('groq')} için API anahtarı tanımlı değil. "
+                    "Ayarlar'dan API anahtarı girin."
+                )
             if preference == "nim" and not self.nim_client:
-                return "❌ NVIDIA NIM client aktif değil."
+                return (
+                    f"❌ {provider_name('nim')} için API anahtarı tanımlı değil. "
+                    "Ayarlar'dan API anahtarı girin."
+                )
 
             response = self.make_request(
                 build_core_meaning_prompt(word),
                 max_tokens=600,
                 temperature=self.temperature,
-                system=SYSTEM_PROMPT,
+                system=SYSTEM_PROMPT, cancel_event=getattr(self, "_cancel_event", None),
             )
-            return response or "AI'dan yanıt alınamadı."
-        return "Desteklenmeyen sağlayıcı."
+            return response or (
+                f"❌ {provider_name(preference)} yanıt vermedi. "
+                "Tekrar deneyin veya sağlayıcıyı değiştirin."
+            )
+        return "❌ Sağlayıcı seçilmedi. Ayarlar'dan bir sağlayıcı seçin."

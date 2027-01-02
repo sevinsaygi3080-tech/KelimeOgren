@@ -10,6 +10,7 @@ from .provider_client_init import (
     OLLAMA_LIB_AVAILABLE,
     cohere,
 )
+from .ai_errors import ai_error_message, provider_name
 from .common import logger
 
 DEFAULT_SYSTEM_PROMPT = (
@@ -41,7 +42,8 @@ def _retry_on(exc_types):
 
 
 class AIRequestMixin:
-    def make_request(self, prompt, max_tokens=None, temperature=None, timeout=None, system=None) -> str:
+    def make_request(self, prompt, max_tokens=None, temperature=None, timeout=None, system=None,
+                     requested_provider=None, cancel_event=None) -> str:
         """AI isteği gönderir; aktif sağlayıcı yoksa veya hata verirse
         hazır diğer sağlayıcılara otomatik olarak yedeklenir."""
         self.reset_provider_status()
@@ -51,17 +53,16 @@ class AIRequestMixin:
         requested_provider = self.client_preference.lower()
         if requested_provider not in self.PROVIDER_REQUEST_METHODS:
             return (
-                f"{requested_provider.upper()} sağlayıcısı desteklenmiyor. "
-                "Sadece Ollama, Cohere, Groq ve NVIDIA NIM kullanın."
+                f"❌ {provider_name(requested_provider)} sağlayıcısı desteklenmiyor. "
+                "Sağlayıcıyı değiştirin."
             )
 
         # Aktif sağlayıcı yoksa bile hazır diğer sağlayıcılar denenir
         candidates = self._provider_request_order()
         if not candidates:
             return (
-                f"❌ {requested_provider.upper()} client aktif değil ve "
-                "yedeklenebilecek başka sağlayıcı da yok. "
-                "Lütfen en az bir API key girin."
+                f"❌ {provider_name(requested_provider)} için API anahtarı tanımlı değil. "
+                "Ayarlar'dan API anahtarı girin veya çevrimdışı modu kullanın."
             )
         if requested_provider not in candidates:
             logger.warning(
@@ -81,6 +82,9 @@ class AIRequestMixin:
         if cached is not None:
             return cached
 
+        if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
+            return None
+
         elapsed = time.time() - self.last_request_time
         if elapsed < self.request_delay:
             time.sleep(self.request_delay - elapsed)
@@ -97,50 +101,30 @@ class AIRequestMixin:
                 self.provider = provider
                 requested_provider = provider
 
+            if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
+                return None
             try:
                 response = self._dispatch_provider_request(
                     provider, prompt, max_tokens, temperature, timeout, system
                 )
             except requests.exceptions.Timeout as e:
                 logger.error(f"make_request timeout [{provider}]: {e}", exc_info=True)
-                last_error = f"AI isteği zaman aşımı ({provider.upper()})"
+                last_error = ai_error_message(provider=provider, text="timeout")
                 continue
             except requests.exceptions.ConnectionError as e:
                 logger.error(f"make_request connection error [{provider}]: {e}", exc_info=True)
-                last_error = f"AI isteği bağlantı hatası ({provider.upper()})"
+                last_error = ai_error_message(e, provider=provider, text="connection")
                 continue
             except requests.exceptions.HTTPError as e:
                 logger.error(f"make_request HTTP error [{provider}]: {e}", exc_info=True)
                 status = getattr(getattr(e, "response", None), "status_code", None)
-                friendly = {
-                    401: "API anahtarı geçersiz",
-                    402: "Kredi veya kota yetersiz",
-                    403: "Erişim reddedildi",
-                    404: "Model bulunamadı",
-                    429: "Çok fazla istek",
-                }.get(status)
-                if friendly is None and status is not None and status >= 500:
-                    friendly = "Sunucu hatası"
-                if friendly is None:
-                    friendly = "AI isteği HTTP hatası"
-                last_error = f"{friendly} ({provider.upper()})"
+                last_error = ai_error_message(e, provider=provider, status=status)
                 continue
             except Exception as e:
                 # Sağlayıcı SDK hataları (openai.APIStatusError, groq.NotFoundError,
                 # ollama.ResponseError vb.) de yedek sağlayıcıya geçişi tetiklemeli.
                 logger.error(f"make_request hatası [{provider}]: {e}", exc_info=True)
-                text = str(e).lower()
-                if "402" in text or "payment" in text:
-                    friendly = "Kredi veya kota yetersiz"
-                elif "401" in text or "unauthorized" in text or "api key" in text:
-                    friendly = "API anahtarı geçersiz"
-                elif "timeout" in text or "timed out" in text:
-                    friendly = "Zaman aşımı"
-                elif "connection" in text:
-                    friendly = "Bağlantı hatası"
-                else:
-                    friendly = "AI isteği başarısız"
-                last_error = f"{friendly} ({provider.upper()})"
+                last_error = ai_error_message(e, provider=provider)
                 continue
 
             if response and str(response).strip():
@@ -151,9 +135,12 @@ class AIRequestMixin:
                     cache.pop(next(iter(cache)))
                 return response
 
-            last_error = f"❌ {provider.upper()} yanıt alınamadı."
+            last_error = (
+                f"❌ {provider_name(provider)} yanıt vermedi. "
+                "Tekrar deneyin veya sağlayıcıyı değiştirin."
+            )
 
-        return last_error or "❌ Hiçbir AI sağlayıcısı yanıt vermedi."
+        return last_error or "❌ AI isteği başarısız. Tekrar deneyin veya sağlayıcıyı değiştirin."
 
     @_retry_on(COHERE_RETRY_ERRORS)
     def _make_cohere_request(self, prompt, max_tokens, temperature, timeout=None, system=None) -> str:

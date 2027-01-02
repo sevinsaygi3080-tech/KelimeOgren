@@ -173,6 +173,9 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
             pass
 
     def worker():
+        assistant = getattr(window, "ai_assistant", None)
+        if assistant is not None:
+            assistant._cancel_event = cancelled
         try:
             value = action()
             if not cancelled.is_set() and _is_invalid(value):

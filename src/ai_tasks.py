@@ -17,7 +17,7 @@ class AITaskMixin:
             f"'{word}' kelimesi için {count} farklı örnek İngilizce cümle oluştur. "
             "Her cümleyi ayrı satırda ver. Structured format kullanma, sadece cümleleri yaz."
         )
-        response = self.make_request(prompt, max_tokens=300, system=SYSTEM_PROMPT)
+        response = self.make_request(prompt, max_tokens=300, system=SYSTEM_PROMPT, cancel_event=getattr(self, "_cancel_event", None))
         if response:
             sentences = [s.strip() for s in response.split("\n") if s.strip() and len(s.strip()) > 10]
             return sentences[:count]
@@ -31,7 +31,7 @@ class AITaskMixin:
             )
         else:
             prompt = f"'{word}' kelimesinin kullanımını detaylı açıkla. Yanıtını TÜRKÇE ver."
-        response = self.make_request(prompt, max_tokens=1024, system=SYSTEM_PROMPT)
+        response = self.make_request(prompt, max_tokens=1024, system=SYSTEM_PROMPT, cancel_event=getattr(self, "_cancel_event", None))
         return response or "AI açıklaması şu anda mevcut değil."
 
     def get_synonyms_antonyms(self, word) -> dict:
@@ -40,7 +40,7 @@ class AITaskMixin:
             "Eş anlamlılar: kelime1, kelime2, kelime3\n"
             "Zıt anlamlılar: kelime4, kelime5"
         )
-        response = self.make_request(prompt, max_tokens=512, temperature=0.3, system=SYSTEM_PROMPT)
+        response = self.make_request(prompt, max_tokens=512, temperature=0.3, system=SYSTEM_PROMPT, cancel_event=getattr(self, "_cancel_event", None))
         return response or "Eş/zıt anlamlılar bulunamadı."
 
     def generate_quiz_questions(self, words_list, difficulty="medium") -> str:
@@ -80,7 +80,7 @@ class AITaskMixin:
             "Çıktıyı yarım bırakma."
         )
 
-        response = self.make_request(prompt, max_tokens=2048, system=SYSTEM_PROMPT)
+        response = self.make_request(prompt, max_tokens=2048, system=SYSTEM_PROMPT, cancel_event=getattr(self, "_cancel_event", None))
         return response or "Quiz soruları oluşturulamadı."
 
     def create_story_with_words(self, word_list) -> str:
@@ -109,7 +109,7 @@ Title: [Story Title]
 
 Özet:
 [Turkish summary]"""
-        response = self.make_request(prompt, max_tokens=2048, system=SYSTEM_PROMPT)
+        response = self.make_request(prompt, max_tokens=2048, system=SYSTEM_PROMPT, cancel_event=getattr(self, "_cancel_event", None))
         return response or "Hikaye oluşturulamadı."
 
     def check_story_word_coverage(self, story_text, toml_words) -> dict:
@@ -160,7 +160,7 @@ Gün 2 - [Theme/Focus]
 
 Genel Tavsiyeler:
 [3-4 bullet points with learning tips]"""
-        response = self.make_request(prompt, max_tokens=2048, system=SYSTEM_PROMPT)
+        response = self.make_request(prompt, max_tokens=2048, system=SYSTEM_PROMPT, cancel_event=getattr(self, "_cancel_event", None))
         return response or "Öğrenme planı oluşturulamadı."
 
     def analyze_pronunciation_difficulty(self, word) -> str:
