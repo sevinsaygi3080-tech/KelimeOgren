@@ -220,24 +220,29 @@ class UiLayoutMixin:
                 back_btn.config(state="normal" if idx["i"] > 0 else "disabled")
                 next_btn.config(text="Bitir" if idx["i"] == len(steps) - 1 else "İleri")
 
+            def _close():
+                tmp_path = flag_path + ".tmp"
+                try:
+                    with open(tmp_path, "w", encoding="utf-8") as f:
+                        f.write("ok")
+                        f.flush()
+                        os.fsync(f.fileno())
+                    os.replace(tmp_path, flag_path)
+                except OSError:
+                    try:
+                        os.remove(tmp_path)
+                    except OSError:
+                        pass
+                guide.destroy()
+
+            guide.protocol("WM_DELETE_WINDOW", _close)
+
             def go_next():
                 if idx["i"] < len(steps) - 1:
                     idx["i"] += 1
                     render()
                 else:
-                    tmp_path = flag_path + ".tmp"
-                    try:
-                        with open(tmp_path, "w", encoding="utf-8") as f:
-                            f.write("ok")
-                            f.flush()
-                            os.fsync(f.fileno())
-                        os.replace(tmp_path, flag_path)
-                    except OSError:
-                        try:
-                            os.remove(tmp_path)
-                        except OSError:
-                            pass
-                    guide.destroy()
+                    _close()
 
             def go_back():
                 if idx["i"] > 0:
