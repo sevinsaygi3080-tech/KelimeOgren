@@ -4,7 +4,7 @@ import os
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
-from .common import _make_scoped_scroll, fit_window_to_screen
+from .common import _make_scoped_scroll, fit_window_to_screen, logger
 
 
 class UiLayoutMixin:
@@ -228,7 +228,8 @@ class UiLayoutMixin:
                         f.flush()
                         os.fsync(f.fileno())
                     os.replace(tmp_path, flag_path)
-                except OSError:
+                except OSError as exc:
+                    logger.warning("Onboarding marker yazılamadı: %s", exc)
                     try:
                         os.remove(tmp_path)
                     except OSError:
