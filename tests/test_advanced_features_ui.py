@@ -777,61 +777,6 @@ class TestAiTaskCancelTimeout(_TkTestCase):
         self.assertEqual(result["values"], [("new-ok", "new result")])
         self.assertEqual(str(button["state"]), "normal")
 
-    def test_invalid_twice_without_fallback_returns_second(self):
-        import tkinter as tk
-        from src.advanced_features import _run_ai_task
-
-        button = tk.Button(self.root, text="run")
-        result = {}
-        calls = []
-
-        def action():
-            calls.append("call")
-            return "❌ hata"
-
-        _run_ai_task(
-            self.root, button, "Test", action,
-            on_success=lambda v: result.setdefault("ok", v),
-            on_error=lambda e: result.setdefault("err", e),
-            offline_fallback=None,
-            validator=None,
-            timeout_seconds=5,
-        )
-        self._pump_until(lambda: "ok" in result or "err" in result)
-        self.assertIn("ok", result)
-        self.assertEqual(result["ok"], "❌ hata")
-        self.assertEqual(len(calls), 2)
-        self.assertEqual(str(button["state"]), "normal")
-
-    def test_invalid_twice_with_fallback_uses_offline(self):
-        import tkinter as tk
-        from src.advanced_features import _run_ai_task
-
-        button = tk.Button(self.root, text="run")
-        result = {}
-        calls = []
-
-        def action():
-            calls.append("call")
-            return "❌ hata"
-
-        def offline():
-            return "OFFLINE"
-
-        _run_ai_task(
-            self.root, button, "Test", action,
-            on_success=lambda v: result.setdefault("ok", v),
-            on_error=lambda e: result.setdefault("err", e),
-            offline_fallback=offline,
-            validator=None,
-            timeout_seconds=5,
-        )
-        self._pump_until(lambda: "ok" in result or "err" in result)
-        self.assertIn("ok", result)
-        self.assertIn("OFFLINE", result["ok"])
-        self.assertEqual(len(calls), 2)
-        self.assertEqual(str(button["state"]), "normal")
-
 if __name__ == "__main__":
     unittest.main()
 

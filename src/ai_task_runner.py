@@ -9,6 +9,8 @@ from .ai_errors import is_credit_or_quota_error, sanitize_ai_error
 from .common import logger
 
 _CANCELLED_MESSAGE = "İsteği siz iptal ettiniz."
+_TIMEOUT_MESSAGE = "İstek zaman aşımına uğradı."
+
 from .offline_fallback import is_ai_error_response, with_offline_notice
 
 def _set_button_state(button, state):
@@ -96,9 +98,9 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
             assistant._cancel_event = cancelled
         try:
             value = action()
-            if not cancelled.is_set() and _is_invalid(value):
+            if _is_invalid(value) and not cancelled.is_set() and _is_current():
                 logger.warning(f"{error_prefix}: AI yanıtı geçersiz, bir kez yeniden deneniyor")
-                if not cancelled.is_set() and callable(prepare_retry):
+                if callable(prepare_retry) and not cancelled.is_set():
                     prepare_retry()
                 if not cancelled.is_set():
                     value = action()
@@ -132,7 +134,7 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
         timed_out = (time.monotonic() - started) > timeout_seconds and not cancelled.is_set()
         if cancelled.is_set() or timed_out:
             cancelled.set()
-            reason = "İstek zaman aşımına uğradı." if timed_out else _CANCELLED_MESSAGE
+            reason = _TIMEOUT_MESSAGE if timed_out else _CANCELLED_MESSAGE
             ok, value = _cancelled_result(reason)
             _finish(ok, value)
             return

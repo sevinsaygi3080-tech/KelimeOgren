@@ -9,7 +9,6 @@ import tkinter as tk
 import tomllib
 from tkinter import messagebox, scrolledtext, ttk
 
-from .ai_errors import is_credit_or_quota_error, sanitize_ai_error
 from .ai_providers import provider_fallback_notice, with_provider_notice
 from .ai_task_runner import _run_ai_task
 from .common import data_path, fit_window_to_screen, logger
