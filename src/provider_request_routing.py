@@ -61,12 +61,12 @@ class ProviderRequestRoutingMixin:
         return order
 
     def _dispatch_provider_request(
-        self, provider, prompt, max_tokens, temperature, timeout, system
+        self, provider, prompt, max_tokens, temperature, timeout, system, cancel_event=None
     ):
         """İlgili sağlayıcının istek metodunu çağırır."""
         method_name = self.PROVIDER_REQUEST_METHODS.get(provider)
         if not method_name:
             return None
         return getattr(self, method_name)(
-            prompt, max_tokens, temperature, timeout, system
+            prompt, max_tokens, temperature, timeout, system, cancel_event=cancel_event
         )

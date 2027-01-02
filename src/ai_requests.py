@@ -1,5 +1,6 @@
 """Kelime Öğren - AI istek yönlendirme ve sağlayıcı istekleri (mixin)."""
 
+import json
 import time
 
 import requests
@@ -31,6 +32,28 @@ REQUEST_ERRORS = (
 COHERE_RETRY_ERRORS = REQUEST_ERRORS + (
     (cohere.TooManyRequestsError,) if COHERE_AVAILABLE else ()
 )
+
+
+class AIRequestCancelled(Exception):
+    """Kullanıcı isteği iptal etti."""
+
+
+def _is_cancelled(cancel_event) -> bool:
+    return cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)()
+
+
+def _raise_if_cancelled(cancel_event) -> None:
+    if _is_cancelled(cancel_event):
+        raise AIRequestCancelled()
+
+
+def _sleep_with_cancel(delay, cancel_event) -> None:
+    if delay <= 0:
+        return
+    if cancel_event is None:
+        time.sleep(delay)
+        return
+    cancel_event.wait(delay)
 
 
 def _retry_on(exc_types):
@@ -82,12 +105,14 @@ class AIRequestMixin:
         if cached is not None:
             return cached
 
-        if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
+        if _is_cancelled(cancel_event):
             return None
 
         elapsed = time.time() - self.last_request_time
         if elapsed < self.request_delay:
-            time.sleep(self.request_delay - elapsed)
+            _sleep_with_cancel(self.request_delay - elapsed, cancel_event)
+        if _is_cancelled(cancel_event):
+            return None
         self.last_request_time = time.time()
 
         initial_provider = requested_provider
@@ -101,12 +126,14 @@ class AIRequestMixin:
                 self.provider = provider
                 requested_provider = provider
 
-            if cancel_event is not None and getattr(cancel_event, "is_set", lambda: False)():
+            if _is_cancelled(cancel_event):
                 return None
             try:
                 response = self._dispatch_provider_request(
-                    provider, prompt, max_tokens, temperature, timeout, system
+                    provider, prompt, max_tokens, temperature, timeout, system, cancel_event=cancel_event
                 )
+            except AIRequestCancelled:
+                return None
             except requests.exceptions.Timeout as e:
                 logger.error(f"make_request timeout [{provider}]: {e}", exc_info=True)
                 last_error = ai_error_message(provider=provider, text="timeout")
@@ -127,6 +154,9 @@ class AIRequestMixin:
                 last_error = ai_error_message(e, provider=provider)
                 continue
 
+            if _is_cancelled(cancel_event):
+                return None
+
             if response and str(response).strip():
                 self.last_provider_used = provider
                 self.last_request_fallback = provider != initial_provider
@@ -143,11 +173,13 @@ class AIRequestMixin:
         return last_error or "❌ AI isteği başarısız. Tekrar deneyin veya sağlayıcıyı değiştirin."
 
     @_retry_on(COHERE_RETRY_ERRORS)
-    def _make_cohere_request(self, prompt, max_tokens, temperature, timeout=None, system=None) -> str:
+    def _make_cohere_request(self, prompt, max_tokens, temperature, timeout=None, system=None, cancel_event=None) -> str:
         try:
+            _raise_if_cancelled(cancel_event)
             if not self.cohere_client:
                 return None
             preamble = system or DEFAULT_SYSTEM_PROMPT
+            _raise_if_cancelled(cancel_event)
             response = self.cohere_client.chat(
                 model=self.cohere_model,
                 message=prompt,
@@ -155,6 +187,7 @@ class AIRequestMixin:
                 max_tokens=max_tokens,
                 temperature=temperature,
             )
+            _raise_if_cancelled(cancel_event)
             raw_text = response.text.strip()
 
             # Minimum uzunluk kontrolü
@@ -162,18 +195,22 @@ class AIRequestMixin:
                 return "Cohere yanıtı eksik geldi. Lütfen sağlayıcıyı değiştirin veya tekrar deneyin."
 
             return raw_text
+        except AIRequestCancelled:
+            raise
         except Exception as e:
             logger.error(f"Cohere istek hatası: {e}", exc_info=True)
             raise
 
     @_retry_on(REQUEST_ERRORS)
     def _make_groq_request(self, prompt, max_tokens, temperature, timeout=None, system=None,
-                           allow_model_fix: bool = True) -> str:
+                           allow_model_fix: bool = True, cancel_event=None) -> str:
         try:
+            _raise_if_cancelled(cancel_event)
             if not self.groq_client:
                 return None
             system_content = system or DEFAULT_SYSTEM_PROMPT
             try:
+                _raise_if_cancelled(cancel_event)
                 response = self.groq_client.chat.completions.create(
                     model=self.groq_model,
                     messages=[
@@ -183,11 +220,14 @@ class AIRequestMixin:
                     max_tokens=max_tokens,
                     temperature=temperature,
                 )
+            except AIRequestCancelled:
+                raise
             except Exception as e:
                 # Model adı hatalı/emekliye ayrılmış → çalışan model bul, tekrar dene
-                if allow_model_fix and self._is_model_error(e):
+                if allow_model_fix and self._is_model_error(e) and not _is_cancelled(cancel_event):
                     new_model = self._resolve_model_replacement("groq", e)
                     if new_model:
+                        _raise_if_cancelled(cancel_event)
                         logger.warning(
                             f"♻️ Groq modeli değiştiriliyor: {self.groq_model} → {new_model}"
                         )
@@ -195,9 +235,10 @@ class AIRequestMixin:
                         self._persist_provider_model("groq", new_model)
                         return self._make_groq_request(
                             prompt, max_tokens, temperature, timeout, system,
-                            allow_model_fix=False,
+                            allow_model_fix=False, cancel_event=cancel_event,
                         )
                 raise
+            _raise_if_cancelled(cancel_event)
             raw_text = response.choices[0].message.content.strip()
 
             # Minimum uzunluk kontrolü
@@ -205,15 +246,18 @@ class AIRequestMixin:
                 return "Groq yanıtı eksik geldi. Lütfen sağlayıcıyı değiştirin veya tekrar deneyin."
 
             return raw_text
+        except AIRequestCancelled:
+            raise
         except Exception as e:
             logger.error(f"Groq istek hatası: {e}", exc_info=True)
             raise
 
     @_retry_on(REQUEST_ERRORS)
     def _make_ollama_request(self, prompt, max_tokens, temperature, timeout=None, system=None,
-                             allow_model_migration: bool = True) -> str:
+                             allow_model_migration: bool = True, cancel_event=None) -> str:
         """Ollama API isteği gönder - native ollama kütüphanesi veya HTTP fallback"""
         try:
+            _raise_if_cancelled(cancel_event)
             if not self.ollama_client:
                 return None
 
@@ -226,6 +270,7 @@ class AIRequestMixin:
             # ✅ Native ollama Python kütüphanesi (OllamaClient instance)
             if OLLAMA_LIB_AVAILABLE and hasattr(self.ollama_client, "chat"):
                 try:
+                    _raise_if_cancelled(cancel_event)
                     response = self.ollama_client.chat(
                         model=self.ollama_model,
                         messages=messages,
@@ -234,15 +279,18 @@ class AIRequestMixin:
                             "num_predict": max_tokens,
                         },
                     )
+                except AIRequestCancelled:
+                    raise
                 except Exception as e:
                     # Emekliye ayrılmış model → güncel modele geç, isteği bir kez tekrarla
-                    if allow_model_migration and self._migrate_retired_ollama_model(e):
+                    if allow_model_migration and self._migrate_retired_ollama_model(e) and not _is_cancelled(cancel_event):
                         return self._make_ollama_request(
                             prompt, max_tokens, temperature, timeout, system,
-                            allow_model_migration=False,
+                            allow_model_migration=False, cancel_event=cancel_event,
                         )
                     raise
 
+                _raise_if_cancelled(cancel_event)
                 raw_text = self._ollama_response_text(response)
                 if not raw_text:
                     logger.warning("Ollama Cloud yanıtı boş geldi (native lib) - Cohere'ye geçiş yapılıyor")
@@ -262,6 +310,7 @@ class AIRequestMixin:
                 host = "https://ollama.com"
                 api_key = self.ollama_api_key
 
+            _raise_if_cancelled(cancel_event)
             response = requests.post(
                 f"{host}/v1/chat/completions",
                 json={
@@ -276,18 +325,29 @@ class AIRequestMixin:
                     "Content-Type": "application/json",
                 },
                 timeout=120,
+                stream=True,
             )
             try:
                 response.raise_for_status()
+                chunks = []
+                for chunk in response.iter_content(chunk_size=8192, decode_unicode=True):
+                    _raise_if_cancelled(cancel_event)
+                    if chunk:
+                        chunks.append(chunk)
+                body = "".join(chunks)
             except Exception as e:
-                if allow_model_migration and self._migrate_retired_ollama_model(e):
-                    return self._make_ollama_request(
-                        prompt, max_tokens, temperature, timeout, system,
-                        allow_model_migration=False,
-                    )
+                if not isinstance(e, AIRequestCancelled):
+                    if allow_model_migration and self._migrate_retired_ollama_model(e) and not _is_cancelled(cancel_event):
+                        return self._make_ollama_request(
+                            prompt, max_tokens, temperature, timeout, system,
+                            allow_model_migration=False, cancel_event=cancel_event,
+                        )
                 raise
+            finally:
+                response.close()
 
-            choices = response.json().get("choices", [])
+            _raise_if_cancelled(cancel_event)
+            choices = json.loads(body).get("choices", [])
             raw_text = (
                 choices[0].get("message", {}).get("content", "").strip()
                 if choices else ""
@@ -298,19 +358,23 @@ class AIRequestMixin:
 
             logger.info(f"✅ Ollama Cloud yanıtı alındı (HTTP fallback): {len(raw_text)} karakter")
             return raw_text
+        except AIRequestCancelled:
+            raise
         except Exception as e:
             logger.error(f"Ollama Cloud istek hatası: {type(e).__name__}: {e}", exc_info=True)
             raise
 
     @_retry_on(REQUEST_ERRORS)
     def _make_nim_request(self, prompt, max_tokens, temperature, timeout=None, system=None,
-                          allow_model_fix: bool = True) -> str:
+                          allow_model_fix: bool = True, cancel_event=None) -> str:
         """NVIDIA NIM isteği - OpenAI API uyumlu"""
+        _raise_if_cancelled(cancel_event)
         if not self.nim_client:
             return None
 
         system_content = system or NIM_SYSTEM_PROMPT
         try:
+            _raise_if_cancelled(cancel_event)
             response = self.nim_client.chat.completions.create(
                 model=self.nim_model or "meta/llama-3.1-8b-instruct",
                 messages=[
@@ -321,11 +385,14 @@ class AIRequestMixin:
                 temperature=temperature,
                 stream=False,
             )
+        except AIRequestCancelled:
+            raise
         except Exception as e:
             # Model emekliye ayrılmış (410) veya erişilemiyor (404) → çalışan model bul
-            if allow_model_fix and self._is_model_error(e):
+            if allow_model_fix and self._is_model_error(e) and not _is_cancelled(cancel_event):
                 new_model = self._resolve_model_replacement("nim", e)
                 if new_model:
+                    _raise_if_cancelled(cancel_event)
                     logger.warning(
                         f"♻️ NIM modeli değiştiriliyor: {self.nim_model} → {new_model}"
                     )
@@ -333,11 +400,12 @@ class AIRequestMixin:
                     self._persist_provider_model("nim", new_model)
                     return self._make_nim_request(
                         prompt, max_tokens, temperature, timeout, system,
-                        allow_model_fix=False,
+                        allow_model_fix=False, cancel_event=cancel_event,
                     )
             logger.error(f"NIM API hatası: {e}", exc_info=True)
             raise
 
+        _raise_if_cancelled(cancel_event)
         msg = response.choices[0].message
         # Bazı reasoning modelleri (nemotron vb.) content=None, reasoning_content=dolu döndürür
         raw_text = (getattr(msg, "content", None) or getattr(msg, "reasoning_content", None) or "").strip()
