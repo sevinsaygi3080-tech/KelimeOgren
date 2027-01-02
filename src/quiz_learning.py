@@ -110,10 +110,16 @@ def save_quiz_wrong_answers(entries):
         except (OSError, tomllib.TOMLDecodeError) as e:
             logger.error(f"Quiz yanlış kayıtları okunamadı: {e}")
             data = {}
-    base = int(time.time() * 1000)
+    base = time.time_ns()
     timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
-    for index, entry in enumerate(entries):
-        data[f"WRONG_{base}_{index}"] = {
+    sequence = 0
+    for entry in entries:
+        while True:
+            key = f"WRONG_{base}_{sequence}"
+            sequence += 1
+            if key not in data:
+                break
+        data[key] = {
             "timestamp": timestamp,
             "question": entry.get("question", ""),
             "options": list(entry.get("options", [])),
