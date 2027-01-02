@@ -103,21 +103,44 @@ class AIRequestMixin:
                 )
             except requests.exceptions.Timeout as e:
                 logger.error(f"make_request timeout [{provider}]: {e}", exc_info=True)
-                last_error = f"AI isteği zaman aşımı ({provider.upper()}): {e}"
+                last_error = f"AI isteği zaman aşımı ({provider.upper()})"
                 continue
             except requests.exceptions.ConnectionError as e:
                 logger.error(f"make_request connection error [{provider}]: {e}", exc_info=True)
-                last_error = f"AI isteği bağlantı hatası ({provider.upper()}): {e}"
+                last_error = f"AI isteği bağlantı hatası ({provider.upper()})"
                 continue
             except requests.exceptions.HTTPError as e:
                 logger.error(f"make_request HTTP error [{provider}]: {e}", exc_info=True)
-                last_error = f"AI isteği HTTP hatası ({provider.upper()}): {e}"
+                status = getattr(getattr(e, "response", None), "status_code", None)
+                friendly = {
+                    401: "API anahtarı geçersiz",
+                    402: "Kredi veya kota yetersiz",
+                    403: "Erişim reddedildi",
+                    404: "Model bulunamadı",
+                    429: "Çok fazla istek",
+                }.get(status)
+                if friendly is None and status is not None and status >= 500:
+                    friendly = "Sunucu hatası"
+                if friendly is None:
+                    friendly = "AI isteği HTTP hatası"
+                last_error = f"{friendly} ({provider.upper()})"
                 continue
             except Exception as e:
                 # Sağlayıcı SDK hataları (openai.APIStatusError, groq.NotFoundError,
                 # ollama.ResponseError vb.) de yedek sağlayıcıya geçişi tetiklemeli.
                 logger.error(f"make_request hatası [{provider}]: {e}", exc_info=True)
-                last_error = f"AI isteği başarısız ({provider.upper()}): {e}"
+                text = str(e).lower()
+                if "402" in text or "payment" in text:
+                    friendly = "Kredi veya kota yetersiz"
+                elif "401" in text or "unauthorized" in text or "api key" in text:
+                    friendly = "API anahtarı geçersiz"
+                elif "timeout" in text or "timed out" in text:
+                    friendly = "Zaman aşımı"
+                elif "connection" in text:
+                    friendly = "Bağlantı hatası"
+                else:
+                    friendly = "AI isteği başarısız"
+                last_error = f"{friendly} ({provider.upper()})"
                 continue
 
             if response and str(response).strip():
