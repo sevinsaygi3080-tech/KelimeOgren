@@ -6,6 +6,7 @@ Her adım ayrı bir fonksiyondur. Testler adımları sahte bir uygulama nesnesiy
 çalıştırabilir ve yan etkileri izole edebilir.
 """
 
+import time
 import tkinter as tk
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -41,9 +42,11 @@ class BootSequence:
         self.steps = steps
         self.completed = []
         self.failed = {}
+        self.durations = {}
 
     def run(self):
         for step in self.steps:
+            started = time.monotonic()
             try:
                 step.action(self.app)
             except Exception as exc:
@@ -51,6 +54,9 @@ class BootSequence:
                 logger.error("Başlangıç adımı başarısız (%s): %s", step.name, exc)
             else:
                 self.completed.append(step.name)
+            finally:
+                self.durations[step.name] = time.monotonic() - started
+                logger.debug("Başlangıç adımı %s: %.3fs", step.name, self.durations[step.name])
         return self
 
 
