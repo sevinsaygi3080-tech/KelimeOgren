@@ -288,4 +288,3 @@ Kalite ölçütleri ve yayın takvimi: `docs/KALITE_VE_RELEASE.md`.
 - [Ollama](https://ollama.com) - Cloud API
 - [Zeyrek](https://github.com/andreas-treiber/zeyrek) - Türkçe morfolojik analiz
 - [AppImage](https://appimage.org) - Platform bağımsız paketleme
-# CodeRabbit test
