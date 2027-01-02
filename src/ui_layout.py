@@ -376,9 +376,9 @@ class UiLayoutMixin:
         enabled = not getattr(self, "high_contrast", False)
         self.high_contrast = enabled
         if enabled:
-            bg, fg = "#000000", "#ffffff"
+            bg = "#000000"
         else:
-            bg, fg = "#e8f4fd", "#2c3e50"
+            bg = "#e8f4fd"
         self.root.configure(bg=bg)
         if hasattr(self, "scrollable_frame"):
             self.scrollable_frame.configure(bg=bg)
