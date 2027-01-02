@@ -114,10 +114,19 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
     _set_button_state(button, "disabled")
     _set_button_state(cancel_button, "normal")
 
+    request_id = getattr(window, "_ai_request_seq", 0) + 1
+    try:
+        window._ai_request_seq = request_id
+    except (AttributeError, tk.TclError):
+        request_id = 0
+
     results = queue.Queue()
     cancelled = threading.Event()
     started = time.monotonic()
     done = False
+
+    def _is_current():
+        return getattr(window, "_ai_request_seq", 0) == request_id
 
     def _provider():
         return provider_getter() if callable(provider_getter) else ""
@@ -172,7 +181,7 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
                     prepare_retry()
                 if not cancelled.is_set():
                     value = action()
-            if cancelled.is_set():
+            if cancelled.is_set() or not _is_current():
                 return
             if _is_invalid(value):
                 if offline_fallback is not None:
@@ -185,12 +194,16 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
             if cancelled.is_set():
                 return
             logger.error(f"{error_prefix}: {e}", exc_info=True)
+            if not _is_current():
+                return
             if offline_fallback is not None:
                 try:
                     results.put((True, _offline_result()))
                     return
                 except Exception as fallback_error:
                     logger.error(f"{error_prefix} çevrimdışı yedek de başarısız: {fallback_error}", exc_info=True)
+            if not _is_current():
+                return
             results.put((False, sanitize_ai_error(e, _provider())))
 
     def poll():
@@ -200,6 +213,8 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
         except tk.TclError:
             return
         timed_out = (time.monotonic() - started) > timeout_seconds and not cancelled.is_set()
+        if not _is_current():
+            return
         if cancelled.is_set() or timed_out:
             cancelled.set()
             reason = "Zaman aşımı" if timed_out else "iptal edildi"
@@ -209,7 +224,10 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
         try:
             ok, value = results.get_nowait()
         except queue.Empty:
-            window.after(100, poll)
+            if _is_current():
+                window.after(100, poll)
+            return
+        if not _is_current():
             return
         if cancelled.is_set():
             ok, value = _cancelled_result()
