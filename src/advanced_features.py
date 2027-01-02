@@ -277,9 +277,9 @@ class AdvancedFeaturesWindow:
 
     def create_plan(self):
         self.generated_content_type = "plan"
+        level = self.level_var.get()
 
         def action():
-            level = self.level_var.get()
             known_count = len(self.current_words) if self.current_words else 0
             # Seviyeye göre zayıf alanları özelleştir
             level_lower = level.lower() if level else ""
