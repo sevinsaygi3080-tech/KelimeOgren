@@ -5,7 +5,7 @@ class DummyAI(AITaskMixin):
     def __init__(self, response):
         self.response = response
 
-    def make_request(self, prompt, max_tokens=None, temperature=None, timeout=None, system=None):
+    def make_request(self, prompt, max_tokens=None, temperature=None, timeout=None, system=None, cancel_event=None):
         return self.response
 
 
