@@ -167,6 +167,98 @@ class TestQuizAnswerToggle(_TkTestCase):
         self.assertIn("Kısa açıklama:", saved)
 
 
+class _StudyQuizAssistant:
+    quiz = (
+        "[soru]\n"
+        "1. First question?\n"
+        "A- one\nB- two\n"
+        "Cevap: B\n"
+        "Kısa açıklama: two is correct\n\n"
+        "[soru]\n"
+        "2. Second question?\n"
+        "A- three\nB- four\n"
+        "Cevap: A\n"
+        "Kısa açıklama: three is correct\n"
+    )
+
+    def reset_provider_status(self):
+        pass
+
+    def generate_quiz_questions(self, words_list, difficulty="medium"):
+        return self.quiz
+
+    def provider_model_label(self):
+        return "test-model"
+
+
+class TestQuizStudyMode(_TkTestCase):
+    def _wait_for_text(self, text_widget, expected_text):
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            self.root.update()
+            if expected_text in text_widget.get("1.0", "end"):
+                return
+            time.sleep(0.05)
+        self.fail(f"Metin beklenen sürede gelmedi: {expected_text}")
+
+    def test_study_mode_select_answer_score_and_saves_wrongs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("src.advanced_features.data_path",
+                       side_effect=lambda name: os.path.join(tmp, name)), \
+                 patch("src.quiz_learning.data_path",
+                       side_effect=lambda name: os.path.join(tmp, name)):
+                window = AdvancedFeaturesWindow(self.root, _StudyQuizAssistant(), ["apple"])
+                self.root.update()
+                with patch("src.advanced_features.threading.Thread", _InlineThread):
+                    window.generate_quiz()
+                self._wait_for_text(window.quiz_text, "First question?")
+
+                window.study_btn.invoke()
+                self.assertEqual(window.study_question_label.cget("text"), "First question?")
+                self.assertEqual(len(window._study_option_buttons), 2)
+
+                window.study_answer_var.set("A")
+                window.study_next_btn.invoke()
+                feedback = window.study_feedback_label.cget("text")
+                self.assertIn("Yanlış", feedback)
+                self.assertIn("Doğru cevap: B) two", feedback)
+                self.assertIn("Puan: 0", window.study_progress_var.get())
+
+                window.study_next_btn.invoke()
+                self.assertEqual(window.study_question_label.cget("text"), "Second question?")
+                window.study_answer_var.set("A")
+                window.study_next_btn.invoke()
+                self.assertIn("Doğru", window.study_feedback_label.cget("text"))
+
+                window.study_next_btn.invoke()
+                self.assertIn("Puan: 1/2", window.study_progress_var.get())
+                self.assertIn("kaydedildi", window.study_feedback_label.cget("text"))
+                self.root.update()
+
+                with open(os.path.join(tmp, "quiz_yanlislari.toml"), "r", encoding="utf-8") as f:
+                    saved = f.read()
+                self.assertIn("First question?", saved)
+                self.assertIn('user_answer = "A"', saved)
+                self.assertNotIn("Second question?", saved)
+
+                window.study_exit_btn.invoke()
+                self.assertEqual(window.quiz_text.winfo_manager(), "pack")
+                self.assertEqual(window.study_btn.winfo_manager(), "pack")
+
+                window.wrong_review_btn.invoke()
+                self.assertEqual(window.study_question_label.cget("text"), "First question?")
+                window.study_answer_var.set("B")
+                window.study_next_btn.invoke()
+                self.assertIn("Doğru", window.study_feedback_label.cget("text"))
+                window.study_next_btn.invoke()
+                self.assertIn("Puan: 1/1", window.study_progress_var.get())
+                window.study_exit_btn.invoke()
+
+                with open(os.path.join(tmp, "quiz_yanlislari.toml"), "r", encoding="utf-8") as f:
+                    remaining = f.read()
+                self.assertNotIn("First question?", remaining)
+
+
 class TestAdvancedFeaturesErrorRecovery(_TkTestCase):
     def _wait_for_text(self, text_widget, expected_text):
         deadline = time.time() + 5

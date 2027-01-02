@@ -12,6 +12,12 @@ from tkinter import messagebox, scrolledtext, ttk
 
 from .ai_providers import provider_fallback_notice, with_provider_notice
 from .common import data_path, fit_window_to_screen, logger
+from .quiz_learning import (
+    load_quiz_wrong_questions,
+    parse_quiz_questions,
+    remove_quiz_wrong_question,
+    save_quiz_wrong_answers,
+)
 
 _SAVED_CONTENT_FILES = {
     "quiz": "ai_quiz_icerikleri.toml",
@@ -232,11 +238,29 @@ class AdvancedFeaturesWindow:
         self.quiz_text = scrolledtext.ScrolledText(quiz_frame, height=15)
         self.quiz_text.pack(fill="both", expand=True, pady=5)
         self.quiz_show_answers_var = tk.BooleanVar(value=False)
-        tk.Checkbutton(
+        self.quiz_answers_check = tk.Checkbutton(
             quiz_frame, text="Cevapları göster", variable=self.quiz_show_answers_var,
             command=self._refresh_quiz_view, bg="#f8f9fa"
-        ).pack(anchor="w")
+        )
+        self.quiz_answers_check.pack(anchor="w")
         self._quiz_raw = ""
+        self.study_btn = tk.Button(
+            quiz_frame, text="🎯 Çalışma Modunu Başlat", command=self.start_quiz_study,
+            font=("Arial", 10), bg="#27ae60", fg="white"
+        )
+        self.study_btn.pack(pady=5)
+        self.wrong_review_btn = tk.Button(
+            quiz_frame, text="🔁 Yanlışları Tekrar Çöz", command=self.start_wrong_review,
+            font=("Arial", 10), bg="#e67e22", fg="white"
+        )
+        self.wrong_review_btn.pack(pady=(0, 5))
+        self.study_message_var = tk.StringVar(value="")
+        self.study_message_label = tk.Label(
+            quiz_frame, textvariable=self.study_message_var, font=("Arial", 9),
+            fg="#e74c3c", wraplength=600, justify="left"
+        )
+        self.study_message_label.pack(anchor="w")
+        self._build_quiz_study_ui(quiz_frame)
         story_frame = ttk.Frame(notebook, padding=10)
         notebook.add(story_frame, text="Hikaye Oluştur")
         self.story_tab = story_frame
@@ -424,6 +448,192 @@ class AdvancedFeaturesWindow:
             normalized = normalized[1:]
         normalized = normalized.replace("**", "").strip().lower()
         return normalized.startswith(("cevap:", "doğru cevap:", "kısa açıklama:"))
+
+    def _build_quiz_study_ui(self, parent):
+        self.study_frame = tk.Frame(parent, bg="#f8f9fa")
+        header = tk.Frame(self.study_frame, bg="#f8f9fa")
+        header.pack(fill="x")
+        self.study_progress_var = tk.StringVar(value="")
+        tk.Label(
+            header, textvariable=self.study_progress_var, font=("Arial", 11, "bold"),
+            bg="#f8f9fa", fg="#2c3e50"
+        ).pack(side=tk.LEFT)
+        self.study_exit_btn = tk.Button(
+            header, text="⬅ Listeye Dön", command=self.exit_quiz_study,
+            font=("Arial", 9), bg="#95a5a6", fg="white"
+        )
+        self.study_exit_btn.pack(side=tk.RIGHT)
+        self.study_question_label = tk.Label(
+            self.study_frame, text="", font=("Arial", 12), bg="#f8f9fa",
+            fg="#2c3e50", wraplength=600, justify="left"
+        )
+        self.study_question_label.pack(anchor="w", pady=(8, 6))
+        self.study_options_frame = tk.Frame(self.study_frame, bg="#f8f9fa")
+        self.study_options_frame.pack(anchor="w", fill="x")
+        self.study_answer_var = tk.StringVar(value="")
+        self._study_option_buttons = []
+        self.study_feedback_label = tk.Label(
+            self.study_frame, text="", font=("Arial", 10), bg="#f8f9fa",
+            fg="#2c3e50", wraplength=600, justify="left"
+        )
+        self.study_feedback_label.pack(anchor="w", pady=(8, 6))
+        self.study_next_btn = tk.Button(
+            self.study_frame, text="Cevapla", command=self._on_study_next,
+            font=("Arial", 10), bg="#3498db", fg="white", padx=12
+        )
+        self.study_next_btn.pack(anchor="w")
+        self._study_questions = []
+        self._study_index = 0
+        self._study_score = 0
+        self._study_wrongs = []
+        self._study_answered = False
+        self._study_finished = False
+
+    def _show_quiz_list(self):
+        for widget in (
+            self.quiz_btn, self.quiz_text, self.quiz_answers_check,
+            self.study_btn, self.wrong_review_btn, self.study_message_label, self.study_frame,
+        ):
+            widget.pack_forget()
+        self.quiz_btn.pack(pady=5)
+        self.quiz_text.pack(fill="both", expand=True, pady=5)
+        self.quiz_answers_check.pack(anchor="w")
+        self.study_btn.pack(pady=5)
+        self.wrong_review_btn.pack(pady=(0, 5))
+        self.study_message_label.pack(anchor="w")
+
+    def _start_study(self, questions, review_mode=False):
+        self._study_questions = questions
+        self._study_index = 0
+        self._study_score = 0
+        self._study_wrongs = []
+        self._study_answered = False
+        self._study_finished = False
+        self._study_review_mode = review_mode
+        for widget in (
+            self.quiz_btn, self.quiz_text, self.quiz_answers_check,
+            self.study_btn, self.wrong_review_btn, self.study_message_label, self.study_frame,
+        ):
+            widget.pack_forget()
+        self.study_frame.pack(fill="both", expand=True, pady=5)
+        self._show_study_question()
+
+    def start_quiz_study(self):
+        """Quiz metnini sorulara ayırıp etkileşimli çalışma modunu başlatır."""
+        self.study_message_var.set("")
+        questions = parse_quiz_questions(getattr(self, "_quiz_raw", ""))
+        if not questions:
+            self.study_message_var.set(
+                "Çalışma modu için uygun soru bulunamadı. Önce quiz oluşturun."
+            )
+            return
+        self._start_study(questions)
+
+    def start_wrong_review(self):
+        """Kaydedilmiş yanlış cevapları tekrar çözmek için çalışma modunu başlatır."""
+        self.study_message_var.set("")
+        questions = load_quiz_wrong_questions()
+        if not questions:
+            self.study_message_var.set("Tekrar çözülecek kayıtlı yanlış cevap yok.")
+            return
+        self._start_study(questions, review_mode=True)
+
+    def exit_quiz_study(self):
+        self._show_quiz_list()
+
+    def _show_study_question(self):
+        question = self._study_questions[self._study_index]
+        self._study_answered = False
+        self._study_finished = False
+        self.study_progress_var.set(
+            f"Soru {self._study_index + 1}/{len(self._study_questions)}  •  Puan: {self._study_score}"
+        )
+        self.study_question_label.config(text=question["question"])
+        self.study_feedback_label.config(text="", fg="#2c3e50")
+        self.study_answer_var.set("")
+        for child in self.study_options_frame.winfo_children():
+            child.destroy()
+        self._study_option_buttons = []
+        for letter, text in question["options"].items():
+            button = tk.Radiobutton(
+                self.study_options_frame, text=f"{letter}) {text}",
+                variable=self.study_answer_var, value=letter, font=("Arial", 11),
+                bg="#f8f9fa", anchor="w", justify="left"
+            )
+            button.pack(anchor="w", fill="x")
+            self._study_option_buttons.append(button)
+        self.study_next_btn.config(text="Cevapla", state="normal")
+
+    def _check_study_answer(self):
+        question = self._study_questions[self._study_index]
+        chosen = self.study_answer_var.get()
+        if not chosen:
+            self.study_feedback_label.config(text="Bir seçenek seçin.", fg="#e67e22")
+            return
+        self._study_answered = True
+        for button in self._study_option_buttons:
+            button.config(state="disabled")
+        correct = question["answer"]
+        correct_text = question["options"].get(correct, "")
+        explanation = question.get("explanation", "")
+        if chosen == correct:
+            self._study_score += 1
+            if getattr(self, "_study_review_mode", False):
+                remove_quiz_wrong_question(question["question"])
+            feedback = "✅ Doğru!"
+            color = "#27ae60"
+        else:
+            entry = {
+                "question": question["question"],
+                "options": [f"{key}) {value}" for key, value in question["options"].items()],
+                "correct_answer": correct,
+                "correct_text": correct_text,
+                "user_answer": chosen,
+                "user_text": question["options"].get(chosen, ""),
+                "explanation": explanation,
+            }
+            self._study_wrongs.append(entry)
+            save_quiz_wrong_answers([entry])
+            feedback = f"❌ Yanlış. Doğru cevap: {correct}) {correct_text}"
+            color = "#e74c3c"
+        if explanation:
+            feedback += f"\n{explanation}"
+        self.study_feedback_label.config(text=feedback, fg=color)
+        self.study_progress_var.set(
+            f"Soru {self._study_index + 1}/{len(self._study_questions)}  •  Puan: {self._study_score}"
+        )
+        is_last = self._study_index + 1 >= len(self._study_questions)
+        self.study_next_btn.config(text="Sonucu Gör" if is_last else "Sonraki Soru")
+
+    def _finish_quiz_study(self):
+        self._study_finished = True
+        total = len(self._study_questions)
+        self.study_progress_var.set(f"Çalışma tamamlandı  •  Puan: {self._study_score}/{total}")
+        self.study_question_label.config(text="🎉 Quiz bitti!")
+        for child in self.study_options_frame.winfo_children():
+            child.destroy()
+        self._study_option_buttons = []
+        if self._study_wrongs:
+            lines = ["Yanlış cevaplar tekrar için kaydedildi:"]
+            for entry in self._study_wrongs:
+                lines.append(f"• {entry['question']}  (Doğru: {entry['correct_answer']})")
+            self.study_feedback_label.config(text="\n".join(lines), fg="#c0392b")
+        else:
+            self.study_feedback_label.config(text="Tüm cevaplar doğru! 🎉", fg="#27ae60")
+        self.study_next_btn.config(text="Yeniden Başlat")
+
+    def _on_study_next(self):
+        if self._study_finished:
+            self.start_quiz_study()
+            return
+        if not self._study_answered:
+            self._check_study_answer()
+            return
+        self._study_index += 1
+        if self._study_index >= len(self._study_questions):
+            self._finish_quiz_study()
+        else:
+            self._show_study_question()
 
     def _quiz_visible_text(self, content):
         if getattr(self, "quiz_show_answers_var", None) and self.quiz_show_answers_var.get():
