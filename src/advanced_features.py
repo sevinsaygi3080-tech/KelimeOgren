@@ -10,14 +10,49 @@ import tkinter as tk
 import tomllib
 from tkinter import messagebox, scrolledtext, ttk
 
+from .ai_errors import is_credit_or_quota_error, sanitize_ai_error
 from .ai_providers import provider_fallback_notice, with_provider_notice
 from .common import data_path, fit_window_to_screen, logger
+from .offline_fallback import (
+    OFFLINE_MODE_NOTICE,
+    build_offline_paragraph,
+    build_offline_plan,
+    build_offline_quiz,
+    build_offline_story,
+    is_ai_error_response,
+    load_local_dictionary,
+    with_offline_notice,
+)
+
+
 from .quiz_learning import (
+    infer_quiz_word,
     load_quiz_wrong_questions,
     parse_quiz_questions,
     remove_quiz_wrong_question,
     save_quiz_wrong_answers,
 )
+
+
+def validate_ai_output(kind, content) -> bool:
+    """AI çıktısının beklenen yapıda olup olmadığını kontrol eder."""
+    if not isinstance(content, str) or not content.strip():
+        return False
+    if is_ai_error_response(content):
+        return False
+    lowered = content.casefold()
+    if kind == "quiz":
+        return bool(parse_quiz_questions(content))
+    if kind == "story":
+        return "özet:" in lowered and len(content.strip()) >= 50
+    if kind == "plan":
+        return (
+            ("gün 1" in lowered or "gun 1" in lowered or "day 1" in lowered)
+            and len(content.strip()) >= 50
+        )
+    if kind == "paragraph":
+        return "(" in content and ")" in content and len(content.strip()) >= 10
+    return True
 
 _SAVED_CONTENT_FILES = {
     "quiz": "ai_quiz_icerikleri.toml",
@@ -53,34 +88,132 @@ def load_saved_ai_content(content_type):
     return entries
 
 
-def _run_ai_task(window, button, error_prefix, action, on_success, on_error):
-    """AI görevini arka planda çalıştırır, düğmeyi kilitler, sonucu ana iş parçacığında iletir."""
-    button.config(state="disabled")
+def _set_button_state(button, state):
+    if button is None:
+        return
+    try:
+        button.config(state=state)
+    except tk.TclError:
+        pass
+
+
+def _clear_ai_cache(ai_assistant):
+    cache = getattr(ai_assistant, "_response_cache", None)
+    if isinstance(cache, dict):
+        cache.clear()
+
+
+def _run_ai_task(window, button, error_prefix, action, on_success, on_error, offline_fallback=None,
+                 provider_getter=None, validator=None, cancel_button=None,
+                 timeout_seconds=60, prepare_retry=None):
+    """AI görevini arka planda çalıştırır ve sonucu ana iş parçacığında iletir.
+
+    Hata, geçersiz çıktı veya iptal/zaman aşımı durumunda offline_fallback varsa
+    yerel çıktı kullanılır. Geçersiz AI çıktısında bir kez yeniden denenir.
+    """
+    _set_button_state(button, "disabled")
+    _set_button_state(cancel_button, "normal")
+
     results = queue.Queue()
+    cancelled = threading.Event()
+    started = time.monotonic()
+    done = False
+
+    def _provider():
+        return provider_getter() if callable(provider_getter) else ""
+
+    def _offline_result(error_text=None):
+        offline_text = with_offline_notice(offline_fallback())
+        if not error_text:
+            return offline_text
+        if is_credit_or_quota_error(text=str(error_text)):
+            message = sanitize_ai_error(error_text, _provider())
+        else:
+            message = str(error_text)
+        return f"{message}\n\n{offline_text}"
+
+    def _is_invalid(value):
+        return is_ai_error_response(value) or (validator is not None and not validator(value))
+
+    def _finish(ok, value):
+        nonlocal done
+        if done:
+            return
+        done = True
+        try:
+            if ok:
+                on_success(value)
+            else:
+                on_error(value)
+        finally:
+            _set_button_state(button, "normal")
+            _set_button_state(cancel_button, "disabled")
+
+    def _cancelled_result(reason="İstek iptal edildi veya zaman aşımına uğradı."):
+        if offline_fallback is not None:
+            try:
+                return True, _offline_result(reason)
+            except Exception as e:
+                logger.error(f"{error_prefix} çevrimdışı yedek başarısız: {e}", exc_info=True)
+        return False, reason
+
+    if cancel_button is not None:
+        try:
+            cancel_button.config(command=cancelled.set)
+        except tk.TclError:
+            pass
 
     def worker():
         try:
-            results.put((True, action()))
+            value = action()
+            if not cancelled.is_set() and _is_invalid(value):
+                logger.warning(f"{error_prefix}: AI yanıtı geçersiz, bir kez yeniden deneniyor")
+                if callable(prepare_retry):
+                    prepare_retry()
+                if not cancelled.is_set():
+                    value = action()
+            if cancelled.is_set():
+                return
+            if _is_invalid(value):
+                if offline_fallback is not None:
+                    logger.warning(f"{error_prefix}: AI yanıtı geçersiz, çevrimdışı moda geçildi")
+                    value = _offline_result(value)
+                else:
+                    logger.warning(f"{error_prefix}: AI yanıtı geçersiz, çevrimdışı yedek yok")
+            results.put((True, value))
         except Exception as e:
+            if cancelled.is_set():
+                return
             logger.error(f"{error_prefix}: {e}", exc_info=True)
-            results.put((False, str(e)))
+            if offline_fallback is not None:
+                try:
+                    results.put((True, _offline_result()))
+                    return
+                except Exception as fallback_error:
+                    logger.error(f"{error_prefix} çevrimdışı yedek de başarısız: {fallback_error}", exc_info=True)
+            results.put((False, sanitize_ai_error(e, _provider())))
 
     def poll():
         try:
-            if not window.winfo_exists():
+            if not window.winfo_exists() or done:
                 return
         except tk.TclError:
+            return
+        timed_out = (time.monotonic() - started) > timeout_seconds and not cancelled.is_set()
+        if cancelled.is_set() or timed_out:
+            cancelled.set()
+            reason = "Zaman aşımı" if timed_out else "İptal edildi"
+            ok, value = _cancelled_result(reason)
+            _finish(ok, value)
             return
         try:
             ok, value = results.get_nowait()
         except queue.Empty:
             window.after(100, poll)
             return
-        if ok:
-            on_success(value)
-        else:
-            on_error(value)
-        button.config(state="normal")
+        if cancelled.is_set():
+            ok, value = _cancelled_result()
+        _finish(ok, value)
 
     threading.Thread(target=worker, daemon=True).start()
     window.after(100, poll)
@@ -176,16 +309,26 @@ def build_paragraph_context_ui(parent, ai_assistant, window):
             ai_assistant.reset_provider_status()
             return ai_assistant.translate_paragraph_with_context(paragraph)
 
+        def prepare_retry():
+            _clear_ai_cache(ai_assistant)
+
+        def offline_fallback():
+            return build_offline_paragraph(paragraph)
+
         def on_success(result):
             result_text.delete("1.0", tk.END)
             result_text.insert("1.0", result)
-            used_label = ai_assistant.provider_model_label()
-            notice = provider_fallback_notice(ai_assistant)
-            provider_var.set(
-                f"Kullanılan model: {used_label}"
-                + (f"  {notice}" if notice else "")
-            )
-            status_var.set("✅ Tamamlandı")
+            if str(result).startswith(OFFLINE_MODE_NOTICE):
+                provider_var.set("Kullanılan mod: 📦 Çevrimdışı (yerel araçlar)")
+                status_var.set("✅ Çevrimdışı tamamlandı")
+            else:
+                used_label = ai_assistant.provider_model_label()
+                notice = provider_fallback_notice(ai_assistant)
+                provider_var.set(
+                    f"Kullanılan model: {used_label}"
+                    + (f"  {notice}" if notice else "")
+                )
+                status_var.set("✅ Tamamlandı")
             status_label.config(fg="#27ae60")
 
         def on_error(message):
@@ -195,7 +338,12 @@ def build_paragraph_context_ui(parent, ai_assistant, window):
             status_label.config(fg="#e74c3c")
 
         _run_ai_task(
-            window, analyze_button, "Paragraf analizi başarısız", action, on_success, on_error
+            window, analyze_button, "Paragraf analizi başarısız", action, on_success, on_error,
+            offline_fallback=offline_fallback,
+            provider_getter=lambda: getattr(ai_assistant, "client_preference", ""),
+            validator=lambda value: validate_ai_output("paragraph", value),
+            cancel_button=cancel_button,
+            prepare_retry=prepare_retry,
         )
 
     analyze_button = tk.Button(
@@ -203,6 +351,11 @@ def build_paragraph_context_ui(parent, ai_assistant, window):
         font=("Arial", 10), bg="#e67e22", fg="white", padx=10
     )
     analyze_button.pack(side=tk.LEFT, padx=(0, 5))
+    cancel_button = tk.Button(
+        button_frame, text="⏹ İptal", font=("Arial", 10), bg="#95a5a6", fg="white",
+        padx=10, state="disabled"
+    )
+    cancel_button.pack(side=tk.LEFT, padx=(0, 5))
     tk.Button(
         button_frame, text="📋 Kopyala", command=_copy_result,
         font=("Arial", 10), bg="#3498db", fg="white", padx=10
@@ -221,6 +374,8 @@ class AdvancedFeaturesWindow:
         fit_window_to_screen(self.window, 700, 500)
         self.ai_assistant = ai_assistant
         self.current_words = current_words
+        self.data_loader = getattr(parent, "data_loader", None)
+        self.learning_stats = getattr(parent, "learning_stats", None)
         self.generated_content_type = None
         self.create_interface()
     
@@ -235,6 +390,11 @@ class AdvancedFeaturesWindow:
                  command=self.generate_quiz,
                  font=("Arial", 11), bg="#3498db", fg="white")
         self.quiz_btn.pack(pady=5)
+        self.quiz_cancel_btn = tk.Button(
+            quiz_frame, text="⏹ İptal", font=("Arial", 10), bg="#95a5a6", fg="white",
+            state="disabled"
+        )
+        self.quiz_cancel_btn.pack(pady=(0, 5))
         self.quiz_text = scrolledtext.ScrolledText(quiz_frame, height=15)
         self.quiz_text.pack(fill="both", expand=True, pady=5)
         self.quiz_show_answers_var = tk.BooleanVar(value=False)
@@ -268,6 +428,11 @@ class AdvancedFeaturesWindow:
                  command=self.create_story,
                  font=("Arial", 11), bg="#27ae60", fg="white")
         self.story_btn.pack(pady=5)
+        self.story_cancel_btn = tk.Button(
+            story_frame, text="⏹ İptal", font=("Arial", 10), bg="#95a5a6", fg="white",
+            state="disabled"
+        )
+        self.story_cancel_btn.pack(pady=(0, 5))
         self.story_text = scrolledtext.ScrolledText(story_frame, height=15)
         self.story_text.pack(fill="both", expand=True, pady=5)
         plan_frame = ttk.Frame(notebook, padding=10)
@@ -283,6 +448,11 @@ class AdvancedFeaturesWindow:
         self.plan_btn = tk.Button(level_frame, text="Plan Oluştur", command=self.create_plan,
                  font=("Arial", 11), bg="#9b59b6", fg="white")
         self.plan_btn.pack(side=tk.LEFT, padx=10)
+        self.plan_cancel_btn = tk.Button(
+            level_frame, text="⏹ İptal", font=("Arial", 10), bg="#95a5a6", fg="white",
+            state="disabled"
+        )
+        self.plan_cancel_btn.pack(side=tk.LEFT, padx=5)
         self.plan_text = scrolledtext.ScrolledText(plan_frame, height=15)
         self.plan_text.pack(fill="both", expand=True, pady=5)
 
@@ -365,7 +535,11 @@ class AdvancedFeaturesWindow:
         self.update_text(text_widget, content)
         self.notebook.select(tab)
     
-    def _run_ai_task(self, text_widget, button, loading_text, error_prefix, action):
+    def _offline_dictionary(self):
+        return load_local_dictionary(self.data_loader)
+
+    def _run_ai_task(self, text_widget, button, loading_text, error_prefix, action, offline_fallback=None,
+                     validator=None, cancel_button=None, timeout_seconds=60, prepare_retry=None):
         """AI görevini ortak yardımcı ile çalıştırır ve sonucu metin alanına yazar."""
         if getattr(self, "quiz_text", None) is text_widget:
             self._quiz_raw = loading_text
@@ -382,6 +556,12 @@ class AdvancedFeaturesWindow:
         _run_ai_task(
             self.window, button, error_prefix, action,
             lambda value: self.update_text(text_widget, value), on_error,
+            offline_fallback=offline_fallback,
+            provider_getter=lambda: getattr(self.ai_assistant, "client_preference", ""),
+            validator=validator,
+            cancel_button=cancel_button,
+            timeout_seconds=timeout_seconds,
+            prepare_retry=prepare_retry,
         )
 
     def generate_quiz(self) -> None:
@@ -393,13 +573,19 @@ class AdvancedFeaturesWindow:
             return with_provider_notice(quiz, self.ai_assistant)
 
         self._run_ai_task(
-            self.quiz_text, self.quiz_btn, "Quiz oluşturuluyor...", "Quiz oluşturulamadı", action
+            self.quiz_text, self.quiz_btn, "Quiz oluşturuluyor...", "Quiz oluşturulamadı", action,
+            offline_fallback=lambda: build_offline_quiz(
+                self.current_words, self._offline_dictionary()
+            ),
+            validator=lambda value: validate_ai_output("quiz", value),
+            cancel_button=self.quiz_cancel_btn,
+            prepare_retry=lambda: _clear_ai_cache(self.ai_assistant),
         )
 
     def create_story(self):
         self.generated_content_type = "story"
 
-        def action():
+        def _generate_story():
             self.ai_assistant.reset_provider_status()
             story = self.ai_assistant.create_story_with_words(self.current_words)
             story = with_provider_notice(story, self.ai_assistant)
@@ -414,14 +600,20 @@ class AdvancedFeaturesWindow:
             return story + coverage_info
 
         self._run_ai_task(
-            self.story_text, self.story_btn, "Hikaye oluşturuluyor...", "Hikaye oluşturulamadı", action
+            self.story_text, self.story_btn, "Hikaye oluşturuluyor...", "Hikaye oluşturulamadı", _generate_story,
+            offline_fallback=lambda: build_offline_story(
+                self.current_words, self._offline_dictionary()
+            ),
+            validator=lambda value: validate_ai_output("story", value),
+            cancel_button=self.story_cancel_btn,
+            prepare_retry=lambda: _clear_ai_cache(self.ai_assistant),
         )
 
     def create_plan(self):
         self.generated_content_type = "plan"
         level = self.level_var.get()
 
-        def action():
+        def _generate_plan():
             known_count = len(self.current_words) if self.current_words else 0
             # Seviyeye göre zayıf alanları özelleştir
             level_lower = level.lower() if level else ""
@@ -438,7 +630,13 @@ class AdvancedFeaturesWindow:
             return with_provider_notice(plan, self.ai_assistant)
 
         self._run_ai_task(
-            self.plan_text, self.plan_btn, "Plan oluşturuluyor...", "Plan oluşturulamadı", action
+            self.plan_text, self.plan_btn, "Plan oluşturuluyor...", "Plan oluşturulamadı", _generate_plan,
+            offline_fallback=lambda: build_offline_plan(
+                level, self.current_words, self._offline_dictionary()
+            ),
+            validator=lambda value: validate_ai_output("plan", value),
+            cancel_button=self.plan_cancel_btn,
+            prepare_retry=lambda: _clear_ai_cache(self.ai_assistant),
         )
     
     @staticmethod
@@ -564,6 +762,15 @@ class AdvancedFeaturesWindow:
             self._study_option_buttons.append(button)
         self.study_next_btn.config(text="Cevapla", state="normal")
 
+    def _update_quiz_review_schedule(self, word, is_correct):
+        """Quiz cevabını aralıklı tekrar planına işler."""
+        if not word or self.learning_stats is None:
+            return
+        try:
+            self.learning_stats.update_word_progress(word, is_correct)
+        except Exception as e:
+            logger.error(f"Quiz tekrar planı güncellenemedi ({word}): {e}", exc_info=True)
+
     def _check_study_answer(self):
         question = self._study_questions[self._study_index]
         chosen = self.study_answer_var.get()
@@ -576,14 +783,20 @@ class AdvancedFeaturesWindow:
         correct = question["answer"]
         correct_text = question["options"].get(correct, "")
         explanation = question.get("explanation", "")
+        review_mode = getattr(self, "_study_review_mode", False)
+        word = question.get("word") or infer_quiz_word(
+            question["question"], correct_text, self.current_words
+        )
         if chosen == correct:
             self._study_score += 1
-            if getattr(self, "_study_review_mode", False):
+            if review_mode:
                 remove_quiz_wrong_question(question["question"])
+                self._update_quiz_review_schedule(word, True)
             feedback = "✅ Doğru!"
             color = "#27ae60"
         else:
             entry = {
+                "word": word,
                 "question": question["question"],
                 "options": [f"{key}) {value}" for key, value in question["options"].items()],
                 "correct_answer": correct,
@@ -594,6 +807,7 @@ class AdvancedFeaturesWindow:
             }
             self._study_wrongs.append(entry)
             save_quiz_wrong_answers([entry])
+            self._update_quiz_review_schedule(word, False)
             feedback = f"❌ Yanlış. Doğru cevap: {correct}) {correct_text}"
             color = "#e74c3c"
         if explanation:
