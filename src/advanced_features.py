@@ -7,10 +7,77 @@ import re
 import threading
 import time
 import tkinter as tk
+import tomllib
 from tkinter import messagebox, scrolledtext, ttk
 
 from .ai_providers import provider_fallback_notice, with_provider_notice
 from .common import data_path, fit_window_to_screen, logger
+
+_SAVED_CONTENT_FILES = {
+    "quiz": "ai_quiz_icerikleri.toml",
+    "story": "ai_story_icerikleri.toml",
+    "plan": "ai_plan_icerikleri.toml",
+}
+_SAVED_CONTENT_LABELS = {
+    "quiz": "Quiz",
+    "story": "Hikaye",
+    "plan": "Plan",
+}
+
+
+def load_saved_ai_content(content_type):
+    """Kayıtlı AI içeriklerini TOML dosyasından okur. En yeni kayıt başta gelir."""
+    filename = data_path(_SAVED_CONTENT_FILES[content_type])
+    if not os.path.exists(filename):
+        return []
+    try:
+        with open(filename, "rb") as f:
+            data = tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        logger.error(f"Kayıtlı AI içerikleri okunamadı ({content_type}): {e}")
+        return []
+    entries = []
+    for key, value in data.items():
+        if not isinstance(value, dict):
+            continue
+        content = value.get("content")
+        if isinstance(content, str) and content.strip():
+            entries.append((str(value.get("timestamp") or key), content))
+    entries.sort(key=lambda item: item[0], reverse=True)
+    return entries
+
+
+def _run_ai_task(window, button, error_prefix, action, on_success, on_error):
+    """AI görevini arka planda çalıştırır, düğmeyi kilitler, sonucu ana iş parçacığında iletir."""
+    button.config(state="disabled")
+    results = queue.Queue()
+
+    def worker():
+        try:
+            results.put((True, action()))
+        except Exception as e:
+            logger.error(f"{error_prefix}: {e}", exc_info=True)
+            results.put((False, str(e)))
+
+    def poll():
+        try:
+            if not window.winfo_exists():
+                return
+        except tk.TclError:
+            return
+        try:
+            ok, value = results.get_nowait()
+        except queue.Empty:
+            window.after(100, poll)
+            return
+        if ok:
+            on_success(value)
+        else:
+            on_error(value)
+        button.config(state="normal")
+
+    threading.Thread(target=worker, daemon=True).start()
+    window.after(100, poll)
 
 
 def build_paragraph_context_ui(parent, ai_assistant, window):
@@ -96,52 +163,34 @@ def build_paragraph_context_ui(parent, ai_assistant, window):
 
         result_text.delete("1.0", tk.END)
         result_text.insert("1.0", "⏳ AI paragrafı bağlamına göre analiz ediyor...")
-        analyze_button.config(state="disabled")
         status_var.set("AI çalışıyor...")
         status_label.config(fg="#27ae60")
 
-        result_queue = queue.Queue()
-
-        def _worker():
+        def action():
             ai_assistant.reset_provider_status()
-            try:
-                result = ai_assistant.translate_paragraph_with_context(paragraph)
-            except Exception as e:
-                logger.error(f"Paragraf bağlam analizi hatası: {e}", exc_info=True)
-                result = f"❌ Paragraf analizi başarısız: {e}"
-            result_queue.put(result)
+            return ai_assistant.translate_paragraph_with_context(paragraph)
 
-        def _poll_result():
-            try:
-                if not window.winfo_exists():
-                    return
-            except tk.TclError:
-                return
-
-            try:
-                result = result_queue.get_nowait()
-            except queue.Empty:
-                window.after(100, _poll_result)
-                return
-
+        def on_success(result):
             result_text.delete("1.0", tk.END)
             result_text.insert("1.0", result)
-            analyze_button.config(state="normal")
-            if result.startswith("❌"):
-                status_var.set("❌ Hata oluştu (ayrıntılar logda)")
-                status_label.config(fg="#e74c3c")
-            else:
-                used_label = ai_assistant.provider_model_label()
-                notice = provider_fallback_notice(ai_assistant)
-                provider_var.set(
-                    f"Kullanılan model: {used_label}"
-                    + (f"  {notice}" if notice else "")
-                )
-                status_var.set("✅ Tamamlandı")
-                status_label.config(fg="#27ae60")
+            used_label = ai_assistant.provider_model_label()
+            notice = provider_fallback_notice(ai_assistant)
+            provider_var.set(
+                f"Kullanılan model: {used_label}"
+                + (f"  {notice}" if notice else "")
+            )
+            status_var.set("✅ Tamamlandı")
+            status_label.config(fg="#27ae60")
 
-        threading.Thread(target=_worker, daemon=True).start()
-        window.after(100, _poll_result)
+        def on_error(message):
+            result_text.delete("1.0", tk.END)
+            result_text.insert("1.0", f"❌ Paragraf analizi başarısız: {message}")
+            status_var.set("❌ Hata oluştu (ayrıntılar logda)")
+            status_label.config(fg="#e74c3c")
+
+        _run_ai_task(
+            window, analyze_button, "Paragraf analizi başarısız", action, on_success, on_error
+        )
 
     analyze_button = tk.Button(
         button_frame, text="🔍 Bağlamsal Anlamları Yaz", command=_analyze,
@@ -172,8 +221,10 @@ class AdvancedFeaturesWindow:
     def create_interface(self) -> None:
         notebook = ttk.Notebook(self.window)
         notebook.pack(fill="both", expand=True, padx=10, pady=10)
+        self.notebook = notebook
         quiz_frame = ttk.Frame(notebook, padding=10)
         notebook.add(quiz_frame, text="Quiz Oluştur")
+        self.quiz_tab = quiz_frame
         self.quiz_btn = tk.Button(quiz_frame, text="Quiz Soruları Oluştur", 
                  command=self.generate_quiz,
                  font=("Arial", 11), bg="#3498db", fg="white")
@@ -188,6 +239,7 @@ class AdvancedFeaturesWindow:
         self._quiz_raw = ""
         story_frame = ttk.Frame(notebook, padding=10)
         notebook.add(story_frame, text="Hikaye Oluştur")
+        self.story_tab = story_frame
         self.story_btn = tk.Button(story_frame, text="Kelimelerle Hikaye Oluştur",
                  command=self.create_story,
                  font=("Arial", 11), bg="#27ae60", fg="white")
@@ -196,6 +248,7 @@ class AdvancedFeaturesWindow:
         self.story_text.pack(fill="both", expand=True, pady=5)
         plan_frame = ttk.Frame(notebook, padding=10)
         notebook.add(plan_frame, text="Öğrenme Planı")
+        self.plan_tab = plan_frame
         level_frame = tk.Frame(plan_frame)
         level_frame.pack(pady=5)
         tk.Label(level_frame, text="Seviye:", font=("Arial", 10)).pack(side=tk.LEFT, padx=5)
@@ -212,41 +265,95 @@ class AdvancedFeaturesWindow:
         paragraph_frame = ttk.Frame(notebook, padding=10)
         notebook.add(paragraph_frame, text="📝 Paragraf Bağlam")
         build_paragraph_context_ui(paragraph_frame, self.ai_assistant, self.window)
+
+        saved_frame = ttk.Frame(notebook, padding=10)
+        notebook.add(saved_frame, text="📂 Kayıtlı İçerikler")
+        self._build_saved_content_ui(saved_frame)
+
+    def _build_saved_content_ui(self, frame):
+        tk.Label(frame, text="Kayıtlı AI İçerikleri", font=("Arial", 11, "bold")).pack(anchor="w")
+        self.saved_type_var = tk.StringVar(value=_SAVED_CONTENT_LABELS["quiz"])
+        type_combo = ttk.Combobox(
+            frame, textvariable=self.saved_type_var, state="readonly", width=12,
+            values=[_SAVED_CONTENT_LABELS[key] for key in _SAVED_CONTENT_FILES],
+        )
+        type_combo.pack(anchor="w", pady=(4, 6))
+        type_combo.bind("<<ComboboxSelected>>", lambda _e: self.refresh_saved_content())
+
+        list_frame = tk.Frame(frame)
+        list_frame.pack(fill="both", expand=True)
+        self.saved_listbox = tk.Listbox(list_frame, font=("Arial", 11))
+        self.saved_listbox.pack(side=tk.LEFT, fill="both", expand=True)
+        scrollbar = tk.Scrollbar(list_frame, command=self.saved_listbox.yview)
+        scrollbar.pack(side=tk.RIGHT, fill="y")
+        self.saved_listbox.config(yscrollcommand=scrollbar.set)
+        self.saved_listbox.bind(
+            "<Double-Button-1>", lambda _e: self.open_selected_saved_content()
+        )
+
+        self.open_saved_btn = tk.Button(
+            frame, text="Seçileni Aç", command=self.open_selected_saved_content,
+            font=("Arial", 10), bg="#3498db", fg="white", padx=10
+        )
+        self.open_saved_btn.pack(pady=(8, 0))
+        self.saved_status_var = tk.StringVar(value="")
+        tk.Label(frame, textvariable=self.saved_status_var, font=("Arial", 9),
+                 fg="#7f8c8d").pack(anchor="w", pady=(4, 0))
+
+        self._saved_entries = []
+        self.refresh_saved_content()
+
+    def _saved_content_type(self):
+        label = self.saved_type_var.get()
+        for key, name in _SAVED_CONTENT_LABELS.items():
+            if name == label:
+                return key
+        return "quiz"
+
+    def refresh_saved_content(self):
+        """Seçili türdeki kayıtlı AI içeriklerini listeler."""
+        content_type = self._saved_content_type()
+        self._saved_entries = load_saved_ai_content(content_type)
+        self.saved_listbox.delete(0, tk.END)
+        for timestamp, _content in self._saved_entries:
+            self.saved_listbox.insert(tk.END, timestamp)
+        if self._saved_entries:
+            self.saved_listbox.selection_set(0)
+            self.saved_status_var.set(f"{len(self._saved_entries)} kayıt bulundu")
+        else:
+            self.saved_status_var.set("Bu tür için kayıt yok")
+
+    def open_selected_saved_content(self):
+        """Seçili kaydı ilgili sekmeye yükler."""
+        selection = self.saved_listbox.curselection()
+        if not selection:
+            self.saved_status_var.set("Açmak için bir kayıt seçin")
+            return
+        content_type = self._saved_content_type()
+        _timestamp, content = self._saved_entries[selection[0]]
+        text_widget, tab = {
+            "quiz": (self.quiz_text, self.quiz_tab),
+            "story": (self.story_text, self.story_tab),
+            "plan": (self.plan_text, self.plan_tab),
+        }[content_type]
+        # Kayıtlı içerik yeniden kaydedilmesin
+        self.generated_content_type = None
+        self.update_text(text_widget, content)
+        self.notebook.select(tab)
     
     def _run_ai_task(self, text_widget, button, loading_text, error_prefix, action):
-        """AI görevini arka planda çalıştırır, düğmeyi kilitler ve sonucu gösterir."""
+        """AI görevini ortak yardımcı ile çalıştırır ve sonucu metin alanına yazar."""
         text_widget.delete("1.0", tk.END)
         text_widget.insert("1.0", loading_text)
-        button.config(state="disabled")
-        results = queue.Queue()
 
-        def worker():
-            try:
-                results.put((True, action()))
-            except Exception as e:
-                logger.error(f"{error_prefix}: {e}", exc_info=True)
-                results.put((False, str(e)))
+        def on_error(message):
+            text_widget.delete("1.0", tk.END)
+            text_widget.insert("1.0", f"❌ {error_prefix}: {message}")
 
-        def poll():
-            try:
-                if not self.window.winfo_exists():
-                    return
-            except tk.TclError:
-                return
-            try:
-                ok, value = results.get_nowait()
-            except queue.Empty:
-                self.window.after(100, poll)
-                return
-            if ok:
-                self.update_text(text_widget, value)
-            else:
-                text_widget.delete("1.0", tk.END)
-                text_widget.insert("1.0", f"❌ {error_prefix}: {value}")
-            button.config(state="normal")
-
-        threading.Thread(target=worker, daemon=True).start()
-        self.window.after(100, poll)
+        _run_ai_task(
+            self.window, button, error_prefix, action,
+            lambda value: self.update_text(text_widget, value), on_error,
+        )
 
     def generate_quiz(self) -> None:
         self.generated_content_type = "quiz"
