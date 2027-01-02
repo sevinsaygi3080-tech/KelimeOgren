@@ -202,7 +202,7 @@ def _run_ai_task(window, button, error_prefix, action, on_success, on_error, off
         timed_out = (time.monotonic() - started) > timeout_seconds and not cancelled.is_set()
         if cancelled.is_set() or timed_out:
             cancelled.set()
-            reason = "Zaman aşımı" if timed_out else "İptal edildi"
+            reason = "Zaman asimi" if timed_out else "Iptal edildi"
             ok, value = _cancelled_result(reason)
             _finish(ok, value)
             return
