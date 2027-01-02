@@ -4,6 +4,7 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, scrolledtext
 
+from .ai_errors import sanitize_ai_error
 from .ai_providers import provider_fallback_notice, with_provider_notice
 from .common import fit_window_to_screen, logger
 from .prompts_v99 import SYSTEM_PROMPT, build_visual_hint_prompt
@@ -74,7 +75,10 @@ class FlashcardAIMixin:
             try:
                 core_meaning = self.explanation_viewer.ai_assistant.get_core_meaning(word)
             except Exception as e:
-                core_meaning = f"AI'dan yanıt alınamadı: {str(e)}"
+                provider = getattr(
+                    self.explanation_viewer.ai_assistant, "client_preference", ""
+                )
+                core_meaning = sanitize_ai_error(e, provider)
             self.window.after(0, lambda cm=core_meaning: _show_result(cm))
         threading.Thread(target=fetch_and_display, daemon=True).start()
 

@@ -6,6 +6,7 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, scrolledtext
 
+from .ai_errors import sanitize_ai_error
 from .ai_providers import with_provider_notice
 from .common import fit_window_to_screen, logger
 from .prompts_v99 import SYSTEM_PROMPT, build_visual_hint_prompt
@@ -197,9 +198,11 @@ class ExplanationAIMixin:
                 core_meaning = self.ai_assistant.get_core_meaning(word)
                 self._schedule_ui(
                     loading, lambda: self._show_core_meaning_result(loading, word, core_meaning))
-            except (ConnectionError, TimeoutError, ValueError) as e:
+            except Exception as e:
+                provider = getattr(self.ai_assistant, "client_preference", "")
+                friendly = sanitize_ai_error(e, provider)
                 self._schedule_ui(
-                    loading, lambda err=str(e): self._show_core_meaning_error(loading, err))
+                    loading, lambda err=friendly: self._show_core_meaning_error(loading, err))
 
         threading.Thread(target=fetch_and_display, daemon=True).start()
 
@@ -240,4 +243,4 @@ class ExplanationAIMixin:
     def _show_core_meaning_error(self, loading, error_msg) -> None:
         """Ana thread'de hata göster"""
         self._destroy_if_exists(loading)
-        messagebox.showerror("Hata", f"AI yanıtı alınırken hata oluştu: {error_msg}")
+        messagebox.showerror("Hata", error_msg)

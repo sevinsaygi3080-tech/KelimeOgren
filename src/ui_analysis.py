@@ -4,7 +4,13 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk
 
+from .ai_errors import is_credit_or_quota_error, sanitize_ai_error
 from .common import fit_window_to_screen, logger
+from .offline_fallback import (
+    OFFLINE_MODE_NOTICE,
+    build_offline_sentence_analysis,
+    is_ai_error_response,
+)
 from .table_viewer import EnhancedTableViewer
 
 
@@ -195,8 +201,8 @@ class UiAnalysisMixin:
         refresh()
 
 
-    def show_saved_sentence_analysis(self, saved):
-        """Çevrimdışı modda kayıtlı cümle analizini pencerede gösterir."""
+    def show_saved_sentence_analysis(self, saved, notice=None):
+        """Çevrimdışı modda kayıtlı veya yerel cümle analizini pencerede gösterir."""
         window = tk.Toplevel(self.root)
         window.title("Cümle Analizi (Çevrimdışı)")
         fit_window_to_screen(window, 760, 600)
@@ -205,8 +211,9 @@ class UiAnalysisMixin:
         frame.pack(fill="both", expand=True)
         tk.Label(
             frame,
-            text="📦 Çevrimdışı mod: kayıtlı analiz gösteriliyor",
+            text=notice or "📦 Çevrimdışı mod: kayıtlı analiz gösteriliyor",
             font=("Arial", 12, "bold"), bg="#f8f9fa", fg="#e67e22",
+            wraplength=700, justify="left",
         ).pack(anchor="w", pady=(0, 10))
         text = scrolledtext.ScrolledText(frame, font=("Arial", 11), wrap="word")
         text.pack(fill="both", expand=True)
@@ -239,6 +246,13 @@ class UiAnalysisMixin:
             font=("Arial", 11), bg="#e74c3c", fg="white", padx=20, pady=5,
         ).pack(side=tk.LEFT, padx=5)
 
+
+    def show_offline_sentence_analysis(self, analysis, error_message=""):
+        """Yerel araçlarla üretilen çevrimdışı cümle analizini gösterir."""
+        notice = OFFLINE_MODE_NOTICE
+        if error_message:
+            notice = f"{error_message}\n{notice}"
+        self.show_saved_sentence_analysis(analysis, notice=notice)
 
     def open_sentence_analysis(self):
         """Cümle analizi penceresi - AI'ye gönderir"""
@@ -281,9 +295,11 @@ class UiAnalysisMixin:
                     sentence_window.destroy()
                     self.show_saved_sentence_analysis(saved)
                 else:
-                    # Kayıtlı analiz yoksa çevrimdışı model ile çevir
+                    # Kayıtlı analiz yoksa yerel sözlük, spaCy ve çeviriyle analiz et
                     sentence_window.destroy()
-                    self.open_offline_translation(sentence)
+                    self.show_offline_sentence_analysis(
+                        build_offline_sentence_analysis(sentence)
+                    )
                 return
             
             sentence_window.destroy()
@@ -300,6 +316,12 @@ class UiAnalysisMixin:
             def perform_analysis():
                 result = None
                 error_msg = None
+                offline_analysis = None
+                credit_message = ""
+                provider = getattr(
+                    getattr(self.data_loader, "ai_assistant", None),
+                    "client_preference", "",
+                )
                 
                 def _finish():
                     # Loading'i her koşulda kapat
@@ -309,28 +331,35 @@ class UiAnalysisMixin:
                     except tk.TclError:
                         pass  # ignore intentionally
 
+                    if offline_analysis is not None:
+                        self.show_offline_sentence_analysis(
+                            offline_analysis, error_message=credit_message
+                        )
+                        return
                     if error_msg:
-                        messagebox.showerror("Hata", f"Analiz sırasında hata oluştu: {error_msg}")
+                        messagebox.showerror("Hata", sanitize_ai_error(error_msg, provider))
                         return
 
                     try:
                         EnhancedTableViewer(self.root, table_html="", sentence=result, data_loader=self.data_loader, save_on_confirm=True, parent_app=self)
-                    except Exception as e:
-                        messagebox.showerror("Hata", f"Analiz gösterilemedi: {e}")
+                    except Exception:
+                        logger.error("Analiz sonucu gösterilemedi", exc_info=True)
+                        messagebox.showerror("Hata", "Analiz sonucu gösterilemedi. Log dosyasını kontrol edin.")
                 
                 try:
                     self.data_loader.ai_assistant.reset_provider_status()
                     result = self.data_loader.ai_assistant.generate_enhanced_sentence_analysis(sentence)
-                    if result is None:
-                        error_msg = "Cümle analizi başarısız oldu. AI'dan geçerli yanıt alınamadı. Lütfen tekrar deneyin veya farklı bir cümle deneyin."
+                    if result is None or "Hata:" in result or is_ai_error_response(result):
                         logger.error("Cümle analizi başarısız: AI'dan geçerli yanıt alınamadı (cümle: %r)", sentence)
-                    elif "Hata:" in result:
-                        error_msg = "AI analizi alınamadı!"
-                        logger.error("Cümle analizi AI hatası döndürdü: %s", result[:500])
+                        if result and is_credit_or_quota_error(text=str(result)):
+                            credit_message = sanitize_ai_error(result, provider)
+                        offline_analysis = build_offline_sentence_analysis(sentence)
+                        result = None
                 except Exception as e:
-                    error_msg = str(e)
-                    # Pencereye gösterilen hata mutlaka log dosyasına da yazılmalı
                     logger.error("Cümle analizi sırasında istisna: %s", e, exc_info=True)
+                    if is_credit_or_quota_error(e):
+                        credit_message = sanitize_ai_error(e, provider)
+                    offline_analysis = build_offline_sentence_analysis(sentence)
                 finally:
                     self.root.after(0, _finish)
             
