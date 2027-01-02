@@ -95,6 +95,78 @@ class _StoryAssistant:
         return "test-model"
 
 
+class _QuizAssistant:
+    quiz = (
+        "**Soru 1:** Which word means 'ubiquitous'?\n"
+        "A) rare\nB) found everywhere\n"
+        "Cevap: B\n"
+        "Kısa açıklama: 'Ubiquitous' her yerde bulunan anlamına gelir.\n"
+    )
+
+    def reset_provider_status(self):
+        pass
+
+    def generate_quiz_questions(self, words_list, difficulty="medium"):
+        return self.quiz
+
+    def provider_model_label(self):
+        return "test-model"
+
+
+class TestQuizAnswerToggle(_TkTestCase):
+    def _make_window(self):
+        window = AdvancedFeaturesWindow(self.root, _QuizAssistant(), ["apple"])
+        self.root.update()
+        return window
+
+    def _wait_for_text(self, text_widget, expected_text):
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            self.root.update()
+            if expected_text in text_widget.get("1.0", "end"):
+                return
+            time.sleep(0.05)
+        self.fail(f"Metin beklenen sürede gelmedi: {expected_text}")
+
+    def test_quiz_hides_and_shows_answers(self):
+        window = self._make_window()
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("src.advanced_features.data_path",
+                       side_effect=lambda name: os.path.join(tmp, name)):
+                with patch("src.advanced_features.threading.Thread", _InlineThread):
+                    window.generate_quiz()
+                self._wait_for_text(window.quiz_text, "Soru 1")
+        content = window.quiz_text.get("1.0", "end")
+        self.assertIn("Soru 1", content)
+        self.assertNotIn("Cevap:", content)
+        self.assertNotIn("Kısa açıklama:", content)
+
+        window.quiz_show_answers_var.set(True)
+        window._refresh_quiz_view()
+        self.root.update()
+        content_with_answers = window.quiz_text.get("1.0", "end")
+        self.assertIn("Cevap: B", content_with_answers)
+        self.assertIn("Kısa açıklama:", content_with_answers)
+
+        window.quiz_show_answers_var.set(False)
+        window._refresh_quiz_view()
+        self.root.update()
+        self.assertNotIn("Cevap:", window.quiz_text.get("1.0", "end"))
+
+    def test_quiz_saves_answers_even_when_hidden(self):
+        window = self._make_window()
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("src.advanced_features.data_path",
+                       side_effect=lambda name: os.path.join(tmp, name)):
+                with patch("src.advanced_features.threading.Thread", _InlineThread):
+                    window.generate_quiz()
+                self._wait_for_text(window.quiz_text, "Soru 1")
+                with open(os.path.join(tmp, "ai_quiz_icerikleri.toml"), "r", encoding="utf-8") as f:
+                    saved = f.read()
+        self.assertIn("Cevap: B", saved)
+        self.assertIn("Kısa açıklama:", saved)
+
+
 class TestAdvancedFeaturesErrorRecovery(_TkTestCase):
     def _wait_for_text(self, text_widget, expected_text):
         deadline = time.time() + 5

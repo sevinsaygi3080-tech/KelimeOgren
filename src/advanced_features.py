@@ -343,12 +343,17 @@ class AdvancedFeaturesWindow:
     
     def _run_ai_task(self, text_widget, button, loading_text, error_prefix, action):
         """AI görevini ortak yardımcı ile çalıştırır ve sonucu metin alanına yazar."""
+        if getattr(self, "quiz_text", None) is text_widget:
+            self._quiz_raw = loading_text
         text_widget.delete("1.0", tk.END)
         text_widget.insert("1.0", loading_text)
 
         def on_error(message):
+            error_text = f"❌ {error_prefix}: {message}"
+            if getattr(self, "quiz_text", None) is text_widget:
+                self._quiz_raw = error_text
             text_widget.delete("1.0", tk.END)
-            text_widget.insert("1.0", f"❌ {error_prefix}: {message}")
+            text_widget.insert("1.0", error_text)
 
         _run_ai_task(
             self.window, button, error_prefix, action,
@@ -412,28 +417,21 @@ class AdvancedFeaturesWindow:
             self.plan_text, self.plan_btn, "Plan oluşturuluyor...", "Plan oluşturulamadı", action
         )
     
+    @staticmethod
+    def _is_quiz_answer_line(line):
+        normalized = line.strip()
+        while normalized[:1] in ("*", "#", ">", "-", " "):
+            normalized = normalized[1:]
+        normalized = normalized.replace("**", "").strip().lower()
+        return normalized.startswith(("cevap:", "doğru cevap:", "kısa açıklama:"))
+
     def _quiz_visible_text(self, content):
         if getattr(self, "quiz_show_answers_var", None) and self.quiz_show_answers_var.get():
             return content
-        lines = []
-        for line in content.splitlines():
-            low = line.lower()
-            if low.startswith("cevap:") or low.startswith("kısa açıklama:") or low.startswith("kisa aciklama:"):
-                continue
-            lines.append(line)
+        lines = [line for line in content.splitlines() if not self._is_quiz_answer_line(line)]
         return "\n".join(lines)
 
-    def _refresh_quiz_view(self):
-        if getattr(self, "quiz_text", None) is None:
-            return
-        self.quiz_text.delete("1.0", tk.END)
-        self.quiz_text.insert("1.0", self._quiz_visible_text(getattr(self, "_quiz_raw", "")))
-        self.quiz_text.see(tk.END)
-
-    def update_text(self, text_widget, content) -> None:
-        if getattr(self, "quiz_text", None) is text_widget:
-            self._quiz_raw = content
-            content = self._quiz_visible_text(content)
+    def _render_text(self, text_widget, content):
         text_widget.delete("1.0", tk.END)
         # **markdown bold** → Tkinter bold tag render
         text_widget.tag_configure("bold", font=("Arial", 11, "bold"))
@@ -444,6 +442,19 @@ class AdvancedFeaturesWindow:
             else:
                 text_widget.insert(tk.END, part)
         text_widget.see(tk.END)
+
+    def _refresh_quiz_view(self):
+        if getattr(self, "quiz_text", None) is None:
+            return
+        self._render_text(self.quiz_text, self._quiz_visible_text(getattr(self, "_quiz_raw", "")))
+
+    def update_text(self, text_widget, content) -> None:
+        if getattr(self, "quiz_text", None) is text_widget:
+            self._quiz_raw = content
+            visible_content = self._quiz_visible_text(content)
+        else:
+            visible_content = content
+        self._render_text(text_widget, visible_content)
         # İçeriği otomatik kaydet - GÜVENLİ SÜRÜM
         if self.generated_content_type and content.strip():
             content_type = self.generated_content_type
