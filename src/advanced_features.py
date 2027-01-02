@@ -180,6 +180,12 @@ class AdvancedFeaturesWindow:
         self.quiz_btn.pack(pady=5)
         self.quiz_text = scrolledtext.ScrolledText(quiz_frame, height=15)
         self.quiz_text.pack(fill="both", expand=True, pady=5)
+        self.quiz_show_answers_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(
+            quiz_frame, text="Cevapları göster", variable=self.quiz_show_answers_var,
+            command=self._refresh_quiz_view, bg="#f8f9fa"
+        ).pack(anchor="w")
+        self._quiz_raw = ""
         story_frame = ttk.Frame(notebook, padding=10)
         notebook.add(story_frame, text="Hikaye Oluştur")
         self.story_btn = tk.Button(story_frame, text="Kelimelerle Hikaye Oluştur",
@@ -299,7 +305,28 @@ class AdvancedFeaturesWindow:
             self.plan_text, self.plan_btn, "Plan oluşturuluyor...", "Plan oluşturulamadı", action
         )
     
+    def _quiz_visible_text(self, content):
+        if getattr(self, "quiz_show_answers_var", None) and self.quiz_show_answers_var.get():
+            return content
+        lines = []
+        for line in content.splitlines():
+            low = line.lower()
+            if low.startswith("cevap:") or low.startswith("kısa açıklama:") or low.startswith("kisa aciklama:"):
+                continue
+            lines.append(line)
+        return "\n".join(lines)
+
+    def _refresh_quiz_view(self):
+        if getattr(self, "quiz_text", None) is None:
+            return
+        self.quiz_text.delete("1.0", tk.END)
+        self.quiz_text.insert("1.0", self._quiz_visible_text(getattr(self, "_quiz_raw", "")))
+        self.quiz_text.see(tk.END)
+
     def update_text(self, text_widget, content) -> None:
+        if getattr(self, "quiz_text", None) is text_widget:
+            self._quiz_raw = content
+            content = self._quiz_visible_text(content)
         text_widget.delete("1.0", tk.END)
         # **markdown bold** → Tkinter bold tag render
         text_widget.tag_configure("bold", font=("Arial", 11, "bold"))
