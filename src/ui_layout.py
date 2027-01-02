@@ -225,11 +225,18 @@ class UiLayoutMixin:
                     idx["i"] += 1
                     render()
                 else:
+                    tmp_path = flag_path + ".tmp"
                     try:
-                        with open(flag_path, "w", encoding="utf-8") as f:
+                        with open(tmp_path, "w", encoding="utf-8") as f:
                             f.write("ok")
+                            f.flush()
+                            os.fsync(f.fileno())
+                        os.replace(tmp_path, flag_path)
                     except OSError:
-                        pass  # ignore intentionally
+                        try:
+                            os.remove(tmp_path)
+                        except OSError:
+                            pass
                     guide.destroy()
 
             def go_back():
