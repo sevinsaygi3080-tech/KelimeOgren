@@ -76,6 +76,10 @@ class MainApp(
         except Exception as e:
             logger.error(f"Otomatik yedekleme hatası (shutdown): {e}")
         try:
+            self._write_session_file()
+        except Exception as e:
+            logger.error(f"Oturum anlık görüntüsü yazılamadı (shutdown): {e}")
+        try:
             self.save_ui_settings()
         except Exception as e:
             logger.error(f"UI ayarları kaydedilemedi (shutdown): {e}")

@@ -120,38 +120,62 @@ class UiBackupMixin:
         self.refresh_recent_files()
         logger.info(f"📄 Son dosyalardan kaldırıldı: {file_path}")
 
+    def _session_data(self):
+        return {
+            'last_file': self.last_file_path or "",
+            'entries_count': len(self.entries),
+            'save_time': int(time.time()),
+            'stats_summary': self.learning_stats.get_stats_summary(),
+        }
+
+    def _write_session_file(self):
+        """Oturum dosyasını atomik olarak yazar (mesaj göstermez)."""
+        session_file = data_path("last_session.toml")
+        session_data = self._session_data()
+        try:
+            import tomli_w
+            atomic_write_text(session_file, tomli_w.dumps(session_data))
+        except ImportError:
+            text = "".join(
+                f'{k} = {json.dumps(v, ensure_ascii=False)}\n'
+                for k, v in session_data.items()
+            )
+            atomic_write_text(session_file, text)
+
     def save_current_session(self):
         """Mevcut oturumu kaydet"""
         try:
-            session_file = data_path("last_session.toml")
-            session_data = {
-                'last_file': self.last_file_path or "",
-                'entries_count': len(self.entries),
-                'save_time': int(time.time()),
-                'stats_summary': self.learning_stats.get_stats_summary(),
-            }
-            try:
-                import tomli_w
-                atomic_write_text(session_file, tomli_w.dumps(session_data))
-            except ImportError:
-                text = "".join(
-                    f'{k} = {json.dumps(v, ensure_ascii=False)}\n'
-                    for k, v in session_data.items()
-                )
-                atomic_write_text(session_file, text)
+            self._write_session_file()
             messagebox.showinfo("Başarılı", "Oturum kaydedildi!")
         except Exception as e:
             messagebox.showerror("Hata", f"Oturum kaydedilemedi: {e}")
 
     def setup_auto_backup(self):
-        """Oturum bazlı yedekleme sistemi - zamanlayıcı kaldırıldı (BACKUP-1)"""
-        self.backup_timer = None  # Zamanlayıcı artık kullanılmıyor
-        # BACKUP-1: Zamanlayıcı tabanlı yedekleme kaldırıldı - sadece oturum sonu/manuel
+        """Crash-safe oturum anlık görüntüsü için zamanlayıcıyı başlat."""
+        self.backup_timer = None
+        self.start_auto_backup()
 
     def start_auto_backup(self):
-        """BACKUP-1: Zamanlayıcı tabanlı yedekleme devre dışı - sadece oturum sonunda yedekle"""
-        # Artık otomatik zamanlayıcı yok - sadece manuel çağrılabilir
-        pass
+        """5 dakikada bir oturum dosyasını atomik olarak kaydet."""
+        if getattr(self, "backup_timer", None):
+            try:
+                self.root.after_cancel(self.backup_timer)
+            except Exception:
+                pass
+            self.backup_timer = None
+        try:
+            self.backup_timer = self.root.after(300000, self._periodic_snapshot)
+        except Exception:
+            self.backup_timer = None
+
+    def _periodic_snapshot(self):
+        self.backup_timer = None
+        try:
+            if getattr(self, "entries", None):
+                self._write_session_file()
+        except Exception as e:
+            logger.error(f"Oturum anlık görüntüsü yazılamadı: {e}")
+        self.start_auto_backup()
 
     def auto_backup(self, reschedule: bool = False):
         """Oturum sonu / manuel gerçek yedek: kelime ve istatistik dosyalarını zip'ler."""
