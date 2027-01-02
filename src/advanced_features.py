@@ -597,6 +597,7 @@ class AdvancedFeaturesWindow:
             ),
             validator=lambda value: validate_ai_output("quiz", value),
             cancel_button=self.quiz_cancel_btn,
+            timeout_seconds=60,
             prepare_retry=lambda: _clear_ai_cache(self.ai_assistant),
         )
 
@@ -624,6 +625,7 @@ class AdvancedFeaturesWindow:
             ),
             validator=lambda value: validate_ai_output("story", value),
             cancel_button=self.story_cancel_btn,
+            timeout_seconds=90,
             prepare_retry=lambda: _clear_ai_cache(self.ai_assistant),
         )
 
@@ -654,6 +656,7 @@ class AdvancedFeaturesWindow:
             ),
             validator=lambda value: validate_ai_output("plan", value),
             cancel_button=self.plan_cancel_btn,
+            timeout_seconds=90,
             prepare_retry=lambda: _clear_ai_cache(self.ai_assistant),
         )
     
