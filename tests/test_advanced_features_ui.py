@@ -18,12 +18,6 @@ if ROOT not in sys.path:
 from src.advanced_features import AdvancedFeaturesWindow
 
 
-def _walk(widget):
-    yield widget
-    for child in widget.winfo_children():
-        yield from _walk(child)
-
-
 class _TkTestCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -39,20 +33,14 @@ class _TkTestCase(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        try:
-            cls.root.destroy()
-        except Exception:
-            pass
+        cls.root.destroy()
 
     def tearDown(self):
         import tkinter as tk
 
         for widget in list(self.root.winfo_children()):
             if isinstance(widget, tk.Toplevel):
-                try:
-                    widget.destroy()
-                except tk.TclError:
-                    pass
+                widget.destroy()
         self.root.update()
 
 
@@ -74,14 +62,6 @@ class _FailingAssistant:
     def create_story_with_words(self, word_list):
         raise RuntimeError("story boom")
 
-    def check_story_word_coverage(self, story_text, toml_words):
-        return {
-            "total_bold_words": 0,
-            "matched_from_toml": 0,
-            "coverage_percent": 0,
-            "unmatched_words": [],
-        }
-
     def suggest_learning_path(self, user_level, weak_areas, known_words_count=0):
         raise RuntimeError("plan boom")
 
@@ -90,45 +70,29 @@ class _FailingAssistant:
 
 
 class TestAdvancedFeaturesErrorRecovery(_TkTestCase):
-    def _make_window(self):
-        assistant = _FailingAssistant()
-        with patch("src.advanced_features.threading.Thread", _InlineThread):
-            window = AdvancedFeaturesWindow(self.root, assistant, ["apple", "book"])
+    def _assert_error_recovers(self, action, text_attr, button_attr, expected_text):
+        window = AdvancedFeaturesWindow(self.root, _FailingAssistant(), ["apple", "book"])
         self.root.update()
-        return window
-
-    def _wait_for_error(self, widget, expected_text):
+        text_widget = getattr(window, text_attr)
+        with patch("src.advanced_features.threading.Thread", _InlineThread):
+            getattr(window, action)()
         deadline = time.time() + 5
         while time.time() < deadline:
             self.root.update()
-            if expected_text in widget.get("1.0", "end"):
-                return True
+            if expected_text in text_widget.get("1.0", "end"):
+                break
             time.sleep(0.05)
-        return expected_text in widget.get("1.0", "end")
+        self.assertIn(expected_text, text_widget.get("1.0", "end"))
+        self.assertEqual(str(getattr(window, button_attr).cget("state")), "normal")
 
     def test_quiz_button_recovers_after_error(self):
-        window = self._make_window()
-        with patch("src.advanced_features.threading.Thread", _InlineThread):
-            window.quiz_btn.invoke()
-        self.assertTrue(self._wait_for_error(window.quiz_text, "quiz boom"))
-        self.assertEqual(str(window.quiz_btn.cget("state")), "normal")
-        window.window.destroy()
+        self._assert_error_recovers("generate_quiz", "quiz_text", "quiz_btn", "quiz boom")
 
     def test_story_button_recovers_after_error(self):
-        window = self._make_window()
-        with patch("src.advanced_features.threading.Thread", _InlineThread):
-            window.story_btn.invoke()
-        self.assertTrue(self._wait_for_error(window.story_text, "story boom"))
-        self.assertEqual(str(window.story_btn.cget("state")), "normal")
-        window.window.destroy()
+        self._assert_error_recovers("create_story", "story_text", "story_btn", "story boom")
 
     def test_plan_button_recovers_after_error(self):
-        window = self._make_window()
-        with patch("src.advanced_features.threading.Thread", _InlineThread):
-            window.plan_btn.invoke()
-        self.assertTrue(self._wait_for_error(window.plan_text, "plan boom"))
-        self.assertEqual(str(window.plan_btn.cget("state")), "normal")
-        window.window.destroy()
+        self._assert_error_recovers("create_plan", "plan_text", "plan_btn", "plan boom")
 
 
 if __name__ == "__main__":
