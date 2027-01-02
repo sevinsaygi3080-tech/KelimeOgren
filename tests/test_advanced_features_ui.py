@@ -453,9 +453,6 @@ class TestAdvancedFeaturesErrorRecovery(_TkTestCase):
         self.assertEqual(str(window.story_btn.cget("state")), "normal")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class TestAiTaskCancelTimeout(_TkTestCase):
     def _pump_until(self, predicate, timeout=5):
         deadline = time.time() + timeout
@@ -488,6 +485,7 @@ class TestAiTaskCancelTimeout(_TkTestCase):
         )
         self._pump_until(lambda: "ok" in result or "err" in result)
         self.assertIn("ok", result)
+        self.assertIn("zaman aşımına uğradı", result["ok"].lower())
         self.assertIn(OFFLINE_MODE_NOTICE, result["ok"])
         self.assertIn("yerel sonuc", result["ok"])
         self.assertEqual(str(button["state"]), "normal")
@@ -523,6 +521,7 @@ class TestAiTaskCancelTimeout(_TkTestCase):
         self._pump_until(lambda: "ok" in result or "err" in result)
         release.set()
         self.assertIn("ok", result)
+        self.assertIn("iptal ettiniz", result["ok"].lower())
         self.assertIn("yerel sonuc", result["ok"])
         self.assertEqual(str(button["state"]), "normal")
         self.assertEqual(str(cancel["state"]), "disabled")
@@ -612,6 +611,172 @@ class TestAiTaskCancelTimeout(_TkTestCase):
         self.assertEqual(len(prepared), 1)
         self.assertEqual(str(button["state"]), "normal")
 
+    def test_validator_retry_without_fallback_returns_second_result(self):
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        result = {}
+        calls = []
+        prepared = []
+
+        def action():
+            calls.append("call")
+            return "bad output" if len(calls) == 1 else "good output"
+
+        _run_ai_task(
+            self.root, button, "Test", action,
+            on_success=lambda v: result.setdefault("ok", v),
+            on_error=lambda e: result.setdefault("err", e),
+            offline_fallback=None,
+            validator=lambda value: value == "good output",
+            prepare_retry=lambda: prepared.append(True),
+            timeout_seconds=5,
+        )
+        self._pump_until(lambda: "ok" in result or "err" in result)
+        self.assertIn("ok", result)
+        self.assertEqual(result["ok"], "good output")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(prepared), 1)
+        self.assertEqual(str(button["state"]), "normal")
+
+    def test_invalid_twice_uses_offline_fallback(self):
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        result = {}
+        calls = []
+        prepared = []
+
+        def action():
+            calls.append("call")
+            return "❌ invalid"
+
+        _run_ai_task(
+            self.root, button, "Test", action,
+            on_success=lambda v: result.setdefault("ok", v),
+            on_error=lambda e: result.setdefault("err", e),
+            offline_fallback=lambda: "yerel sonuc",
+            validator=None,
+            prepare_retry=lambda: prepared.append(True),
+            timeout_seconds=5,
+        )
+        self._pump_until(lambda: "ok" in result or "err" in result)
+        self.assertIn("ok", result)
+        self.assertIn("yerel sonuc", result["ok"])
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(prepared), 1)
+        self.assertEqual(str(button["state"]), "normal")
+
+    def test_invalid_twice_without_fallback_returns_second_result(self):
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        result = {}
+        calls = []
+        prepared = []
+
+        def action():
+            calls.append("call")
+            return f"❌ invalid {len(calls)}"
+
+        _run_ai_task(
+            self.root, button, "Test", action,
+            on_success=lambda v: result.setdefault("ok", v),
+            on_error=lambda e: result.setdefault("err", e),
+            offline_fallback=None,
+            validator=None,
+            prepare_retry=lambda: prepared.append(True),
+            timeout_seconds=5,
+        )
+        self._pump_until(lambda: "ok" in result or "err" in result)
+        self.assertIn("ok", result)
+        self.assertEqual(result["ok"], "❌ invalid 2")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(prepared), 1)
+        self.assertEqual(str(button["state"]), "normal")
+
+    def test_cancel_wins_when_result_arrives_during_cancel(self):
+        import queue
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        cancel = tk.Button(self.root, text="cancel", state="disabled")
+        result = {}
+        real_queue = queue.Queue
+
+        class RaceQueue(real_queue):
+            def get_nowait(self):
+                value = super().get_nowait()
+                # Cancel happens at the same moment as result is read.
+                cancel.invoke()
+                return value
+
+        with patch("src.ai_task_runner.queue.Queue", RaceQueue):
+            _run_ai_task(
+                self.root, button, "Test", lambda: "arrived result",
+                on_success=lambda v: result.setdefault("ok", v),
+                on_error=lambda e: result.setdefault("err", e),
+                offline_fallback=lambda: "yerel sonuc",
+                timeout_seconds=30,
+                cancel_button=cancel,
+            )
+            self._pump_until(lambda: "ok" in result or "err" in result)
+
+        self.assertIn("ok", result)
+        self.assertIn("iptal ettiniz", result["ok"].lower())
+        self.assertIn("yerel sonuc", result["ok"])
+        self.assertNotIn("arrived result", result["ok"])
+
+    def test_late_result_from_old_request_is_ignored(self):
+        import threading
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        result = {"values": []}
+        started = threading.Event()
+        release = threading.Event()
+
+        def slow_action():
+            started.set()
+            release.wait(timeout=5)
+            return "old result"
+
+        def fast_action():
+            return "new result"
+
+        _run_ai_task(
+            self.root, button, "Old", slow_action,
+            on_success=lambda v: result["values"].append(("old-ok", v)),
+            on_error=lambda e: result["values"].append(("old-err", e)),
+            offline_fallback=None,
+            timeout_seconds=30,
+        )
+        self._pump_until(lambda: started.is_set())
+
+        _run_ai_task(
+            self.root, button, "New", fast_action,
+            on_success=lambda v: result["values"].append(("new-ok", v)),
+            on_error=lambda e: result["values"].append(("new-err", e)),
+            offline_fallback=None,
+            timeout_seconds=30,
+        )
+        self._pump_until(lambda: any(name == "new-ok" for name, _ in result["values"]))
+
+        release.set()
+        # Give the old worker time to finish; old result must not appear.
+        deadline = time.time() + 1
+        while time.time() < deadline:
+            self.root.update()
+            time.sleep(0.05)
+
+        self.assertEqual(result["values"], [("new-ok", "new result")])
+        self.assertEqual(str(button["state"]), "normal")
+
     def test_invalid_twice_without_fallback_returns_second(self):
         import tkinter as tk
         from src.advanced_features import _run_ai_task
@@ -666,3 +831,7 @@ class TestAiTaskCancelTimeout(_TkTestCase):
         self.assertIn("OFFLINE", result["ok"])
         self.assertEqual(len(calls), 2)
         self.assertEqual(str(button["state"]), "normal")
+
+if __name__ == "__main__":
+    unittest.main()
+
