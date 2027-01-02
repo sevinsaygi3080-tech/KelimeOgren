@@ -17,6 +17,8 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from src.advanced_features import AdvancedFeaturesWindow
+from src.offline_fallback import OFFLINE_MODE_NOTICE
+from src.quiz_learning import parse_quiz_questions
 
 
 class _TkTestCase(unittest.TestCase):
@@ -71,7 +73,10 @@ class _FailingAssistant:
 
 
 class _StoryAssistant:
-    story = "Once upon a time there was an apple."
+    story = (
+        "Once upon a time there was an apple. An apple grew on a tree.\n\n"
+        "Özet: Bu hikaye elma kelimesini kullanır."
+    )
 
     def __init__(self):
         self.story_calls = 0
@@ -111,6 +116,38 @@ class _QuizAssistant:
 
     def provider_model_label(self):
         return "test-model"
+
+
+class _ReviewQuizAssistant:
+    quiz = (
+        "[soru]\n"
+        "1. What is the meaning of 'apple'?\n"
+        "A- elma\nB- kitap\n"
+        "Cevap: A\n"
+        "Kısa açıklama: apple = elma\n\n"
+        "[soru]\n"
+        "2. What is the meaning of 'book'?\n"
+        "A- elma\nB- kitap\n"
+        "Cevap: B\n"
+        "Kısa açıklama: book = kitap\n"
+    )
+
+    def reset_provider_status(self):
+        pass
+
+    def generate_quiz_questions(self, words_list, difficulty="medium"):
+        return self.quiz
+
+    def provider_model_label(self):
+        return "test-model"
+
+
+class _RecordingLearningStats:
+    def __init__(self):
+        self.updates = []
+
+    def update_word_progress(self, word, is_correct):
+        self.updates.append((word, is_correct))
 
 
 class TestQuizAnswerToggle(_TkTestCase):
@@ -165,6 +202,19 @@ class TestQuizAnswerToggle(_TkTestCase):
                     saved = f.read()
         self.assertIn("Cevap: B", saved)
         self.assertIn("Kısa açıklama:", saved)
+
+
+class _CreditErrorAssistant:
+    client_preference = "ollama"
+
+    def reset_provider_status(self):
+        pass
+
+    def generate_quiz_questions(self, words_list, difficulty="medium"):
+        return "Kredi veya kota yetersiz (OLLAMA)"
+
+    def provider_model_label(self):
+        return "Ollama | test-model"
 
 
 class _StudyQuizAssistant:
@@ -259,33 +309,124 @@ class TestQuizStudyMode(_TkTestCase):
                 self.assertNotIn("First question?", remaining)
 
 
+class TestQuizReviewSchedule(_TkTestCase):
+    def _wait_for_text(self, text_widget, expected_text):
+        deadline = time.time() + 5
+        while time.time() < deadline:
+            self.root.update()
+            if expected_text in text_widget.get("1.0", "end"):
+                return
+            time.sleep(0.05)
+        self.fail(f"Metin beklenen sürede gelmedi: {expected_text}")
+
+    def test_wrong_answer_schedules_word_and_right_review_clears_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("src.advanced_features.data_path",
+                       side_effect=lambda name: os.path.join(tmp, name)), \
+                 patch("src.quiz_learning.data_path",
+                       side_effect=lambda name: os.path.join(tmp, name)):
+                window = AdvancedFeaturesWindow(
+                    self.root, _ReviewQuizAssistant(), ["apple", "book"]
+                )
+                recorder = _RecordingLearningStats()
+                window.learning_stats = recorder
+                self.root.update()
+                with patch("src.advanced_features.threading.Thread", _InlineThread):
+                    window.generate_quiz()
+                self._wait_for_text(window.quiz_text, "meaning of 'apple'")
+
+                window.study_btn.invoke()
+                window.study_answer_var.set("B")
+                window.study_next_btn.invoke()
+                self.assertEqual(recorder.updates, [("apple", False)])
+
+                with open(os.path.join(tmp, "quiz_yanlislari.toml"), "r", encoding="utf-8") as f:
+                    saved = f.read()
+                self.assertIn('word = "apple"', saved)
+
+                window.exit_quiz_study()
+                window.wrong_review_btn.invoke()
+                self.assertEqual(window.study_question_label.cget("text"), "What is the meaning of 'apple'?")
+                window.study_answer_var.set("A")
+                window.study_next_btn.invoke()
+                self.assertIn("Doğru", window.study_feedback_label.cget("text"))
+                self.assertEqual(
+                    recorder.updates,
+                    [("apple", False), ("apple", True)],
+                )
+                window.study_next_btn.invoke()
+                self.assertIn("Puan: 1/1", window.study_progress_var.get())
+                window.exit_quiz_study()
+
+                with open(os.path.join(tmp, "quiz_yanlislari.toml"), "r", encoding="utf-8") as f:
+                    remaining = f.read()
+                self.assertNotIn("apple", remaining)
+
+
 class TestAdvancedFeaturesErrorRecovery(_TkTestCase):
     def _wait_for_text(self, text_widget, expected_text):
         deadline = time.time() + 5
         while time.time() < deadline:
             self.root.update()
             if expected_text in text_widget.get("1.0", "end"):
-                break
+                return
             time.sleep(0.05)
-        self.assertIn(expected_text, text_widget.get("1.0", "end"))
+        self.fail(f"Metin beklenen sürede gelmedi: {expected_text}")
 
-    def _assert_error_recovers(self, action, text_attr, button_attr, expected_text):
+    def _assert_error_recovers(self, action, text_attr, button_attr):
         window = AdvancedFeaturesWindow(self.root, _FailingAssistant(), ["apple", "book"])
         self.root.update()
         text_widget = getattr(window, text_attr)
-        with patch("src.advanced_features.threading.Thread", _InlineThread):
+        dictionary = {
+            "apple": {"english": "apple", "turkish": "elma", "sentence": "", "hint": ""},
+            "book": {"english": "book", "turkish": "kitap", "sentence": "", "hint": ""},
+        }
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch("src.advanced_features.data_path",
+                   side_effect=lambda name: os.path.join(tmp, name)), \
+             patch("src.advanced_features.load_local_dictionary", return_value=dictionary), \
+             patch("src.advanced_features.threading.Thread", _InlineThread):
             getattr(window, action)()
-        self._wait_for_text(text_widget, expected_text)
+        self._wait_for_text(text_widget, OFFLINE_MODE_NOTICE)
         self.assertEqual(str(getattr(window, button_attr).cget("state")), "normal")
+        return window
 
     def test_quiz_button_recovers_after_error(self):
-        self._assert_error_recovers("generate_quiz", "quiz_text", "quiz_btn", "quiz boom")
+        window = self._assert_error_recovers("generate_quiz", "quiz_text", "quiz_btn")
+        content = window.quiz_text.get("1.0", "end")
+        self.assertEqual(len(parse_quiz_questions(window._quiz_raw)), 2)
+        self.assertIn("elma", content)
 
     def test_story_button_recovers_after_error(self):
-        self._assert_error_recovers("create_story", "story_text", "story_btn", "story boom")
+        window = self._assert_error_recovers("create_story", "story_text", "story_btn")
+        self.assertIn("Çevrimdışı Kelime Metni", window.story_text.get("1.0", "end"))
 
     def test_plan_button_recovers_after_error(self):
-        self._assert_error_recovers("create_plan", "plan_text", "plan_btn", "plan boom")
+        window = self._assert_error_recovers("create_plan", "plan_text", "plan_btn")
+        self.assertIn("Haftalık Kelime Öğrenme Planı", window.plan_text.get("1.0", "end"))
+
+    def test_credit_error_response_uses_offline_quiz(self):
+        window = AdvancedFeaturesWindow(
+            self.root, _CreditErrorAssistant(), ["apple", "book"]
+        )
+        self.root.update()
+        dictionary = {
+            "apple": {"english": "apple", "turkish": "elma", "sentence": "", "hint": ""},
+            "book": {"english": "book", "turkish": "kitap", "sentence": "", "hint": ""},
+        }
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch("src.advanced_features.data_path",
+                   side_effect=lambda name: os.path.join(tmp, name)), \
+             patch("src.advanced_features.load_local_dictionary", return_value=dictionary), \
+             patch("src.advanced_features.threading.Thread", _InlineThread):
+            window.generate_quiz()
+        self._wait_for_text(window.quiz_text, OFFLINE_MODE_NOTICE)
+        self.assertEqual(len(parse_quiz_questions(window._quiz_raw)), 2)
+        content = window.quiz_text.get("1.0", "end")
+        self.assertIn("elma", content)
+        self.assertIn("Ollama", content)
+        self.assertIn("Kredi veya kota yetersiz", content)
+        self.assertIn("kredi yükleyin", content)
 
     def test_update_text_scrolls_quiz_to_end(self):
         window = AdvancedFeaturesWindow(self.root, _StoryAssistant(), ["apple"])
@@ -314,3 +455,214 @@ class TestAdvancedFeaturesErrorRecovery(_TkTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestAiTaskCancelTimeout(_TkTestCase):
+    def _pump_until(self, predicate, timeout=5):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            self.root.update()
+            if predicate():
+                return
+            time.sleep(0.05)
+        self.fail("Koşul zamanında sağlanmadı")
+
+    def test_timeout_uses_offline_fallback(self):
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        cancel = tk.Button(self.root, text="cancel", state="disabled")
+        result = {}
+
+        def action():
+            time.sleep(1)
+            return "gec sonuc"
+
+        _run_ai_task(
+            self.root, button, "Test", action,
+            on_success=lambda v: result.setdefault("ok", v),
+            on_error=lambda e: result.setdefault("err", e),
+            offline_fallback=lambda: "yerel sonuc",
+            timeout_seconds=0.01,
+            cancel_button=cancel,
+        )
+        self._pump_until(lambda: "ok" in result or "err" in result)
+        self.assertIn("ok", result)
+        self.assertIn(OFFLINE_MODE_NOTICE, result["ok"])
+        self.assertIn("yerel sonuc", result["ok"])
+        self.assertEqual(str(button["state"]), "normal")
+        self.assertEqual(str(cancel["state"]), "disabled")
+
+    def test_cancel_uses_offline_fallback(self):
+        import threading
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        cancel = tk.Button(self.root, text="cancel", state="disabled")
+        result = {}
+        started = threading.Event()
+        release = threading.Event()
+
+        def action():
+            started.set()
+            release.wait(timeout=5)
+            return "gec sonuc"
+
+        _run_ai_task(
+            self.root, button, "Test", action,
+            on_success=lambda v: result.setdefault("ok", v),
+            on_error=lambda e: result.setdefault("err", e),
+            offline_fallback=lambda: "yerel sonuc",
+            timeout_seconds=30,
+            cancel_button=cancel,
+        )
+        self._pump_until(lambda: started.is_set())
+        self.assertEqual(str(cancel["state"]), "normal")
+        cancel.invoke()
+        self._pump_until(lambda: "ok" in result or "err" in result)
+        release.set()
+        self.assertIn("ok", result)
+        self.assertIn("yerel sonuc", result["ok"])
+        self.assertEqual(str(button["state"]), "normal")
+        self.assertEqual(str(cancel["state"]), "disabled")
+
+    def test_timeout_without_fallback_returns_error(self):
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        result = {}
+
+        def action():
+            time.sleep(1)
+            return "gec sonuc"
+
+        _run_ai_task(
+            self.root, button, "Test", action,
+            on_success=lambda v: result.setdefault("ok", v),
+            on_error=lambda e: result.setdefault("err", e),
+            offline_fallback=None,
+            timeout_seconds=0.01,
+        )
+        self._pump_until(lambda: "ok" in result or "err" in result)
+        self.assertIn("err", result)
+        self.assertIn("zaman aşım", result["err"].lower())
+        self.assertEqual(str(button["state"]), "normal")
+
+    def test_cancel_without_fallback_returns_error(self):
+        import threading
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        cancel = tk.Button(self.root, text="cancel", state="disabled")
+        result = {}
+        started = threading.Event()
+        release = threading.Event()
+
+        def action():
+            started.set()
+            release.wait(timeout=5)
+            return "gec sonuc"
+
+        _run_ai_task(
+            self.root, button, "Test", action,
+            on_success=lambda v: result.setdefault("ok", v),
+            on_error=lambda e: result.setdefault("err", e),
+            offline_fallback=None,
+            timeout_seconds=30,
+            cancel_button=cancel,
+        )
+        self._pump_until(lambda: started.is_set())
+        cancel.invoke()
+        self._pump_until(lambda: "ok" in result or "err" in result)
+        release.set()
+        self.assertIn("err", result)
+        self.assertIn("iptal", result["err"].lower())
+        self.assertEqual(str(button["state"]), "normal")
+        self.assertEqual(str(cancel["state"]), "disabled")
+
+    def test_invalid_output_retries_once_without_fallback(self):
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        result = {}
+        calls = []
+        prepared = []
+
+        def action():
+            calls.append("call")
+            return "❌ hata" if len(calls) == 1 else "ikinci sonuc"
+
+        _run_ai_task(
+            self.root, button, "Test", action,
+            on_success=lambda v: result.setdefault("ok", v),
+            on_error=lambda e: result.setdefault("err", e),
+            offline_fallback=None,
+            validator=None,
+            prepare_retry=lambda: prepared.append(True),
+            timeout_seconds=5,
+        )
+        self._pump_until(lambda: "ok" in result or "err" in result)
+        self.assertIn("ok", result)
+        self.assertEqual(result["ok"], "ikinci sonuc")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(prepared), 1)
+        self.assertEqual(str(button["state"]), "normal")
+
+    def test_invalid_twice_without_fallback_returns_second(self):
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        result = {}
+        calls = []
+
+        def action():
+            calls.append("call")
+            return "❌ hata"
+
+        _run_ai_task(
+            self.root, button, "Test", action,
+            on_success=lambda v: result.setdefault("ok", v),
+            on_error=lambda e: result.setdefault("err", e),
+            offline_fallback=None,
+            validator=None,
+            timeout_seconds=5,
+        )
+        self._pump_until(lambda: "ok" in result or "err" in result)
+        self.assertIn("ok", result)
+        self.assertEqual(result["ok"], "❌ hata")
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(str(button["state"]), "normal")
+
+    def test_invalid_twice_with_fallback_uses_offline(self):
+        import tkinter as tk
+        from src.advanced_features import _run_ai_task
+
+        button = tk.Button(self.root, text="run")
+        result = {}
+        calls = []
+
+        def action():
+            calls.append("call")
+            return "❌ hata"
+
+        def offline():
+            return "OFFLINE"
+
+        _run_ai_task(
+            self.root, button, "Test", action,
+            on_success=lambda v: result.setdefault("ok", v),
+            on_error=lambda e: result.setdefault("err", e),
+            offline_fallback=offline,
+            validator=None,
+            timeout_seconds=5,
+        )
+        self._pump_until(lambda: "ok" in result or "err" in result)
+        self.assertIn("ok", result)
+        self.assertIn("OFFLINE", result["ok"])
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(str(button["state"]), "normal")
