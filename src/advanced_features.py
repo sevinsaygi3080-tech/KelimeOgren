@@ -193,7 +193,7 @@ def build_paragraph_context_ui(parent, ai_assistant, window):
         def on_success(result):
             result_text.delete("1.0", tk.END)
             result_text.insert("1.0", result)
-            if str(result).startswith(OFFLINE_MODE_NOTICE):
+            if OFFLINE_MODE_NOTICE in str(result):
                 provider_var.set("Kullanılan mod: 📦 Çevrimdışı (yerel araçlar)")
                 status_var.set("✅ Çevrimdışı tamamlandı")
             else:
