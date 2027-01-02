@@ -1,16 +1,21 @@
 """Duman testi: Windows konsol kodlamasında (cp1252) çıktı çökmemeli."""
 
 import os
+import site
 import subprocess
 import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+_ORIGINAL_USER_SITE = site.getusersitepackages()
 
 
 def _run_under_cp1252(tmp_path, code):
     env = dict(os.environ)
     env["PYTHONIOENCODING"] = "cp1252"
+    pythonpath = env.get("PYTHONPATH", "")
+    if _ORIGINAL_USER_SITE and _ORIGINAL_USER_SITE not in pythonpath.split(os.pathsep):
+        env["PYTHONPATH"] = os.pathsep.join([_ORIGINAL_USER_SITE, pythonpath]).rstrip(os.pathsep)
     env.pop("PYTHONUTF8", None)
     env["KELIMEOGREN_DATA_DIR"] = str(tmp_path / "data")
 
